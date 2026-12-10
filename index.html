@@ -1,127 +1,75 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Бюджет">
-  <link rel="apple-touch-icon" href="icon-180.png">
-  <link rel="manifest" href="manifest.json">
-  <title>Бюджет</title>
-  <style>
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0; font-family: -apple-system, sans-serif; background: #111;
-      color: #fff; padding-bottom: 90px;
-    }
-    header { padding: calc(env(safe-area-inset-top) + 14px) 16px 8px; }
-    header h1 { font-size: 22px; margin: 0 0 10px; }
-    .totals { display: flex; gap: 10px; }
-    .totals div { flex: 1; background: #1c1c2e; border-radius: 14px; padding: 10px 12px; }
-    .totals span { font-size: 12px; color: #8e8ea3; }
-    .totals b { display: block; font-size: 17px; margin-top: 2px; }
-    .in b { color: #34c759; } .out b { color: #ff453a; }
-    nav {
-      position: fixed; bottom: 0; left: 0; right: 0;
-      padding-bottom: env(safe-area-inset-bottom);
-      background: #1a1a26; display: flex;
-    }
-    nav button {
-      flex: 1; background: none; border: none; color: #8e8ea3;
-      font-size: 12px; padding: 10px 0 8px;
-    }
-    nav button.active { color: #4c8bf5; }
-    nav button .ic { font-size: 20px; display: block; }
-    .screen { display: none; padding: 12px 16px; }
-    .screen.active { display: block; }
-    .row {
-      display: flex; justify-content: space-between; align-items: center;
-      background: #1c1c2e; border-radius: 14px; padding: 14px; margin-bottom: 8px;
-    }
-    .row .cat { color: #8e8ea3; font-size: 12px; margin-top: 2px; }
-    .row .amt { font-weight: 600; text-align: right; }
-    .plus { color: #34c759; } .minus { color: #ff453a; }
-    .row.plan { opacity: .62; }
-    .badge {
-      display: inline-block; font-size: 10px; padding: 2px 8px; border-radius: 8px;
-      background: #3a2f14; color: #ffd60a; margin-left: 6px; vertical-align: middle;
-    }
-    .day-head {
-      display: flex; justify-content: space-between; align-items: baseline;
-      padding: 12px 4px 6px; border-bottom: 1px solid #26263a; margin-bottom: 8px;
-    }
-    .day-head b { font-size: 14px; text-transform: capitalize; }
-    .day-head span { font-size: 13px; color: #8e8ea3; }
-    .day-head .d-out { color: #ff453a; font-weight: 600; margin-left: 8px; }
-    .day-head .d-in { color: #34c759; font-weight: 600; margin-left: 8px; }
-    .hint { color: #8e8ea3; font-size: 12px; padding: 4px 4px 8px; }
-    .fab {
-      position: fixed; right: 20px; bottom: calc(env(safe-area-inset-bottom) + 76px);
-      width: 56px; height: 56px; border-radius: 28px; border: none;
-      background: #4c8bf5; color: #fff; font-size: 30px;
-      box-shadow: 0 6px 16px rgba(76,139,245,.4);
-    }
-    .btn {
-      width: 100%; padding: 14px; border-radius: 14px; border: none;
-      background: #2a2a3d; color: #fff; font-size: 16px; margin-bottom: 10px;
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .empty { color: #8e8ea3; text-align: center; padding: 30px 0; }
-    .backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,.6);
-      display: none; align-items: flex-end; z-index: 10;
-    }
-    .backdrop.show { display: flex; }
-    .sheet {
-      background: #1c1c2e; border-radius: 20px 20px 0 0; width: 100%;
-      padding: 18px 16px calc(env(safe-area-inset-bottom) + 18px);
-      max-height: 90dvh; overflow: auto;
-    }
-    .sheet h2 { margin: 0 0 14px; font-size: 18px; }
-    label { font-size: 12px; color: #8e8ea3; display: block; margin: 10px 0 4px; }
-    input, select {
-      width: 100%; padding: 12px; border-radius: 12px; border: none;
-      background: #2a2a3d; color: #fff; font-size: 16px;
-      color-scheme: dark;
-    }
-    .seg { display: flex; gap: 8px; margin-top: 4px; flex-wrap: wrap; }
-    .seg button {
-      flex: 1; min-width: 72px; padding: 10px; border-radius: 12px; border: none;
-      background: #2a2a3d; color: #8e8ea3; font-size: 14px;
-    }
-    .seg button.on { background: #4c8bf5; color: #fff; }
-    .del {
-      width: 100%; padding: 13px; border-radius: 12px; border: none;
-      background: #3a1e24; color: #ff453a; font-size: 15px; margin-top: 14px;
-    }
-    .save {
-      width: 100%; padding: 14px; border-radius: 12px; border: none;
-      background: #4c8bf5; color: #fff; font-size: 16px; font-weight: 600; margin-top: 14px;
-    }
-    /* Отчёты */
-    .rep-card {
-      background: #1c1c2e; border-radius: 16px; padding: 14px; margin-bottom: 12px;
-    }
-    .rep-card h3 { margin: 0 0 10px; font-size: 14px; color: #8e8ea3; font-weight: 500; }
-    .donut { width: 170px; height: 170px; display: block; margin: 0 auto; }
-    .dl1 { fill: #fff; font-size: 13px; font-weight: 700; }
-    .dl2 { fill: #8e8ea3; font-size: 9px; }
-    .cat-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 14px; }
-    .cat-row .dot { width: 10px; height: 10px; border-radius: 5px; flex: none; }
-    .cat-row .nm { flex: 1; }
-    .cat-row .pc { color: #8e8ea3; width: 44px; text-align: right; }
-    .bars { display: flex; align-items: flex-end; gap: 3px; height: 150px; padding-top: 8px; }
-    .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
-    .bar { width: 100%; max-width: 26px; border-radius: 5px 5px 2px 2px; background: #4c8bf5; }
-    .bar-col span { font-size: 9px; color: #8e8ea3; margin-top: 4px; white-space: nowrap; }
-    .rep-tot { display: flex; gap: 10px; }
-    .rep-tot div { flex: 1; text-align: center; }
-    .rep-tot span { font-size: 11px; color: #8e8ea3; display: block; }
-    .rep-tot b { font-size: 15px; }
-    .custom-dates { display: flex; gap: 8px; margin-top: 10px; }
-    .custom-dates input { flex: 1; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Бюджет">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<title>Бюджет</title>
+<style>
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; font-family:-apple-system,sans-serif; background:#111; color:#fff; padding-bottom:90px; }
+  header { padding:calc(env(safe-area-inset-top) + 14px) 16px 8px; }
+  header h1 { font-size:22px; margin:0 0 10px; }
+  .totals { display:flex; gap:10px; }
+  .totals div { flex:1; background:#1c1c2e; border-radius:14px; padding:10px 12px; }
+  .totals span { font-size:12px; color:#8e8ea3; }
+  .totals b { display:block; font-size:16px; margin-top:2px; }
+  .in b{color:#34c759} .out b{color:#ff453a}
+  nav { position:fixed; bottom:0; left:0; right:0; padding-bottom:env(safe-area-inset-bottom); background:#1a1a26; display:flex; }
+  nav button { flex:1; background:none; border:none; color:#8e8ea3; font-size:12px; padding:10px 0 8px; }
+  nav button.active { color:#4c8bf5; }
+  nav button .ic { font-size:20px; display:block; }
+  .screen { display:none; padding:12px 16px; }
+  .screen.active { display:block; }
+  .dayhead { display:flex; justify-content:space-between; align-items:baseline; margin:14px 2px 6px; font-size:13px; color:#8e8ea3; }
+  .dayhead .sums b { margin-left:8px; font-size:13px; }
+  .sumIn{color:#34c759} .sumOut{color:#ff453a}
+  .row { display:flex; justify-content:space-between; align-items:center; background:#1c1c2e; border-radius:14px; padding:13px 14px; margin-bottom:8px; }
+  .row .cat { color:#8e8ea3; font-size:12px; margin-top:2px; }
+  .row .amt { font-weight:600; text-align:right; }
+  .plus{color:#34c759} .minus{color:#ff453a} .trans{color:#4c8bf5}
+  .plan { display:inline-block; background:#4a3a12; color:#ffd60a; font-size:11px; padding:2px 7px; border-radius:8px; margin-left:6px; }
+  .fab { position:fixed; right:20px; bottom:calc(env(safe-area-inset-bottom) + 76px); width:56px; height:56px; border-radius:28px; border:none; background:#4c8bf5; color:#fff; font-size:30px; box-shadow:0 6px 16px rgba(76,139,245,.4); }
+  .btn { width:100%; padding:14px; border-radius:14px; border:none; background:#2a2a3d; color:#fff; font-size:16px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; }
+  .empty { color:#8e8ea3; text-align:center; padding:30px 0; }
+  .backdrop { position:fixed; inset:0; background:rgba(0,0,0,.6); display:none; align-items:flex-end; z-index:10; }
+  .backdrop.show { display:flex; }
+  .sheet { background:#1c1c2e; border-radius:20px 20px 0 0; width:100%; padding:18px 16px calc(env(safe-area-inset-bottom) + 18px); max-height:92dvh; overflow:auto; }
+  .sheet h2 { margin:0 0 14px; font-size:18px; }
+  label { font-size:12px; color:#8e8ea3; display:block; margin:10px 0 4px; }
+  input, select { width:100%; padding:12px; border-radius:12px; border:none; background:#2a2a3d; color:#fff; font-size:16px; }
+  .seg { display:flex; gap:8px; margin-top:4px; }
+  .seg button { flex:1; padding:10px; border-radius:12px; border:none; background:#2a2a3d; color:#8e8ea3; font-size:14px; }
+  .seg button.on { background:#4c8bf5; color:#fff; }
+  .del { width:100%; padding:13px; border-radius:12px; border:none; background:#3a1e24; color:#ff453a; font-size:15px; margin-top:14px; }
+  .save { width:100%; padding:14px; border-radius:12px; border:none; background:#4c8bf5; color:#fff; font-size:16px; font-weight:600; margin-top:14px; }
+  .close { width:100%; padding:13px; border-radius:12px; border:none; background:#2a2a3d; color:#fff; font-size:15px; margin-top:10px; }
+  .catrow { display:flex; justify-content:space-between; align-items:center; background:#2a2a3d; border-radius:12px; padding:12px; margin-bottom:8px; }
+  .catrow button { background:none; border:none; color:#8e8ea3; font-size:16px; padding:4px 8px; }
+  .catrow button.x { color:#ff453a; }
+  .pseg { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+  .pseg button { flex:1; min-width:56px; padding:9px 4px; border-radius:11px; border:none; background:#2a2a3d; color:#8e8ea3; font-size:13px; }
+  .pseg button.on { background:#4c8bf5; color:#fff; }
+  .custom { display:none; gap:8px; margin-bottom:10px; }
+  .custom.show { display:flex; }
+  .custom input { flex:1; }
+  .card { background:#1c1c2e; border-radius:14px; padding:14px; margin-bottom:12px; }
+  .card h3 { margin:0 0 10px; font-size:14px; color:#8e8ea3; font-weight:500; }
+  .catline { display:flex; justify-content:space-between; align-items:center; padding:7px 0; font-size:14px; }
+  .dot { width:10px; height:10px; border-radius:5px; display:inline-block; margin-right:8px; }
+  .catline .pct { color:#8e8ea3; font-size:12px; margin-left:6px; }
+  .rep { display:flex; gap:10px; margin-bottom:12px; }
+  .rep div { flex:1; background:#1c1c2e; border-radius:14px; padding:10px 12px; }
+  .rep span { font-size:12px; color:#8e8ea3; }
+  .rep b { display:block; font-size:16px; margin-top:2px; }
+  .donut { width:180px; display:block; margin:6px auto; }
+  .bars { width:100%; }
+  .barlab { fill:#8e8ea3; font-size:9px; }
+</style>
 </head>
 <body>
   <header>
@@ -134,13 +82,36 @@
   </header>
 
   <div id="scr-ops" class="screen active"></div>
+  <div id="scr-rep" class="screen">
+    <div class="seg" style="margin-bottom:10px">
+      <button id="rt-out" class="on" onclick="setRepType('out')">Расходы</button>
+      <button id="rt-in" onclick="setRepType('in')">Доходы</button>
+    </div>
+    <div class="pseg" id="pseg">
+      <button data-p="week" onclick="setPeriod('week')">Неделя</button>
+      <button data-p="month" class="on" onclick="setPeriod('month')">Месяц</button>
+      <button data-p="year" onclick="setPeriod('year')">Год</button>
+      <button data-p="all" onclick="setPeriod('all')">Всё</button>
+      <button data-p="custom" onclick="setPeriod('custom')">Свой</button>
+    </div>
+    <div class="custom" id="customBox">
+      <input type="date" id="cFrom" onchange="setCustom()">
+      <input type="date" id="cTo" onchange="setCustom()">
+    </div>
+    <div class="rep">
+      <div><span>Доходы</span><b class="plus" id="rIn">0 ₽</b></div>
+      <div><span>Расходы</span><b class="minus" id="rOut">0 ₽</b></div>
+      <div><span>Разница</span><b id="rDiff">0 ₽</b></div>
+    </div>
+    <div class="card"><h3 id="donutTitle">Структура расходов</h3><div id="donutBox"></div><div id="catList"></div></div>
+    <div class="card"><h3>Динамика</h3><div id="barsBox"></div></div>
+  </div>
   <div id="scr-acc" class="screen"></div>
-  <div id="scr-rep" class="screen"></div>
 
   <nav>
     <button id="tab-ops" class="active" onclick="show('ops')"><span class="ic">≡</span>Операции</button>
-    <button id="tab-acc" onclick="show('acc')"><span class="ic">▤</span>Счета</button>
     <button id="tab-rep" onclick="show('rep')"><span class="ic">◔</span>Отчёты</button>
+    <button id="tab-acc" onclick="show('acc')"><span class="ic">▤</span>Счета</button>
   </nav>
 
   <button class="fab" onclick="openForm()">+</button>
@@ -151,16 +122,25 @@
       <div class="seg">
         <button id="seg-out" class="on" onclick="setType('out')">Расход</button>
         <button id="seg-in" onclick="setType('in')">Доход</button>
+        <button id="seg-tr" onclick="setType('tr')">Перевод</button>
       </div>
       <label>Сумма</label>
       <input id="fAmt" type="number" inputmode="decimal" placeholder="0">
-      <label>Счёт</label>
+      <label id="fAccLabel">Счёт</label>
       <select id="fAcc"></select>
-      <label>Категория</label>
-      <select id="fCat"></select>
+      <div id="toRow" style="display:none">
+        <label>На счёт</label>
+        <select id="fAccTo"></select>
+      </div>
+      <div id="catRow">
+        <label>Категория</label>
+        <div style="display:flex;gap:8px">
+          <select id="fCat" style="flex:1"></select>
+          <button style="width:48px;border-radius:12px;border:none;background:#2a2a3d;color:#fff;font-size:20px" onclick="quickAddCat()">＋</button>
+        </div>
+      </div>
       <label>Дата</label>
       <input id="fDate" type="date">
-      <div class="hint" id="fHint">Будущая дата = запланированный расход: попадёт в список на свой день и не повлияет на баланс, пока не наступит.</div>
       <label>Заметка</label>
       <input id="fNote" type="text" placeholder="необязательно">
       <button class="save" onclick="saveOp()">Сохранить</button>
@@ -168,270 +148,367 @@
     </div>
   </div>
 
+  <div class="backdrop" id="bdCats" onclick="if(event.target===this)closeCats()">
+    <div class="sheet">
+      <h2>Категории</h2>
+      <div class="seg">
+        <button id="ct-out" class="on" onclick="catTab('out')">Расходы</button>
+        <button id="ct-in" onclick="catTab('in')">Доходы</button>
+      </div>
+      <div id="catListMng"></div>
+      <div style="display:flex;gap:8px;margin-top:6px">
+        <input id="newCat" placeholder="Название новой категории">
+        <button class="save" style="width:auto;margin-top:0;padding:12px 18px" onclick="addCatMng()">Добавить</button>
+      </div>
+      <button class="close" onclick="closeCats()">Готово</button>
+    </div>
+  </div>
+
 <script>
-const CATS = {
+const CATS_DEF = {
   out: ['Продукты','Кафе и рестораны','Транспорт','Жильё','Здоровье','Одежда','Развлечения','Связь','Другое'],
   in:  ['Зарплата','Фриланс','Подарки','Проценты','Продажа','Другое']
 };
-const PAL = ['#4c8bf5','#34c759','#ff9f0a','#ff453a','#bf5af2','#5ac8fa','#ffd60a','#ff6482','#30d158','#64d2ff'];
-let ops = JSON.parse(localStorage.getItem('ops') || '[]');
+let ops  = JSON.parse(localStorage.getItem('ops')  || '[]');
 let accs = JSON.parse(localStorage.getItem('accs') || '[]');
-const save = () => { localStorage.setItem('ops', JSON.stringify(ops)); localStorage.setItem('accs', JSON.stringify(accs)); };
-const fmt = n => n.toLocaleString('ru-RU') + ' ₽';
-const ymd = d => d.toISOString().slice(0, 10);
-const today = () => ymd(new Date());
-const isFuture = o => o.date > today();
+let cats = JSON.parse(localStorage.getItem('cats') || 'null') || JSON.parse(JSON.stringify(CATS_DEF));
+function save(){
+  localStorage.setItem('ops', JSON.stringify(ops));
+  localStorage.setItem('accs', JSON.stringify(accs));
+  localStorage.setItem('cats', JSON.stringify(cats));
+}
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const fmt = n => Math.round(n).toLocaleString('ru-RU') + ' ₽';
+function ymd(d){ const p = n => String(n).padStart(2,'0'); return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate()); }
+const TODAY = () => ymd(new Date());
+const isPast = d => d <= TODAY();
+function dayLabel(ds){
+  if(ds === TODAY()) return 'Сегодня';
+  const y = new Date(); y.setDate(y.getDate()-1);
+  if(ds === ymd(y)) return 'Вчера';
+  const tm = new Date(); tm.setDate(tm.getDate()+1);
+  if(ds === ymd(tm)) return 'Завтра';
+  return new Date(ds+'T12:00:00').toLocaleDateString('ru-RU', {weekday:'short', day:'numeric', month:'short'});
+}
+function accName(id){ const a = accs.find(x => x.id === id); return a ? a.name : '—'; }
 
-function show(tab) {
+function show(tab){
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
   document.getElementById('scr-' + tab).classList.add('active');
   document.getElementById('tab-' + tab).classList.add('active');
-  if (tab === 'rep') renderRep();
 }
 
-/* Баланс и итоги учитывают только наступившие операции (дата <= сегодня) */
-function accBal(a) {
-  const t = today();
-  return a.start + ops.filter(o => o.acc === a.id && o.date <= t)
-    .reduce((s, o) => s + (o.type === 'in' ? o.amt : -o.amt), 0);
+function accBal(a){
+  let s = a.start;
+  ops.forEach(o => {
+    if(!isPast(o.date)) return;
+    if(o.type === 'in'  && o.acc === a.id) s += o.amt;
+    if(o.type === 'out' && o.acc === a.id) s -= o.amt;
+    if(o.type === 'tr'){ if(o.acc === a.id) s -= o.amt; if(o.accTo === a.id) s += o.amt; }
+  });
+  return s;
 }
 
-function dayLabel(d) {
-  const t = today(), tom = ymd(new Date(Date.now() + 864e5));
-  if (d === t) return 'Сегодня';
-  if (d === tom) return 'Завтра';
-  return new Date(d + 'T00:00:00').toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'short' });
-}
-
-function render() {
-  const t = today(), m = t.slice(0, 7);
-  const actual = ops.filter(o => o.date <= t);
-  document.getElementById('totIn').textContent = fmt(actual.filter(o => o.type === 'in' && o.date.startsWith(m)).reduce((s, o) => s + o.amt, 0));
-  document.getElementById('totOut').textContent = fmt(actual.filter(o => o.type === 'out' && o.date.startsWith(m)).reduce((s, o) => s + o.amt, 0));
+function render(){
+  const m = TODAY().slice(0, 7);
+  const mOps = ops.filter(o => isPast(o.date) && o.date.startsWith(m) && (o.type === 'in' || o.type === 'out'));
+  document.getElementById('totIn').textContent  = fmt(mOps.filter(o => o.type === 'in').reduce((s, o) => s + o.amt, 0));
+  document.getElementById('totOut').textContent = fmt(mOps.filter(o => o.type === 'out').reduce((s, o) => s + o.amt, 0));
   document.getElementById('totBal').textContent = fmt(accs.reduce((s, a) => s + accBal(a), 0));
 
-  /* Операции, сгруппированные по дням */
-  const list = [...ops].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
-  const groups = {};
-  list.forEach(o => (groups[o.date] = groups[o.date] || []).push(o));
-  let html = '';
-  for (const d of Object.keys(groups)) {
-    const g = groups[d];
-    const inSum = g.filter(o => o.type === 'in').reduce((s, o) => s + o.amt, 0);
-    const outSum = g.filter(o => o.type === 'out').reduce((s, o) => s + o.amt, 0);
-    html += `<div class="day-head"><b>${dayLabel(d)}</b><span>` +
-      (inSum ? `<span class="d-in">+${fmt(inSum)}</span>` : '') +
-      (outSum ? `<span class="d-out">−${fmt(outSum)}</span>` : '') +
-      `</span></div>`;
-    for (const o of g) {
-      html += `<div class="row ${isFuture(o) ? 'plan' : ''}" onclick="openForm(${o.id})">
-        <div><div>${o.note || (o.type === 'in' ? 'Доход' : 'Расход')}${isFuture(o) ? '<span class="badge">план</span>' : ''}</div>
-        <div class="cat">${o.cat}</div></div>
-        <div class="amt ${o.type === 'in' ? 'plus' : 'minus'}">${o.type === 'in' ? '+' : '−'}${fmt(o.amt)}</div>
-      </div>`;
-    }
-  }
-  document.getElementById('scr-ops').innerHTML = list.length
-    ? (list.some(isFuture) ? '<div class="hint">Жёлтая метка «план» — операция с будущей датой. В день наступления станет обычной.</div>' : '') + html
+  // Операции по дням
+  const sorted = [...ops].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+  const groups = [];
+  sorted.forEach(o => {
+    const g = groups.find(g => g.date === o.date);
+    if(g) g.items.push(o); else groups.push({date: o.date, items: [o]});
+  });
+  document.getElementById('scr-ops').innerHTML = groups.length
+    ? groups.map(g => {
+        const din  = g.items.filter(o => o.type === 'in').reduce((s, o) => s + o.amt, 0);
+        const dout = g.items.filter(o => o.type === 'out').reduce((s, o) => s + o.amt, 0);
+        const head = `<div class="dayhead"><div>${dayLabel(g.date)}</div><div class="sums">` +
+          (din  ? `<b class="sumIn">+${fmt(din)}</b>`  : '') +
+          (dout ? `<b class="sumOut">−${fmt(dout)}</b>` : '') + `</div></div>`;
+        const rows = g.items.map(o => {
+          let title, sub, amtCls, sign;
+          if(o.type === 'tr'){
+            title = esc(accName(o.acc)) + ' → ' + esc(accName(o.accTo));
+            sub = 'Перевод';
+            amtCls = 'trans'; sign = '⇄ ';
+          } else {
+            title = esc(o.note || (o.type === 'in' ? 'Доход' : 'Расход'));
+            sub = esc(o.cat);
+            amtCls = o.type === 'in' ? 'plus' : 'minus';
+            sign = o.type === 'in' ? '+' : '−';
+          }
+          return `<div class="row" onclick="openForm(${o.id})">
+            <div><div>${title}${isPast(o.date) ? '' : '<span class="plan">план</span>'}</div><div class="cat">${sub} · ${o.date}</div></div>
+            <div class="amt ${amtCls}">${sign}${fmt(o.amt)}</div>
+          </div>`;
+        }).join('');
+        return head + rows;
+      }).join('')
     : '<div class="empty">Пока пусто.<br>Нажмите «+», чтобы добавить операцию</div>';
 
-  /* Счета */
+  // Счета
   document.getElementById('scr-acc').innerHTML =
     accs.map(a => `<div class="row" onclick="openAcc('${a.id}')">
-        <div><div>${a.name}</div><div class="cat">изменить</div></div>
+        <div><div>${esc(a.name)}</div><div class="cat">изменить</div></div>
         <div class="amt">${fmt(accBal(a))}</div>
       </div>`).join('') +
-    '<button class="btn" onclick="addAcc()">＋ Добавить счёт</button>' +
+    `<button class="btn" onclick="addAcc()">＋ Добавить счёт</button>` +
+    `<button class="btn" onclick="openCats()">☰ Категории</button>` +
     (accs.length ? '' : '<div class="empty">Создайте первый счёт: карта, наличные, копилка…</div>');
+
+  renderReports();
 }
 
 /* Форма операции */
 let editId = null, opType = 'out';
-function setType(t) {
+function setType(t){
   opType = t;
-  document.getElementById('seg-out').classList.toggle('on', t === 'out');
-  document.getElementById('seg-in').classList.toggle('on', t === 'in');
+  ['out','in','tr'].forEach(k =>
+    document.getElementById('seg-' + k).classList.toggle('on', t === k));
+  document.getElementById('catRow').style.display = t === 'tr' ? 'none' : 'block';
+  document.getElementById('toRow').style.display  = t === 'tr' ? 'block' : 'none';
+  document.getElementById('fAccLabel').textContent = t === 'tr' ? 'Со счёта' : 'Счёт';
   fillCats();
 }
-function fillCats() {
+function fillCats(){
   const sel = document.getElementById('fCat'), keep = sel.value;
-  sel.innerHTML = CATS[opType].map(c => `<option>${c}</option>`).join('');
-  if (CATS[opType].includes(keep)) sel.value = keep;
+  sel.innerHTML = cats[opType === 'in' ? 'in' : 'out'].map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  if(cats[opType === 'in' ? 'in' : 'out'].includes(keep)) sel.value = keep;
 }
-function accOptions(selId) {
-  return accs.map(a => `<option value="${a.id}" ${a.id === selId ? 'selected' : ''}>${a.name}</option>`).join('');
+function accOptions(selId){
+  return accs.map(a => `<option value="${a.id}" ${a.id === selId ? 'selected' : ''}>${esc(a.name)}</option>`).join('');
 }
-function openForm(id) {
-  editId = id ?? null;
+function openForm(id){
+  if(!accs.length){ alert('Сначала создайте счёт на вкладке «Счета»'); return; }
+  editId = (id === undefined) ? null : id;
   const o = editId !== null ? ops.find(x => x.id === editId) : null;
-  if (!accs.length) { alert('Сначала создайте счёт на вкладке «Счета»'); return; }
   document.getElementById('fTitle').textContent = o ? 'Редактировать' : 'Новая операция';
   document.getElementById('fDel').style.display = o ? 'block' : 'none';
   setType(o ? o.type : 'out');
   document.getElementById('fAmt').value = o ? o.amt : '';
   document.getElementById('fAcc').innerHTML = accOptions(o ? o.acc : accs[0].id);
-  document.getElementById('fDate').value = o ? o.date : today();
-  document.getElementById('fNote').value = o ? (o.note || '') : '';
-  document.getElementById('fCat').value = o ? o.cat : CATS[opType][0];
+  document.getElementById('fAccTo').innerHTML = accOptions(o && o.accTo ? o.accTo : (accs[1] ? accs[1].id : accs[0].id));
+  document.getElementById('fCat').value = o && o.cat ? o.cat : cats[opType === 'in' ? 'in' : 'out'][0];
   fillCats();
-  document.getElementById('fCat').value = o ? o.cat : CATS[opType][0];
+  document.getElementById('fCat').value = o && o.cat ? o.cat : cats[opType === 'in' ? 'in' : 'out'][0];
+  document.getElementById('fDate').value = o ? o.date : TODAY();
+  document.getElementById('fNote').value = o ? (o.note || '') : '';
   document.getElementById('bd').classList.add('show');
 }
-function closeForm() { document.getElementById('bd').classList.remove('show'); }
-function saveOp() {
+function closeForm(){ document.getElementById('bd').classList.remove('show'); }
+function saveOp(){
   const amt = parseFloat(document.getElementById('fAmt').value);
-  if (!amt || amt <= 0) { alert('Введите сумму'); return; }
-  const data = {
-    type: opType, amt,
-    acc: document.getElementById('fAcc').value,
-    cat: document.getElementById('fCat').value,
-    date: document.getElementById('fDate').value || today(),
-    note: document.getElementById('fNote').value.trim()
-  };
-  if (editId !== null) {
+  if(!amt || amt <= 0){ alert('Введите сумму'); return; }
+  const acc  = document.getElementById('fAcc').value;
+  const accTo = document.getElementById('fAccTo').value;
+  if(opType === 'tr' && acc === accTo){ alert('Счёты списания и зачисления должны различаться'); return; }
+  const data = opType === 'tr'
+    ? {type: 'tr', amt, acc, accTo, date: document.getElementById('fDate').value || TODAY(), note: document.getElementById('fNote').value.trim()}
+    : {type: opType, amt, acc, cat: document.getElementById('fCat').value, date: document.getElementById('fDate').value || TODAY(), note: document.getElementById('fNote').value.trim()};
+  if(editId !== null){
     const i = ops.findIndex(x => x.id === editId);
-    ops[i] = { id: editId, ...data };
-  } else ops.push({ id: Date.now(), ...data });
+    ops[i] = {id: editId, ...data};
+  } else ops.push({id: Date.now(), ...data});
   save(); closeForm(); render();
 }
-function delOp() {
+function delOp(){
   ops = ops.filter(x => x.id !== editId);
   save(); closeForm(); render();
 }
+function quickAddCat(){
+  const name = prompt('Название новой категории:');
+  if(!name) return;
+  const key = opType === 'in' ? 'in' : 'out';
+  if(cats[key].includes(name.trim())){ alert('Такая категория уже есть'); return; }
+  cats[key].push(name.trim());
+  save(); fillCats();
+  document.getElementById('fCat').value = name.trim();
+}
 
 /* Счета */
-function addAcc() {
+function addAcc(){
   const name = prompt('Название счёта (например, Карта):');
-  if (!name) return;
+  if(!name) return;
   const start = parseFloat(prompt('Начальный баланс (можно 0):') || '0') || 0;
-  accs.push({ id: 'a' + Date.now(), name: name.trim(), start });
+  accs.push({id: 'a' + Date.now(), name: name.trim(), start});
   save(); render();
 }
-function openAcc(id) {
+function accUsed(id){ return ops.some(o => o.acc === id || o.accTo === id); }
+function openAcc(id){
   const a = accs.find(x => x.id === id);
   const name = prompt('Название счёта:', a.name);
-  if (name === null) return;
-  if (ops.some(o => o.acc === id)) { alert('По этому счёту уже есть операции — имя изменено, баланс менять нельзя.'); a.name = name.trim() || a.name; }
-  else {
+  if(name === null) return;
+  if(accUsed(id)){
+    a.name = name.trim() || a.name;
+    alert('По этому счёту уже есть операции — баланс менять нельзя.');
+  } else {
     const start = prompt('Начальный баланс:', a.start);
-    if (start !== null) { a.name = name.trim() || a.name; a.start = parseFloat(start) || 0; }
+    if(start !== null){ a.name = name.trim() || a.name; a.start = parseFloat(start) || 0; }
   }
   save(); render();
+}
+
+/* Категории: управление */
+let catType = 'out';
+function catTab(t){
+  catType = t;
+  document.getElementById('ct-out').classList.toggle('on', t === 'out');
+  document.getElementById('ct-in').classList.toggle('on', t === 'in');
+  renderCats();
+}
+function openCats(){ catTab('out'); document.getElementById('bdCats').classList.add('show'); }
+function closeCats(){ document.getElementById('bdCats').classList.remove('show'); render(); }
+function renderCats(){
+  document.getElementById('catListMng').innerHTML = cats[catType].map((c, i) =>
+    `<div class="catrow"><div>${esc(c)}</div><div>
+      <button onclick="editCat(${i})">✎</button>
+      <button class="x" onclick="delCat(${i})">✕</button>
+    </div></div>`).join('');
+}
+function editCat(i){
+  const old = cats[catType][i];
+  const name = prompt('Название категории:', old);
+  if(name === null) return;
+  const nn = name.trim();
+  if(!nn) return;
+  if(cats[catType].some((c, j) => c === nn && j !== i)){ alert('Такая категория уже есть'); return; }
+  cats[catType][i] = nn;
+  ops.forEach(o => { if(o.type === catType && o.cat === old) o.cat = nn; });
+  save(); renderCats();
+}
+function delCat(i){
+  if(cats[catType].length <= 1){ alert('Нельзя удалить последнюю категорию'); return; }
+  const name = cats[catType][i];
+  const used = ops.filter(o => o.type === catType && o.cat === name).length;
+  if(used > 0 && !confirm(`В категории «${name}» ${used} операций. Удалить категорию и перенести операции в «Другое»?`)) return;
+  cats[catType] = cats[catType].filter(c => c !== name);
+  const fb = cats[catType].includes('Другое') ? 'Другое' : cats[catType][0];
+  ops.forEach(o => { if(o.type === catType && o.cat === name) o.cat = fb; });
+  save(); renderCats();
+}
+function addCatMng(){
+  const inp = document.getElementById('newCat');
+  const nn = inp.value.trim();
+  if(!nn) return;
+  if(cats[catType].includes(nn)){ alert('Такая категория уже есть'); return; }
+  cats[catType].push(nn);
+  inp.value = '';
+  save(); renderCats();
 }
 
 /* Отчёты */
-const REP = { period: 'month', type: 'out', from: null, to: null };
-function setPeriod(p) {
-  REP.period = p;
-  document.querySelectorAll('.seg.pd button').forEach(b => b.classList.toggle('on', b.id === 'p-' + p));
-  document.getElementById('customDates').style.display = p === 'custom' ? 'flex' : 'none';
-  renderRep();
+const COLORS = ['#4c8bf5','#34c759','#ff9f0a','#ff453a','#bf5af2','#64d2ff','#ffd60a','#30d158','#ac8e68','#ff6482','#5e5ce6','#66d4cf'];
+let repType = 'out', period = 'month';
+function setRepType(t){
+  repType = t;
+  document.getElementById('rt-out').classList.toggle('on', t === 'out');
+  document.getElementById('rt-in').classList.toggle('on', t === 'in');
+  document.getElementById('donutTitle').textContent = 'Структура ' + (t === 'out' ? 'расходов' : 'доходов');
+  renderReports();
 }
-function setRepType(t) {
-  REP.type = t;
-  document.querySelectorAll('.seg.rt button').forEach(b => b.classList.toggle('on', b.id === 'rt-' + t));
-  renderRep();
+function setPeriod(p){
+  period = p;
+  document.querySelectorAll('#pseg button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
+  document.getElementById('customBox').classList.toggle('show', p === 'custom');
+  renderReports();
 }
-function repRange() {
-  const now = new Date();
-  if (REP.period === 'week') return { from: ymd(new Date(now - 6 * 864e5)), to: today(), unit: 'day' };
-  if (REP.period === 'month') return { from: new Date().toISOString().slice(0, 7) + '-01', to: today(), unit: 'day' };
-  if (REP.period === 'year') return { from: now.toISOString().slice(0, 4) + '-01-01', to: today(), unit: 'month' };
-  if (REP.period === 'all') {
-    const min = ops.reduce((s, o) => o.date < s ? o.date : s, today());
-    return { from: min, to: today(), unit: 'month' };
+function setCustom(){
+  period = 'custom';
+  document.querySelectorAll('#pseg button').forEach(b => b.classList.toggle('on', b.dataset.p === 'custom'));
+  renderReports();
+}
+function periodRange(){
+  const t = new Date(), p = n => String(n).padStart(2,'0');
+  if(period === 'week'){ const f = new Date(); f.setDate(f.getDate()-6); return [ymd(f), TODAY()]; }
+  if(period === 'month') return [t.getFullYear() + '-' + p(t.getMonth()+1) + '-01', TODAY()];
+  if(period === 'year')  return [t.getFullYear() + '-01-01', TODAY()];
+  if(period === 'all'){
+    let min = TODAY();
+    ops.forEach(o => { if(isPast(o.date) && o.date < min) min = o.date; });
+    return [min, TODAY()];
   }
-  return { from: REP.from || today(), to: REP.to || today(), unit: null };
+  const f = document.getElementById('cFrom').value || TODAY();
+  const to = document.getElementById('cTo').value || TODAY();
+  return [f <= to ? f : to, f <= to ? to : f];
 }
-function renderRep() {
-  const scr = document.getElementById('scr-rep');
-  if (!accs.length && !ops.length) { scr.innerHTML = '<div class="empty">Добавьте операции — и здесь появятся отчёты</div>'; return; }
-  const r = repRange();
-  const unit = r.unit || ((new Date(r.to) - new Date(r.from)) > 62 * 864e5 ? 'month' : 'day');
-  const actual = ops.filter(o => o.date >= r.from && o.date <= r.to && o.date <= today());
-  const cur = actual.filter(o => o.type === REP.type);
-  const inSum = actual.filter(o => o.type === 'in').reduce((s, o) => s + o.amt, 0);
-  const outSum = actual.filter(o => o.type === 'out').reduce((s, o) => s + o.amt, 0);
+function donutSVG(data, total){
+  if(!total) return '<div class="empty">Нет данных за период</div>';
+  const R = 70, C = 2 * Math.PI * R;
+  let off = 0, svg = `<svg viewBox="0 0 200 200" class="donut"><circle cx="100" cy="100" r="${R}" fill="none" stroke="#2a2a3d" stroke-width="26"/>`;
+  data.forEach(d => {
+    const len = d.val / total * C;
+    svg += `<circle cx="100" cy="100" r="${R}" fill="none" stroke="${d.color}" stroke-width="26" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}" transform="rotate(-90 100 100)"/>`;
+    off += len;
+  });
+  svg += `<text x="100" y="93" text-anchor="middle" fill="#8e8ea3" font-size="11">${repType === 'out' ? 'Расходы' : 'Доходы'}</text>` +
+         `<text x="100" y="115" text-anchor="middle" fill="#fff" font-size="15" font-weight="600">${fmt(total)}</text></svg>`;
+  return svg;
+}
+function barsSVG(points){
+  if(!points.length) return '<div class="empty">Нет данных</div>';
+  const n = points.length, bw = 16, gap = 6, H = 110;
+  const W = n * (bw + gap);
+  const max = Math.max(...points.map(p => p.val), 1);
+  const step = n <= 10 ? 1 : Math.ceil(n / 10);
+  let s = `<svg viewBox="0 0 ${W} ${H + 20}" class="bars">`;
+  points.forEach((p, i) => {
+    const h = Math.max(p.val > 0 ? 4 : 0, Math.round(p.val / max * 90));
+    const x = i * (bw + gap);
+    s += `<rect x="${x}" y="${H - h}" width="${bw}" height="${h}" rx="4" fill="#4c8bf5"><title>${p.label}: ${fmt(p.val)}</title></rect>`;
+    if(i % step === 0 || i === n - 1)
+      s += `<text x="${x + bw / 2}" y="${H + 16}" text-anchor="middle" class="barlab">${p.label}</text>`;
+  });
+  return s + '</svg>';
+}
+function barData(data, from, to){
+  if((new Date(to) - new Date(from)) / 86400000 <= 31){
+    const map = {};
+    let d = new Date(from + 'T12:00:00'), end = new Date(to + 'T12:00:00');
+    while(d <= end){ map[ymd(d)] = 0; d.setDate(d.getDate() + 1); }
+    data.forEach(o => map[o.date] = (map[o.date] || 0) + o.amt);
+    return Object.keys(map).sort().map(k => ({label: k.slice(8) + '.' + k.slice(5,7), val: map[k]}));
+  }
+  const map = {};
+  let d = new Date(from.slice(0,7) + '-01T12:00:00'), end = new Date(to.slice(0,7) + '-01T12:00:00');
+  while(d <= end){ const k = ymd(d).slice(0,7); map[k] = 0; d.setMonth(d.getMonth() + 1); }
+  data.forEach(o => map[o.date.slice(0,7)] = (map[o.date.slice(0,7)] || 0) + o.amt);
+  return Object.keys(map).sort().map(k => ({label: k.slice(5,7) + '.' + k.slice(2,4), val: map[k]}));
+}
+function renderReports(){
+  const [from, to] = periodRange();
+  const inP = ops.filter(o => isPast(o.date) && o.date >= from && o.date <= to && (o.type === 'in' || o.type === 'out'));
+  const tIn = inP.filter(o => o.type === 'in').reduce((s, o) => s + o.amt, 0);
+  const tOut = inP.filter(o => o.type === 'out').reduce((s, o) => s + o.amt, 0);
+  document.getElementById('rIn').textContent = fmt(tIn);
+  document.getElementById('rOut').textContent = fmt(tOut);
+  const diff = tIn - tOut;
+  const rd = document.getElementById('rDiff');
+  rd.textContent = (diff >= 0 ? '+' : '−') + fmt(Math.abs(diff));
+  rd.style.color = diff >= 0 ? '#34c759' : '#ff453a';
 
-  /* по категориям */
+  const data = inP.filter(o => o.type === repType);
   const byCat = {};
-  cur.forEach(o => byCat[o.cat] = (byCat[o.cat] || 0) + o.amt);
-  const cats = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
-  const total = cats.reduce((s, c) => s + c[1], 0);
-
-  /* по времени */
-  const byT = {};
-  cur.forEach(o => { const k = unit === 'month' ? o.date.slice(0, 7) : o.date; byT[k] = (byT[k] || 0) + o.amt; });
-
-  let donutSvg = '';
-  if (total > 0) {
-    const R = 54, C = 2 * Math.PI * R;
-    let off = 0;
-    const segs = cats.map(([name, sum], i) => {
-      const len = (sum / total) * C;
-      const s = `<circle r="${R}" cx="80" cy="80" fill="none" stroke="${PAL[i % PAL.length]}" stroke-width="22" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}"/>`;
-      off += len;
-      return s;
-    }).join('');
-    donutSvg = `<svg viewBox="0 0 160 160" class="donut"><g transform="rotate(-90 80 80)">
-      <circle r="${R}" cx="80" cy="80" fill="none" stroke="#2a2a3d" stroke-width="22"/>
-      ${segs}</g>
-      <text x="80" y="77" text-anchor="middle" class="dl1">${fmt(total)}</text>
-      <text x="80" y="94" text-anchor="middle" class="dl2">${REP.type === 'out' ? 'расходов' : 'доходов'}</text>
-    </svg>`;
-  } else {
-    donutSvg = '<div class="empty">Нет данных за период</div>';
-  }
-
-  const catList = cats.map(([name, sum], i) => `<div class="cat-row">
-      <div class="dot" style="background:${PAL[i % PAL.length]}"></div>
-      <div class="nm">${name}</div><div class="pc">${total ? Math.round(sum / total * 100) : 0}%</div>
-      <div>${fmt(sum)}</div></div>`).join('');
-
-  const maxT = Math.max(...Object.values(byT), 1);
-  const barHtml = Object.keys(byT).sort().map(k => {
-    const h = Math.max(Math.round(byT[k] / maxT * 110), 3);
-    const lbl = unit === 'month'
-      ? new Date(k + '-01T00:00:00').toLocaleDateString('ru-RU', { month: 'short' })
-      : k.slice(8) + '.' + k.slice(5, 7);
-    return `<div class="bar-col"><div class="bar" style="height:${h}px"></div><span>${lbl}</span></div>`;
-  }).join('');
-
-  scr.innerHTML = `
-    <div class="rep-card">
-      <div class="seg pd">
-        <button id="p-week" class="${REP.period === 'week' ? 'on' : ''}" onclick="setPeriod('week')">Неделя</button>
-        <button id="p-month" class="${REP.period === 'month' ? 'on' : ''}" onclick="setPeriod('month')">Месяц</button>
-        <button id="p-year" class="${REP.period === 'year' ? 'on' : ''}" onclick="setPeriod('year')">Год</button>
-        <button id="p-all" class="${REP.period === 'all' ? 'on' : ''}" onclick="setPeriod('all')">Всё</button>
-        <button id="p-custom" class="${REP.period === 'custom' ? 'on' : ''}" onclick="setPeriod('custom')">Свой</button>
-      </div>
-      <div class="custom-dates" id="customDates" style="display:${REP.period === 'custom' ? 'flex' : 'none'}">
-        <input type="date" id="repFrom" value="${REP.from || ''}" onchange="REP.from=this.value;renderRep()">
-        <input type="date" id="repTo" value="${REP.to || ''}" onchange="REP.to=this.value;renderRep()">
-      </div>
-    </div>
-    <div class="rep-card">
-      <div class="seg rt">
-        <button id="rt-out" class="${REP.type === 'out' ? 'on' : ''}" onclick="setRepType('out')">Расходы</button>
-        <button id="rt-in" class="${REP.type === 'in' ? 'on' : ''}" onclick="setRepType('in')">Доходы</button>
-      </div>
-    </div>
-    <div class="rep-card"><h3>По категориям</h3>${donutSvg}${catList}</div>
-    <div class="rep-card"><h3>Динамика, ${unit === 'day' ? 'по дням' : 'по месяцам'}</h3>
-      ${Object.keys(byT).length ? `<div class="bars">${barHtml}</div>` : '<div class="empty">Нет данных за период</div>'}
-    </div>
-    <div class="rep-card">
-      <div class="rep-tot">
-        <div><span>Доходы</span><b class="plus">+${fmt(inSum)}</b></div>
-        <div><span>Расходы</span><b class="minus">−${fmt(outSum)}</b></div>
-        <div><span>Разница</span><b>${fmt(inSum - outSum)}</b></div>
-      </div>
-    </div>`;
+  data.forEach(o => byCat[o.cat] = (byCat[o.cat] || 0) + o.amt);
+  const arr = Object.entries(byCat)
+    .map(([label, val], i) => ({label, val, color: COLORS[i % COLORS.length]}))
+    .sort((a, b) => b.val - a.val);
+  const total = arr.reduce((s, d) => s + d.val, 0);
+  document.getElementById('donutBox').innerHTML = donutSVG(arr, total);
+  document.getElementById('catList').innerHTML = total
+    ? arr.map(d => `<div class="catline"><div><span class="dot" style="background:${d.color}"></span>${esc(d.label)}</div>
+        <div><b>${fmt(d.val)}</b><span class="pct">${Math.round(d.val / total * 100)}%</span></div></div>`).join('')
+    : '';
+  document.getElementById('barsBox').innerHTML = barsSVG(barData(data, from, to));
 }
 
 render();
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>
 </body>
 </html>
