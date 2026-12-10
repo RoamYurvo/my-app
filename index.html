@@ -54,7 +54,6 @@
       display: flex; justify-content: space-between; align-items: center;
     }
     .empty { color: #8e8ea3; text-align: center; padding: 30px 0; }
-    /* Модальное окно */
     .backdrop {
       position: fixed; inset: 0; background: rgba(0,0,0,.6);
       display: none; align-items: flex-end; z-index: 10;
@@ -69,12 +68,12 @@
     label { font-size: 12px; color: #8e8ea3; display: block; margin: 10px 0 4px; }
     input, select {
       width: 100%; padding: 12px; border-radius: 12px; border: none;
-      background: #2a2a3d; color: #fff; font-size: 16px;
+      background: #2a2a3d; color: #fff; font-size: 16px; color-scheme: dark;
     }
-    .seg { display: flex; gap: 8px; margin-top: 4px; }
+    .seg { display: flex; gap: 6px; margin-top: 4px; }
     .seg button {
-      flex: 1; padding: 10px; border-radius: 12px; border: none;
-      background: #2a2a3d; color: #8e8ea3; font-size: 14px;
+      flex: 1; padding: 10px 4px; border-radius: 12px; border: none;
+      background: #2a2a3d; color: #8e8ea3; font-size: 13px; white-space: nowrap;
     }
     .seg button.on { background: #4c8bf5; color: #fff; }
     .del {
@@ -85,6 +84,24 @@
       width: 100%; padding: 14px; border-radius: 12px; border: none;
       background: #4c8bf5; color: #fff; font-size: 16px; font-weight: 600; margin-top: 14px;
     }
+    /* Отчёты */
+    .donut { width: 190px; height: 190px; display: block; margin: 10px auto 0; }
+    .d-lbl { fill: #8e8ea3; font-size: 11px; }
+    .d-amt { fill: #fff; font-size: 15px; font-weight: 600; }
+    .legend { margin-top: 12px; }
+    .lrow {
+      display: flex; align-items: center; gap: 8px;
+      background: #1c1c2e; border-radius: 12px; padding: 10px 12px; margin-bottom: 6px; font-size: 14px;
+    }
+    .dot { width: 12px; height: 12px; border-radius: 4px; flex: none; }
+    .lrow .pct { color: #8e8ea3; margin-left: auto; font-size: 12px; }
+    .lrow .amt2 { font-weight: 600; margin-left: 8px; }
+    .barwrap { background: #1c1c2e; border-radius: 14px; padding: 12px; margin-top: 12px; }
+    .barwrap h3 { margin: 0 0 8px; font-size: 13px; color: #8e8ea3; font-weight: 500; }
+    .xlbl { fill: #8e8ea3; font-size: 9px; }
+    .dates { display: flex; gap: 8px; margin-top: 8px; }
+    .dates input { flex: 1; }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
@@ -98,10 +115,32 @@
   </header>
 
   <div id="scr-ops" class="screen active"></div>
+  <div id="scr-rep" class="screen">
+    <div class="seg" id="pSeg">
+      <button onclick="setP('week')">Неделя</button>
+      <button class="on" onclick="setP('month')">Месяц</button>
+      <button onclick="setP('year')">Год</button>
+      <button onclick="setP('all')">Всё</button>
+      <button onclick="setP('custom')">Свой</button>
+    </div>
+    <div class="dates hidden" id="customRange">
+      <input type="date" id="cFrom" onchange="setDates()">
+      <input type="date" id="cTo" onchange="setDates()">
+    </div>
+    <div class="seg" id="tSeg" style="margin-top:8px">
+      <button class="on" onclick="setRT('out')">Расходы</button>
+      <button onclick="setRT('in')">Доходы</button>
+    </div>
+    <div class="totals" style="margin-top:10px" id="repTot"></div>
+    <div id="repChart"></div>
+    <div class="legend" id="repLegend"></div>
+    <div id="repBars"></div>
+  </div>
   <div id="scr-acc" class="screen"></div>
 
   <nav>
     <button id="tab-ops" class="active" onclick="show('ops')"><span class="ic">≡</span>Операции</button>
+    <button id="tab-rep" onclick="show('rep')"><span class="ic">◔</span>Отчёты</button>
     <button id="tab-acc" onclick="show('acc')"><span class="ic">▤</span>Счета</button>
   </nav>
 
@@ -134,17 +173,25 @@ const CATS = {
   out: ['Продукты','Кафе и рестораны','Транспорт','Жильё','Здоровье','Одежда','Развлечения','Связь','Другое'],
   in:  ['Зарплата','Фриланс','Подарки','Проценты','Продажа','Другое']
 };
+const PALETTE = ['#4c8bf5','#34c759','#ff9f0a','#ff453a','#bf5af2','#5ac8fa','#ffd60a','#ff375f','#30d158','#64d2ff'];
+const MONTHS = ['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+const DAYS = ['вс','пн','вт','ср','чт','пт','сб'];
+
 let ops = JSON.parse(localStorage.getItem('ops') || '[]');
 let accs = JSON.parse(localStorage.getItem('accs') || '[]');
 const save = () => { localStorage.setItem('ops', JSON.stringify(ops)); localStorage.setItem('accs', JSON.stringify(accs)); };
 const fmt = n => n.toLocaleString('ru-RU') + ' ₽';
-const ymd = d => d.toISOString().slice(0, 10);
+const ymd = d => {
+  const p = x => String(x).padStart(2, '0');
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+};
 
 function show(tab) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
   document.getElementById('scr-' + tab).classList.add('active');
   document.getElementById('tab-' + tab).classList.add('active');
+  if (tab === 'rep') renderRep();
 }
 
 function accBal(a) {
@@ -152,14 +199,12 @@ function accBal(a) {
 }
 
 function render() {
-  // итоги месяца
-  const now = new Date(), m = now.toISOString().slice(0, 7);
+  const now = new Date(), m = ymd(now).slice(0, 7);
   const mOps = ops.filter(o => o.date.startsWith(m));
   document.getElementById('totIn').textContent = fmt(mOps.filter(o => o.type === 'in').reduce((s, o) => s + o.amt, 0));
   document.getElementById('totOut').textContent = fmt(mOps.filter(o => o.type === 'out').reduce((s, o) => s + o.amt, 0));
   document.getElementById('totBal').textContent = fmt(accs.reduce((s, a) => s + accBal(a), 0));
 
-  // операции
   const list = [...ops].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
   document.getElementById('scr-ops').innerHTML = list.length
     ? list.map(o => `<div class="row" onclick="openForm(${o.id})">
@@ -168,7 +213,6 @@ function render() {
       </div>`).join('')
     : '<div class="empty">Пока пусто.<br>Нажмите «+», чтобы добавить операцию</div>';
 
-  // счета
   document.getElementById('scr-acc').innerHTML =
     accs.map(a => `<div class="row" onclick="openAcc('${a.id}')">
         <div><div>${a.name}</div><div class="cat">изменить</div></div>
@@ -176,6 +220,147 @@ function render() {
       </div>`).join('') +
     '<button class="btn" onclick="addAcc()">＋ Добавить счёт</button>' +
     (accs.length ? '' : '<div class="empty">Создайте первый счёт: карта, наличные, копилка…</div>');
+}
+
+/* ===== ОТЧЁТЫ ===== */
+let period = 'month', repType = 'out', cFrom = '', cTo = '';
+
+function setP(p) {
+  period = p;
+  document.querySelectorAll('#pSeg button').forEach(b => b.classList.remove('on'));
+  event.target.classList.add('on');
+  document.getElementById('customRange').classList.toggle('hidden', p !== 'custom');
+  renderRep();
+}
+function setRT(t) {
+  repType = t;
+  document.querySelectorAll('#tSeg button').forEach(b => b.classList.remove('on'));
+  event.target.classList.add('on');
+  renderRep();
+}
+function setDates() {
+  cFrom = document.getElementById('cFrom').value;
+  cTo = document.getElementById('cTo').value;
+  renderRep();
+}
+function periodRange() {
+  const now = new Date();
+  if (period === 'week') { const d = new Date(now); d.setDate(d.getDate() - 6); return { from: ymd(d), to: ymd(now) }; }
+  if (period === 'month') return { from: ymd(now).slice(0, 7) + '-01', to: ymd(now) };
+  if (period === 'year') return { from: now.getFullYear() + '-01-01', to: ymd(now) };
+  if (period === 'all') return { from: null, to: null };
+  if (period === 'custom') {
+    if (!cFrom && !cTo) return { from: null, to: null };
+    let f = cFrom || null, t = cTo || ymd(now);
+    if (f && t && f > t) { const tmp = f; f = t; t = tmp; }
+    return { from: f, to: t };
+  }
+  return { from: null, to: null };
+}
+function inPeriod(o, r) {
+  if (r.from && o.date < r.from) return false;
+  if (r.to && o.date > r.to) return false;
+  return true;
+}
+function repData() {
+  const r = periodRange();
+  const pAll = ops.filter(o => inPeriod(o, r));
+  const list = pAll.filter(o => o.type === repType);
+  const sums = {};
+  list.forEach(o => sums[o.cat] = (sums[o.cat] || 0) + o.amt);
+  const arr = Object.keys(sums).map(cat => ({
+    cat, sum: sums[cat],
+    color: PALETTE[(CATS[repType].indexOf(cat) + PALETTE.length) % PALETTE.length]
+  }));
+  arr.sort((a, b) => b.sum - a.sum);
+  return { arr, list: pAll, r };
+}
+function donutSVG(data) {
+  const total = data.reduce((s, x) => s + x.sum, 0);
+  if (!total) return '';
+  const R = 52, C = 2 * Math.PI * R;
+  let off = 0;
+  const segs = data.map(x => {
+    const len = x.sum / total * C;
+    const s = `<circle r="${R}" cx="70" cy="70" fill="none" stroke="${x.color}" stroke-width="24"
+      stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}" transform="rotate(-90 70 70)"/>`;
+    off += len;
+    return s;
+  }).join('');
+  const center = repType === 'out'
+    ? `<text x="70" y="64" text-anchor="middle" class="d-lbl">Расходы</text>`
+    : `<text x="70" y="64" text-anchor="middle" class="d-lbl">Доходы</text>`;
+  return `<svg viewBox="0 0 140 140" class="donut">${segs}${center}
+    <text x="70" y="84" text-anchor="middle" class="d-amt">${Math.round(total).toLocaleString('ru-RU')}</text></svg>`;
+}
+function barPoints(list) {
+  const pts = [];
+  const sumFor = pred => list.filter(pred).reduce((s, o) => s + o.amt, 0);
+  if (period === 'week') {
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(); d.setDate(d.getDate() - i);
+      const k = ymd(d);
+      pts.push({ label: DAYS[d.getDay()], sum: sumFor(o => o.date === k) });
+    }
+  } else if (period === 'month') {
+    const now = new Date(), y = now.getFullYear(), m = now.getMonth();
+    const dim = new Date(y, m + 1, 0).getDate();
+    for (let i = 1; i <= dim; i++) {
+      const k = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(i).padStart(2, '0');
+      pts.push({ label: i % 5 === 0 || i === 1 ? String(i) : '', sum: sumFor(o => o.date === k) });
+    }
+  } else if (period === 'year') {
+    const y = new Date().getFullYear();
+    for (let m = 0; m < 12; m++) {
+      const k = y + '-' + String(m + 1).padStart(2, '0');
+      pts.push({ label: MONTHS[m], sum: sumFor(o => o.date.startsWith(k)) });
+    }
+  } else {
+    const set = {};
+    list.forEach(o => { const k = o.date.slice(0, 7); set[k] = (set[k] || 0) + o.amt; });
+    Object.keys(set).sort().forEach(k => {
+      const y = +k.slice(0, 4), m = +k.slice(5, 7) - 1;
+      pts.push({ label: MONTHS[m] + (new Date().getFullYear() !== y ? ' ' + String(y).slice(2) : ''), sum: set[k] });
+    });
+  }
+  return pts;
+}
+function barsSVG(points) {
+  if (!points.length) return '';
+  const max = Math.max(...points.map(p => p.sum), 1);
+  const bw = 14, gap = 6, H = 100;
+  const W = points.length * (bw + gap);
+  const fill = repType === 'out' ? '#ff453a' : '#34c759';
+  const rects = points.map((p, i) => {
+    const h = p.sum ? Math.max(3, p.sum / max * (H - 12)) : 2;
+    const x = i * (bw + gap);
+    return `<rect x="${x}" y="${H - h}" width="${bw}" height="${h}" rx="3" fill="${fill}" opacity="${p.sum ? 0.9 : 0.2}"/>` +
+      (p.label ? `<text x="${x + bw / 2}" y="${H + 11}" text-anchor="middle" class="xlbl">${p.label}</text>` : '');
+  }).join('');
+  return `<svg viewBox="0 0 ${W} ${H + 14}" style="width:100%">${rects}</svg>`;
+}
+function renderRep() {
+  const { arr, list, r } = repData();
+  const inc = list.filter(o => o.type === 'in').reduce((s, o) => s + o.amt, 0);
+  const out = list.filter(o => o.type === 'out').reduce((s, o) => s + o.amt, 0);
+  document.getElementById('repTot').innerHTML =
+    `<div class="in"><span>Доходы</span><b>${fmt(inc)}</b></div>
+     <div class="out"><span>Расходы</span><b>${fmt(out)}</b></div>
+     <div><span>Итог</span><b>${fmt(inc - out)}</b></div>`;
+  const total = arr.reduce((s, x) => s + x.sum, 0);
+  if (!total) {
+    document.getElementById('repChart').innerHTML = '<div class="empty">Нет данных за период</div>';
+    document.getElementById('repLegend').innerHTML = '';
+    document.getElementById('repBars').innerHTML = '';
+    return;
+  }
+  document.getElementById('repChart').innerHTML = donutSVG(arr);
+  document.getElementById('repLegend').innerHTML = arr.map(x =>
+    `<div class="lrow"><span class="dot" style="background:${x.color}"></span><span>${x.cat}</span>
+     <span class="pct">${Math.round(x.sum / total * 100)}%</span><span class="amt2">${fmt(x.sum)}</span></div>`).join('');
+  const barsTitle = period === 'week' || period === 'month' ? 'По дням' : 'По месяцам';
+  document.getElementById('repBars').innerHTML =
+    `<div class="barwrap"><h3>${barsTitle}</h3>${barsSVG(barPoints(list))}</div>`;
 }
 
 /* Форма операции */
@@ -203,10 +388,10 @@ function openForm(id) {
   setType(o ? o.type : 'out');
   document.getElementById('fAmt').value = o ? o.amt : '';
   document.getElementById('fAcc').innerHTML = accOptions(o ? o.acc : accs[0].id);
-  document.getElementById('fCat').value = o ? o.cat : CATS[opType][0];
-  fillCats(); document.getElementById('fCat').value = o ? o.cat : CATS[opType][0];
   document.getElementById('fDate').value = o ? o.date : ymd(new Date());
   document.getElementById('fNote').value = o ? (o.note || '') : '';
+  fillCats();
+  document.getElementById('fCat').value = o ? o.cat : CATS[opType][0];
   document.getElementById('bd').classList.add('show');
 }
 function closeForm() { document.getElementById('bd').classList.remove('show'); }
