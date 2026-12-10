@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Бюджет">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="manifest" href="manifest.json">
+  <title>Бюджет</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; font-family: -apple-system, sans-serif; background: #111;
+      color: #fff; padding-bottom: 90px;
+    }
+    header { padding: calc(env(safe-area-inset-top) + 14px) 16px 8px; }
+    header h1 { font-size: 22px; margin: 0 0 10px; }
+    .totals { display: flex; gap: 10px; }
+    .totals div { flex: 1; background: #1c1c2e; border-radius: 14px; padding: 10px 12px; }
+    .totals span { font-size: 12px; color: #8e8ea3; }
+    .totals b { display: block; font-size: 17px; margin-top: 2px; }
+    .in b { color: #34c759; } .out b { color: #ff453a; }
+    nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      padding-bottom: env(safe-area-inset-bottom);
+      background: #1a1a26; display: flex;
+    }
+    nav button {
+      flex: 1; background: none; border: none; color: #8e8ea3;
+      font-size: 12px; padding: 10px 0 8px;
+    }
+    nav button.active { color: #4c8bf5; }
+    nav button .ic { font-size: 20px; display: block; }
+    .screen { display: none; padding: 12px 16px; }
+    .screen.active { display: block; }
+    .row {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #1c1c2e; border-radius: 14px; padding: 14px; margin-bottom: 8px;
+    }
+    .row .cat { color: #8e8ea3; font-size: 12px; }
+    .row .amt { font-weight: 600; }
+    .plus { color: #34c759; } .minus { color: #ff453a; }
+    .fab {
+      position: fixed; right: 20px; bottom: calc(env(safe-area-inset-bottom) + 76px);
+      width: 56px; height: 56px; border-radius: 28px; border: none;
+      background: #4c8bf5; color: #fff; font-size: 30px;
+      box-shadow: 0 6px 16px rgba(76,139,245,.4);
+    }
+    .btn {
+      width: 100%; padding: 14px; border-radius: 14px; border: none;
+      background: #2a2a3d; color: #fff; font-size: 16px; margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .empty { color: #8e8ea3; text-align: center; padding: 30px 0; }
+    /* Модальное окно */
+    .backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,.6);
+      display: none; align-items: flex-end; z-index: 10;
+    }
+    .backdrop.show { display: flex; }
+    .sheet {
+      background: #1c1c2e; border-radius: 20px 20px 0 0; width: 100%;
+      padding: 18px 16px calc(env(safe-area-inset-bottom) + 18px);
+      max-height: 90dvh; overflow: auto;
+    }
+    .sheet h2 { margin: 0 0 14px; font-size: 18px; }
+    label { font-size: 12px; color: #8e8ea3; display: block; margin: 10px 0 4px; }
+    input, select {
+      width: 100%; padding: 12px; border-radius: 12px; border: none;
+      background: #2a2a3d; color: #fff; font-size: 16px;
+    }
+    .seg { display: flex; gap: 8px; margin-top: 4px; }
+    .seg button {
+      flex: 1; padding: 10px; border-radius: 12px; border: none;
+      background: #2a2a3d; color: #8e8ea3; font-size: 14px;
+    }
+    .seg button.on { background: #4c8bf5; color: #fff; }
+    .del {
+      width: 100%; padding: 13px; border-radius: 12px; border: none;
+      background: #3a1e24; color: #ff453a; font-size: 15px; margin-top: 14px;
+    }
+    .save {
+      width: 100%; padding: 14px; border-radius: 12px; border: none;
+      background: #4c8bf5; color: #fff; font-size: 16px; font-weight: 600; margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Бюджет</h1>
+    <div class="totals">
+      <div class="in"><span>Доходы, месяц</span><b id="totIn">0 ₽</b></div>
+      <div class="out"><span>Расходы, месяц</span><b id="totOut">0 ₽</b></div>
+      <div><span>Баланс</span><b id="totBal">0 ₽</b></div>
+    </div>
+  </header>
+
+  <div id="scr-ops" class="screen active"></div>
+  <div id="scr-acc" class="screen"></div>
+
+  <nav>
+    <button id="tab-ops" class="active" onclick="show('ops')"><span class="ic">≡</span>Операции</button>
+    <button id="tab-acc" onclick="show('acc')"><span class="ic">▤</span>Счета</button>
+  </nav>
+
+  <button class="fab" onclick="openForm()">+</button>
+
+  <div class="backdrop" id="bd" onclick="if(event.target===this)closeForm()">
+    <div class="sheet">
+      <h2 id="fTitle">Новая операция</h2>
+      <div class="seg">
+        <button id="seg-out" class="on" onclick="setType('out')">Расход</button>
+        <button id="seg-in" onclick="setType('in')">Доход</button>
+      </div>
+      <label>Сумма</label>
+      <input id="fAmt" type="number" inputmode="decimal" placeholder="0">
+      <label>Счёт</label>
+      <select id="fAcc"></select>
+      <label>Категория</label>
+      <select id="fCat"></select>
+      <label>Дата</label>
+      <input id="fDate" type="date">
+      <label>Заметка</label>
+      <input id="fNote" type="text" placeholder="необязательно">
+      <button class="save" onclick="saveOp()">Сохранить</button>
+      <button class="del" id="fDel" onclick="delOp()" style="display:none">Удалить операцию</button>
+    </div>
+  </div>
+
+<script>
+const CATS = {
+  out: ['Продукты','Кафе и рестораны','Транспорт','Жильё','Здоровье','Одежда','Развлечения','Связь','Другое'],
+  in:  ['Зарплата','Фриланс','Подарки','Проценты','Продажа','Другое']
+};
+let ops = JSON.parse(localStorage.getItem('ops') || '[]');
+let accs = JSON.parse(localStorage.getItem('accs') || '[]');
+const save = () => { localStorage.setItem('ops', JSON.stringify(ops)); localStorage.setItem('accs', JSON.stringify(accs)); };
+const fmt = n => n.toLocaleString('ru-RU') + ' ₽';
+const ymd = d => d.toISOString().slice(0, 10);
+
+function show(tab) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('scr-' + tab).classList.add('active');
+  document.getElementById('tab-' + tab).classList.add('active');
+}
+
+function accBal(a) {
+  return a.start + ops.filter(o => o.acc === a.id).reduce((s, o) => s + (o.type === 'in' ? o.amt : -o.amt), 0);
+}
+
+function render() {
+  // итоги месяца
+  const now = new Date(), m = now.toISOString().slice(0, 7);
+  const mOps = ops.filter(o => o.date.startsWith(m));
+  document.getElementById('totIn').textContent = fmt(mOps.filter(o => o.type === 'in').reduce((s, o) => s + o.amt, 0));
+  document.getElementById('totOut').textContent = fmt(mOps.filter(o => o.type === 'out').reduce((s, o) => s + o.amt, 0));
+  document.getElementById('totBal').textContent = fmt(accs.reduce((s, a) => s + accBal(a), 0));
+
+  // операции
+  const list = [...ops].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+  document.getElementById('scr-ops').innerHTML = list.length
+    ? list.map(o => `<div class="row" onclick="openForm(${o.id})">
+        <div><div>${o.note || (o.type === 'in' ? 'Доход' : 'Расход')}</div><div class="cat">${o.cat} · ${o.date}</div></div>
+        <div class="amt ${o.type === 'in' ? 'plus' : 'minus'}">${o.type === 'in' ? '+' : '−'}${fmt(o.amt)}</div>
+      </div>`).join('')
+    : '<div class="empty">Пока пусто.<br>Нажмите «+», чтобы добавить операцию</div>';
+
+  // счета
+  document.getElementById('scr-acc').innerHTML =
+    accs.map(a => `<div class="row" onclick="openAcc('${a.id}')">
+        <div><div>${a.name}</div><div class="cat">изменить</div></div>
+        <div class="amt">${fmt(accBal(a))}</div>
+      </div>`).join('') +
+    '<button class="btn" onclick="addAcc()">＋ Добавить счёт</button>' +
+    (accs.length ? '' : '<div class="empty">Создайте первый счёт: карта, наличные, копилка…</div>');
+}
+
+/* Форма операции */
+let editId = null, opType = 'out';
+function setType(t) {
+  opType = t;
+  document.getElementById('seg-out').classList.toggle('on', t === 'out');
+  document.getElementById('seg-in').classList.toggle('on', t === 'in');
+  fillCats();
+}
+function fillCats() {
+  const sel = document.getElementById('fCat'), keep = sel.value;
+  sel.innerHTML = CATS[opType].map(c => `<option>${c}</option>`).join('');
+  if (CATS[opType].includes(keep)) sel.value = keep;
+}
+function accOptions(selId) {
+  return accs.map(a => `<option value="${a.id}" ${a.id === selId ? 'selected' : ''}>${a.name}</option>`).join('');
+}
+function openForm(id) {
+  editId = id ?? null;
+  const o = editId !== null ? ops.find(x => x.id === editId) : null;
+  document.getElementById('fTitle').textContent = o ? 'Редактировать' : 'Новая операция';
+  document.getElementById('fDel').style.display = o ? 'block' : 'none';
+  if (!accs.length) { alert('Сначала создайте счёт на вкладке «Счета»'); return; }
+  setType(o ? o.type : 'out');
+  document.getElementById('fAmt').value = o ? o.amt : '';
+  document.getElementById('fAcc').innerHTML = accOptions(o ? o.acc : accs[0].id);
+  document.getElementById('fCat').value = o ? o.cat : CATS[opType][0];
+  fillCats(); document.getElementById('fCat').value = o ? o.cat : CATS[opType][0];
+  document.getElementById('fDate').value = o ? o.date : ymd(new Date());
+  document.getElementById('fNote').value = o ? (o.note || '') : '';
+  document.getElementById('bd').classList.add('show');
+}
+function closeForm() { document.getElementById('bd').classList.remove('show'); }
+function saveOp() {
+  const amt = parseFloat(document.getElementById('fAmt').value);
+  if (!amt || amt <= 0) { alert('Введите сумму'); return; }
+  const data = {
+    type: opType, amt,
+    acc: document.getElementById('fAcc').value,
+    cat: document.getElementById('fCat').value,
+    date: document.getElementById('fDate').value || ymd(new Date()),
+    note: document.getElementById('fNote').value.trim()
+  };
+  if (editId !== null) {
+    const i = ops.findIndex(x => x.id === editId);
+    ops[i] = { id: editId, ...data };
+  } else ops.push({ id: Date.now(), ...data });
+  save(); closeForm(); render();
+}
+function delOp() {
+  ops = ops.filter(x => x.id !== editId);
+  save(); closeForm(); render();
+}
+
+/* Счета */
+function addAcc() {
+  const name = prompt('Название счёта (например, Карта):');
+  if (!name) return;
+  const start = parseFloat(prompt('Начальный баланс (можно 0):') || '0') || 0;
+  accs.push({ id: 'a' + Date.now(), name: name.trim(), start });
+  save(); render();
+}
+function openAcc(id) {
+  const a = accs.find(x => x.id === id);
+  const name = prompt('Название счёта:', a.name);
+  if (name === null) return;
+  if (ops.some(o => o.acc === id)) { alert('По этому счёту уже есть операции — имя изменено, баланс менять нельзя.'); a.name = name.trim() || a.name; }
+  else {
+    const start = prompt('Начальный баланс:', a.start);
+    if (start !== null) { a.name = name.trim() || a.name; a.start = parseFloat(start) || 0; }
+  }
+  save(); render();
+}
+
+render();
+</script>
+</body>
+</html>
