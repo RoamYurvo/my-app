@@ -70,7 +70,9 @@
   .save { width:100%; padding:14px; border-radius:12px; border:none; background:var(--accent); color:#fff; font-size:16px; font-weight:600; margin-top:14px; }
   .close { width:100%; padding:13px; border-radius:12px; border:none; background:var(--card2); color:var(--text); font-size:15px; margin-top:10px; }
   .catrow { display:flex; justify-content:space-between; align-items:center; background:var(--card2); border-radius:12px; padding:12px; margin-bottom:8px; }
-  .catrow button { background:none; border:none; color:var(--muted); font-size:16px; padding:4px 8px; }
+  .catrow button { background:none; border:none; color:var(--muted); font-size:22px; padding:8px 12px; }
+  .palette { display:flex; flex-wrap:wrap; gap:10px; margin-top:6px; }
+  .palette span { width:34px; height:34px; border-radius:17px; display:inline-block; }
   .catrow button.x { color:var(--red); }
   .pseg { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
   .pseg button { flex:1; min-width:56px; padding:9px 4px; border-radius:11px; border:none; background:var(--card2); color:var(--muted); font-size:13px; }
@@ -183,6 +185,17 @@
         <button class="save" style="width:auto;margin-top:0;padding:12px 18px" onclick="addCatMng()">Добавить</button>
       </div>
       <button class="close" onclick="closeCats()">Готово</button>
+    </div>
+  </div>
+  <div class="backdrop" id="bdCatEdit" onclick="if(event.target===this)closeCatEdit()">
+    <div class="sheet">
+      <h2>Категория</h2>
+      <label>Название</label>
+      <input id="ceName" type="text">
+      <label>Цвет</label>
+      <div class="palette" id="cePalette"></div>
+      <button class="save" onclick="saveCatEdit()">Сохранить</button>
+      <button class="close" onclick="closeCatEdit()">Отмена</button>
     </div>
   </div>
 
@@ -396,24 +409,39 @@ function catTab(t){
   renderCats();
 }
 function openCats(){ catTab('out'); document.getElementById('bdCats').classList.add('show'); }
-function closeCats(){ document.getElementById('bdCats').classList.remove('show'); render(); }
 function renderCats(){
   document.getElementById('catListMng').innerHTML = cats[catType].map((c, i) =>
-    `<div class="catrow"><div>${esc(c)}</div><div>
+    `<div class="catrow"><div style="display:flex;align-items:center">
+      <span class="dot" style="background:${catColor(c)};width:16px;height:16px;margin-right:8px"></span>${esc(c)}
+    </div><div>
       <button onclick="editCat(${i})">✎</button>
       <button class="x" onclick="delCat(${i})">✕</button>
     </div></div>`).join('');
 }
+let ceIdx = null, ceColor = null;
 function editCat(i){
-  const old = cats[catType][i];
-  const name = prompt('Название категории:', old);
-  if(name === null) return;
-  const nn = name.trim();
-  if(!nn) return;
-  if(cats[catType].some((c, j) => c === nn && j !== i)){ alert('Такая категория уже есть'); return; }
-  cats[catType][i] = nn;
+  ceIdx = i;
+  ceColor = catColors[cats[catType][i]] || catColor(cats[catType][i]);
+  document.getElementById('ceName').value = cats[catType][i];
+  renderPalette();
+  document.getElementById('bdCatEdit').classList.add('show');
+}
+function closeCatEdit(){ document.getElementById('bdCatEdit').classList.remove('show'); }
+function renderPalette(){
+  document.getElementById('cePalette').innerHTML = COLORS.map(c =>
+    `<span style="background:${c};${c === ceColor ? 'box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--accent);' : ''}" onclick="pickColor('${c}')"></span>`).join('');
+}
+function pickColor(c){ ceColor = c; renderPalette(); }
+function saveCatEdit(){
+  const nn = document.getElementById('ceName').value.trim();
+  if(!nn){ alert('Введите название'); return; }
+  const old = cats[catType][ceIdx];
+  if(cats[catType].some((c, j) => c === nn && j !== ceIdx)){ alert('Такая категория уже есть'); return; }
+  cats[catType][ceIdx] = nn;
   ops.forEach(o => { if(o.type === catType && o.cat === old) o.cat = nn; });
-  save(); renderCats();
+  delete catColors[old];
+  catColors[nn] = ceColor;
+  save(); closeCatEdit(); renderCats(); render();
 }
 function delCat(i){
   if(cats[catType].length <= 1){ alert('Нельзя удалить последнюю категорию'); return; }
