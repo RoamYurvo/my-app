@@ -260,13 +260,13 @@ function render(){
             sub = 'Перевод';
             amtCls = 'trans'; sign = '⇄ ';
           } else {
-            title = esc(o.note || (o.type === 'in' ? 'Доход' : 'Расход'));
-            sub = esc(o.cat);
+            title = esc(o.cat || (o.type === 'in' ? 'Доход' : 'Расход'));
+            sub = o.note ? esc(o.note) : '';
             amtCls = o.type === 'in' ? 'plus' : 'minus';
             sign = o.type === 'in' ? '+' : '−';
           }
           return `<div class="row" onclick="openForm(${o.id})">
-            <div><div>${title}${isPast(o.date) ? '' : '<span class="plan">план</span>'}</div><div class="cat">${sub} · ${o.date}</div></div>
+            <div><div>${title}${isPast(o.date) ? '' : '<span class="plan">план</span>'}</div>${sub ? `<div class="cat">${sub}</div>` : ''}</div>
             <div class="amt ${amtCls}">${sign}${fmt(o.amt)}</div>
           </div>`;
         }).join('');
