@@ -260,9 +260,9 @@ function render(){
       </div>`).join('') +
     `<button class="btn" onclick="addAcc()">＋ Добавить счёт</button>` +
     `<button class="btn" onclick="openCats()">☰ Категории</button>` +
-   <button class="btn" onclick="makeBackup()">💾 Скачать резервную копию</button>
+   `<button class="btn" onclick="makeBackup()">💾 Скачать резервную копию</button>
 <button class="btn" onclick="document.getElementById('bkFile').click()">📥 Восстановить из копии</button>
-<input type="file" id="bkFile" accept=".json,application/json" style="display:none" onchange="restoreBackup(this)">
+<input type="file" id="bkFile" accept=".json,application/json" style="display:none" onchange="restoreBackup(this)">` +
 
     (accs.length ? '' : '<div class="empty">Создайте первый счёт: карта, наличные, копилка…</div>');
 
