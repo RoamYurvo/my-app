@@ -12,14 +12,6 @@
 <style>
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   body { margin:0; font-family:-apple-system,sans-serif; background:#111; color:#fff; padding-bottom:90px; }
- <script>
-window.addEventListener('error', function (e) {
-  var d = document.createElement('pre');
-  d.textContent = 'ОШИБКА: ' + e.message + ' | строка ' + e.lineno + ':' + e.colno;
-  d.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#c0392b;color:#fff;padding:10px;font-size:12px;white-space:pre-wrap';
-  document.body.appendChild(d);
-});
-</script>
   header { padding:calc(env(safe-area-inset-top) + 14px) 16px 8px; }
   header h1 { font-size:22px; margin:0 0 10px; }
   .totals { display:flex; gap:10px; }
@@ -268,6 +260,10 @@ function render(){
       </div>`).join('') +
     `<button class="btn" onclick="addAcc()">＋ Добавить счёт</button>` +
     `<button class="btn" onclick="openCats()">☰ Категории</button>` +
+   <button class="btn" onclick="makeBackup()">💾 Скачать резервную копию</button>
+<button class="btn" onclick="document.getElementById('bkFile').click()">📥 Восстановить из копии</button>
+<input type="file" id="bkFile" accept=".json,application/json" style="display:none" onchange="restoreBackup(this)">
+
     (accs.length ? '' : '<div class="empty">Создайте первый счёт: карта, наличные, копилка…</div>');
 
   renderReports();
@@ -513,6 +509,40 @@ function renderReports(){
         <div><b>${fmt(d.val)}</b><span class="pct">${Math.round(d.val / total * 100)}%</span></div></div>`).join('')
     : '';
   document.getElementById('barsBox').innerHTML = barsSVG(barData(data, from, to));
+}
+/* Резервная копия */
+function makeBackup() {
+  const data = {
+    app: 'budget', ver: 1, date: ymd(new Date()),
+    ops, accs,
+    cats: JSON.parse(localStorage.getItem('cats') || 'null') || CATS
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'budget-backup-' + ymd(new Date()) + '.json';
+  a.click();
+}
+function restoreBackup(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (data.app !== 'budget' || !Array.isArray(data.ops) || !Array.isArray(data.accs)) throw new Error('bad');
+      if (!confirm('Заменить все текущие данные копией от ' + data.date + '?\nТекущие записи будут удалены.')) return;
+      ops = data.ops;
+      accs = data.accs;
+      if (data.cats) localStorage.setItem('cats', JSON.stringify(data.cats));
+      save(); render();
+      alert('Готово: данные восстановлены из копии.');
+    } catch (e) {
+      alert('Не удалось прочитать файл — это не копия этого приложения.');
+    }
+    input.value = '';
+  };
+  reader.readAsText(file);
 }
 
 render();
