@@ -212,6 +212,8 @@ function save(){
   localStorage.setItem('ops', JSON.stringify(ops));
   localStorage.setItem('accs', JSON.stringify(accs));
   localStorage.setItem('cats', JSON.stringify(cats));
+  localStorage.setItem('catColors', JSON.stringify(catColors));
+
 }
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const fmt = n => Math.round(n).toLocaleString('ru-RU') + ' ₽';
@@ -228,7 +230,8 @@ function dayLabel(ds){
 }
 function accName(id){ const a = accs.find(x => x.id === id); return a ? a.name : '—'; }
 
- function catColor(name){
+function catColor(name){
+  if(catColors[name]) return catColors[name];
   let h = 0;
   for(let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
   return COLORS[h % COLORS.length];
@@ -410,6 +413,7 @@ function catTab(t){
   renderCats();
 }
 function openCats(){ catTab('out'); document.getElementById('bdCats').classList.add('show'); }
+ function closeCats(){ document.getElementById('bdCats').classList.remove('show'); render(); }
 function renderCats(){
   document.getElementById('catListMng').innerHTML = cats[catType].map((c, i) =>
     `<div class="catrow"><div style="display:flex;align-items:center">
@@ -450,6 +454,7 @@ function delCat(i){
   const used = ops.filter(o => o.type === catType && o.cat === name).length;
   if(used > 0 && !confirm(`В категории «${name}» ${used} операций. Удалить категорию и перенести операции в «Другое»?`)) return;
   cats[catType] = cats[catType].filter(c => c !== name);
+  delete catColors[name];
   const fb = cats[catType].includes('Другое') ? 'Другое' : cats[catType][0];
   ops.forEach(o => { if(o.type === catType && o.cat === name) o.cat = fb; });
   save(); renderCats();
@@ -573,7 +578,8 @@ function makeBackup() {
   const data = {
     app: 'budget', ver: 1, date: ymd(new Date()),
     ops, accs,
-    cats: JSON.parse(localStorage.getItem('cats') || 'null') || CATS
+    cats: JSON.parse(localStorage.getItem('cats') || 'null') || CATS_DEF,
+    catColors
   };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
@@ -593,6 +599,8 @@ function restoreBackup(input) {
       ops = data.ops;
       accs = data.accs;
       if (data.cats) localStorage.setItem('cats', JSON.stringify(data.cats));
+      if (data.catColors && typeof data.catColors === 'object') catColors = data.catColors;
+
       save(); render();
       alert('Готово: данные восстановлены из копии.');
     } catch (e) {
