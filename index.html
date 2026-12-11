@@ -529,7 +529,7 @@ function renderReports(){
   const byCat = {};
   data.forEach(o => byCat[o.cat] = (byCat[o.cat] || 0) + o.amt);
   const arr = Object.entries(byCat)
-    .map(([label, val], i) => ({label, val, color: COLORS[i % COLORS.length]}))
+    .map(([label, val]) => ({label, val, color: catColor(label)}))
     .sort((a, b) => b.val - a.val);
   const total = arr.reduce((s, d) => s + d.val, 0);
   document.getElementById('donutBox').innerHTML = donutSVG(arr, total);
