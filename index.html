@@ -207,6 +207,7 @@ const CATS_DEF = {
 let ops  = JSON.parse(localStorage.getItem('ops')  || '[]');
 let accs = JSON.parse(localStorage.getItem('accs') || '[]');
 let cats = JSON.parse(localStorage.getItem('cats') || 'null') || JSON.parse(JSON.stringify(CATS_DEF));
+ let catColors = JSON.parse(localStorage.getItem('catColors') || '{}');
 function save(){
   localStorage.setItem('ops', JSON.stringify(ops));
   localStorage.setItem('accs', JSON.stringify(accs));
