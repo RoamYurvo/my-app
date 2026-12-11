@@ -214,6 +214,12 @@ function dayLabel(ds){
 }
 function accName(id){ const a = accs.find(x => x.id === id); return a ? a.name : '—'; }
 
+ function catColor(name){
+  let h = 0;
+  for(let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+  return COLORS[h % COLORS.length];
+}
+
 function show(tab){
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
@@ -254,19 +260,20 @@ function render(){
           (din  ? `<b class="sumIn">+${fmt(din)}</b>`  : '') +
           (dout ? `<b class="sumOut">−${fmt(dout)}</b>` : '') + `</div></div>`;
         const rows = g.items.map(o => {
-          let title, sub, amtCls, sign;
+          let title, sub, amtCls, sign, dot;
           if(o.type === 'tr'){
             title = esc(accName(o.acc)) + ' → ' + esc(accName(o.accTo));
             sub = 'Перевод';
-            amtCls = 'trans'; sign = '⇄ ';
+            amtCls = 'trans'; sign = '⇄ '; dot = 'var(--muted)';
           } else {
             title = esc(o.cat || (o.type === 'in' ? 'Доход' : 'Расход'));
             sub = o.note ? esc(o.note) : '';
             amtCls = o.type === 'in' ? 'plus' : 'minus';
             sign = o.type === 'in' ? '+' : '−';
+            dot = catColor(o.cat || (o.type === 'in' ? 'Доход' : 'Расход'));
           }
           return `<div class="row" onclick="openForm(${o.id})">
-            <div><div>${title}${isPast(o.date) ? '' : '<span class="plan">план</span>'}</div>${sub ? `<div class="cat">${sub}</div>` : ''}</div>
+            <div style="display:flex;align-items:center"><span class="dot" style="background:${dot}"></span><div>${title}${isPast(o.date) ? '' : '<span class="plan">план</span>'}</div></div>${sub ? `<div class="cat">${sub}</div>` : ''}
             <div class="amt ${amtCls}">${sign}${fmt(o.amt)}</div>
           </div>`;
         }).join('');
