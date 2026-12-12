@@ -51,6 +51,10 @@
   .row { display:flex; justify-content:space-between; align-items:center; background:var(--card); border-radius:14px; padding:13px 14px; margin-bottom:8px; }
   .row .cat { color:var(--muted); font-size:12px; margin-top:2px; }
   .row .amt { font-weight:600; text-align:right; }
+ .row-main { flex:1; min-width:0; }
+.row-top { display:flex; align-items:center; }
+.row-top > div { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.row-main .cat { padding-left:18px; }
   .plus{color:var(--green)} .minus{color:var(--red)} .trans{color:var(--accent)}
   .plan { display:inline-block; background:var(--plan-bg); color:var(--plan-fg); font-size:11px; padding:2px 7px; border-radius:8px; margin-left:6px; }
   .fab { position:fixed; right:20px; bottom:calc(env(safe-area-inset-bottom) + 76px); width:56px; height:56px; border-radius:28px; border:none; background:linear-gradient(180deg,#5a9bff,#3f7ef0); color:#fff; font-size:30px; box-shadow:0 8px 20px rgba(76,139,245,.45); }
@@ -291,7 +295,10 @@ function render(){
             dot = catColor(o.cat || (o.type === 'in' ? 'Доход' : 'Расход'));
           }
           return `<div class="row" onclick="openForm(${o.id})">
-            <div style="display:flex;align-items:center"><span class="dot" style="background:${dot}"></span><div>${title}${isPast(o.date) ? '' : '<span class="plan">план</span>'}</div></div>${sub ? `<div class="cat">${sub}</div>` : ''}
+            <div class="row-main">
+              <div class="row-top"><span class="dot" style="background:${dot}"></span><div>${title}${isPast(o.date) ? '' : '<span class="plan">план</span>'}</div></div>
+              ${sub ? `<div class="cat">${sub}</div>` : ''}
+            </div>
             <div class="amt ${amtCls}">${sign}${fmt(o.amt)}</div>
           </div>`;
         }).join('');
