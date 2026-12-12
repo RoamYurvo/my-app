@@ -117,6 +117,7 @@ body { margin:0; font-family:'Onest',-apple-system,sans-serif; background:var(--
 .fcsub{ text-align:center; font-size:13px; color:var(--muted); margin-top:4px; }
 .reorder{ display:flex; gap:2px; margin-left:8px; }
 .reorder button{ background:none; border:none; color:var(--muted); font-size:13px; padding:2px; }
+.hint{ font-size:12px; color:var(--muted); margin-top:8px; }
 
 </style>
 
@@ -233,6 +234,18 @@ body { margin:0; font-family:'Onest',-apple-system,sans-serif; background:var(--
       <div class="palette" id="cePalette"></div>
       <button class="save" onclick="saveCatEdit()">Сохранить</button>
       <button class="close" onclick="closeCatEdit()">Отмена</button>
+    </div>
+  </div>
+  <div class="backdrop" id="bdAcc" onclick="if(event.target===this)closeAccSheet()">
+    <div class="sheet">
+      <h2 id="aTitle">Счёт</h2>
+      <label>Название</label>
+      <input id="aName" type="text">
+      <label>Фактический остаток</label>
+      <input id="aBal" type="text" inputmode="decimal">
+      <div class="hint" id="aHint"></div>
+      <button class="save" onclick="saveAccSheet()">Сохранить</button>
+      <button class="close" onclick="closeAccSheet()">Закрыть</button>
     </div>
   </div>
 
@@ -515,39 +528,37 @@ function moveCat(i, dir){
   save(); renderCats();
 }
 
+let editAccId = null;
 function openAcc(id){
   const a = accs.find(x => x.id === id);
-  const cur = accBal(a);
-  const used = accUsed(id);
-  const name = prompt(
-    'Счёт «' + a.name + '», баланс: ' + fmt(cur) + '\n' +
-    (used ? 'Введите 1 — переименовать, 2 — корректировка баланса:' : 'Новое название (можно оставить):'),
-    used ? '' : a.name
-  );
-  if(name === null) return;
-  const cmd = name.trim();
-  if(used){
-    if(cmd === '1'){
-      const nn = prompt('Новое название:', a.name);
-      if(nn !== null && nn.trim()) a.name = nn.trim();
-    } else if(cmd === '2' && confirm('Создать операцию приведения баланса к фактическому остатку?')){
-      const fact = parseFloat(prompt('Фактический остаток (сейчас: ' + fmt(cur) + '):', cur));
-      if(fact !== null){
-        const diff = Math.round((fact - cur) * 100) / 100;
-        if(Math.abs(diff) < 0.005) alert('Баланс уже совпадает.');
-        else {
-          const key = diff > 0 ? 'in' : 'out';
-          if(!cats[key].includes('Корректировка')) cats[key].push('Корректировка');
-          ops.push({id: Date.now(), type: key, amt: Math.abs(diff), acc: id, cat: 'Корректировка', date: TODAY(), note: 'Корректировка баланса'});
-        }
+  editAccId = id;
+  document.getElementById('aTitle').textContent = 'Счёт «' + a.name + '»';
+  document.getElementById('aName').value = a.name;
+  document.getElementById('aBal').value = String(accBal(a)).replace('.', ',');
+  document.getElementById('aHint').textContent = accUsed(id)
+    ? 'Изменение остатка создаст операцию «Корректировка баланса»'
+    : 'У счёта нет операций — остаток меняется напрямую, без операции';
+  document.getElementById('bdAcc').classList.add('show');
+}
+function closeAccSheet(){ document.getElementById('bdAcc').classList.remove('show'); editAccId = null; }
+function saveAccSheet(){
+  const a = accs.find(x => x.id === editAccId);
+  const nn = document.getElementById('aName').value.trim();
+  const bal = parseFloat(document.getElementById('aBal').value.replace(',', '.'));
+  if(nn) a.name = nn;
+  if(!isNaN(bal)){
+    const diff = Math.round((bal - accBal(a)) * 100) / 100;
+    if(Math.abs(diff) >= 0.005){
+      if(accUsed(a.id)){
+        const key = diff > 0 ? 'in' : 'out';
+        if(!cats[key].includes('Корректировка')) cats[key].push('Корректировка');
+        ops.push({id: Date.now(), type: key, amt: Math.abs(diff), acc: a.id, cat: 'Корректировка', date: TODAY(), note: 'Корректировка баланса'});
+      } else {
+        a.start = bal;
       }
     }
-  } else {
-    if(cmd && cmd !== a.name) a.name = cmd;
-    const start = prompt('Начальный баланс:', a.start);
-    if(start !== null) a.start = parseFloat(start) || 0;
   }
-  save(); render();
+  save(); closeAccSheet(); render();
 }
 
 /* Категории: управление */
