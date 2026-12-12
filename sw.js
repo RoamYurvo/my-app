@@ -1,4 +1,4 @@
-const CACHE = 'budget-v13';
+const CACHE = 'budget-v14';
 const FILES = ['./', './index.html', './manifest.json', './icon-180.png', './icon-512.png', './onest.ttf'];
 
 self.addEventListener('install', e => {
