@@ -122,13 +122,17 @@ body { margin:0; font-family:'Onest',-apple-system,sans-serif; background:var(--
 .accgrid .row{ margin-bottom:0; flex-direction:column; align-items:stretch; padding:14px 14px 12px; }
 .accgrid .row .amt{ text-align:left; font-size:18px; margin-top:6px; }
 .accgrid .reorder{ margin-left:0; margin-top:8px; justify-content:space-between; }
-.backdrop.show { animation: fadeIn .2s ease; }
-.backdrop.show .sheet { animation: slideUp .28s cubic-bezier(.2,.8,.3,1); }
+.backdrop.show { animation: fadeIn .35s ease; }
+.backdrop.show .sheet { animation: slideUp .45s cubic-bezier(.2,.8,.3,1); }
 @keyframes fadeIn { from{opacity:0} to{opacity:1} }
 @keyframes slideUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
 .reorder{ display:flex; gap:6px; margin-left:8px; }
 .reorder button{ background:none; border:none; color:var(--accent); font-size:26px; padding:4px 6px; }
 .hint{ font-size:12px; color:var(--muted); margin-top:8px; }
+ .backdrop.closing { animation: fadeIn .25s ease reverse forwards; }
+.backdrop.closing .sheet { animation: slideDown .3s ease-in forwards; }
+@keyframes slideDown { from{transform:translateY(0)} to{transform:translateY(100%)} }
+
 
 </style>
 
@@ -350,6 +354,12 @@ function show(tab){
   document.getElementById('tab-' + tab).classList.add('active');
   document.getElementById('fab').style.display = (tab === 'ops' || tab === 'rep') ? 'block' : 'none';
 }
+function closeSheet(id){
+  const bd = document.getElementById(id);
+  if(!bd.classList.contains('show')) return;
+  bd.classList.add('closing');
+  setTimeout(() => { bd.classList.remove('show','closing'); }, 300);
+}
 
 function accBal(a){
   let s = a.start;
@@ -500,7 +510,7 @@ function openForm(id){
   document.getElementById('fNote').value = o ? (o.note || '') : '';
   document.getElementById('bd').classList.add('show');
 }
-function closeForm(){ document.getElementById('bd').classList.remove('show'); }
+function closeForm(){ closeSheet('bd'); }
 function saveOp(){
   const amt = amtValue();
   if(!amt || amt <= 0){ alert('Введите сумму'); return; }
@@ -570,7 +580,7 @@ function openAcc(id){
     : 'У счёта нет операций — остаток меняется напрямую, без операции';
   document.getElementById('bdAcc').classList.add('show');
 }
-function closeAccSheet(){ document.getElementById('bdAcc').classList.remove('show'); editAccId = null; }
+function closeAccSheet(){ closeSheet('bdAcc'); editAccId = null; }
 function saveAccSheet(){
   const a = accs.find(x => x.id === editAccId);
   const nn = document.getElementById('aName').value.trim();
@@ -624,7 +634,7 @@ function catTab(t){
   renderCats();
 }
 function openCats(){ catTab('out'); document.getElementById('bdCats').classList.add('show'); }
- function closeCats(){ document.getElementById('bdCats').classList.remove('show'); render(); }
+ function closeCats(){ closeSheet('bdCats'); render(); }
 function renderCats(){
   document.getElementById('catListMng').innerHTML = cats[catType].map((c, i) =>
     `<div class="catrow"><div style="display:flex;align-items:center">
@@ -646,7 +656,7 @@ function editCat(i){
   renderPalette();
   document.getElementById('bdCatEdit').classList.add('show');
 }
-function closeCatEdit(){ document.getElementById('bdCatEdit').classList.remove('show'); }
+function closeCatEdit(){ closeSheet('bdCatEdit'); }
 function renderPalette(){
   document.getElementById('cePalette').innerHTML = COLORS.map(c =>
     `<span style="background:${c};${c === ceColor ? 'box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--accent);' : ''}" onclick="pickColor('${c}')"></span>`).join('');
