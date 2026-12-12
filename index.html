@@ -10,6 +10,13 @@
 <link rel="manifest" href="manifest.json">
 <title>Полушка</title>
 <style>
+ @font-face {
+  font-family: 'Onest';
+  src: url('onest.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   :root {
     --bg:#111; --card:#1c1c2e; --card2:#2a2a3d; --navbg:#1a1a26;
@@ -28,7 +35,7 @@
       --accent-grad:linear-gradient(135deg,#eef2ff,#ffffff);
     }
   }
-  body { margin:0; font-family:-apple-system,sans-serif; background:var(--bg); color:var(--text); padding-bottom:90px; }
+body { margin:0; font-family:'Onest',-apple-system,sans-serif; background:var(--bg); color:var(--text); padding-bottom:90px; font-variant-numeric: tabular-nums; }
   header { padding:calc(env(safe-area-inset-top) + 14px) 16px 8px; }
   header h1 { font-size:22px; margin:0 0 10px; }
   .totals { display:flex; gap:10px; }
