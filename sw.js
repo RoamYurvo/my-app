@@ -1,5 +1,5 @@
-const CACHE = 'budget-v12';
-const FILES = ['./', './index.html', './manifest.json', './icon-180.png', './icon-512.png'];
+const CACHE = 'budget-v13';
+const FILES = ['./', './index.html', './manifest.json', './icon-180.png', './icon-512.png', './onest.ttf'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
