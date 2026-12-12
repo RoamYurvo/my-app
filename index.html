@@ -115,6 +115,8 @@ body { margin:0; font-family:'Onest',-apple-system,sans-serif; background:var(--
 .keypad button:active{ background:var(--accent); color:#fff; }
 .fcnum{ font-size:32px; font-weight:700; text-align:center; margin-top:8px; }
 .fcsub{ text-align:center; font-size:13px; color:var(--muted); margin-top:4px; }
+.reorder{ display:flex; gap:2px; margin-left:8px; }
+.reorder button{ background:none; border:none; color:var(--muted); font-size:13px; padding:2px; }
 
 </style>
 
@@ -406,7 +408,10 @@ function render(){
   // Счета
   document.getElementById('scr-acc').innerHTML =
     accs.map(a => `<div class="row" onclick="openAcc('${a.id}')">
-        <div><div>${esc(a.name)}</div><div class="cat">изменить</div></div>
+        <div class="row-main"><div>${esc(a.name)}</div><div class="cat">изменить</div></div>
+        <div class="reorder" onclick="event.stopPropagation()">
+          <button onclick="moveAcc('${a.id}',-1)">▲</button><button onclick="moveAcc('${a.id}',1)">▼</button>
+        </div>
         <div class="amt">${fmt(accBal(a))}</div>
       </div>`).join('') +
     `<button class="btn" onclick="addAcc()">＋ Добавить счёт</button>` +
@@ -496,16 +501,51 @@ function addAcc(){
   save(); render();
 }
 function accUsed(id){ return ops.some(o => o.acc === id || o.accTo === id); }
+ function moveAcc(id, dir){
+  const i = accs.findIndex(a => a.id === id);
+  const j = i + dir;
+  if(j < 0 || j >= accs.length) return;
+  [accs[i], accs[j]] = [accs[j], accs[i]];
+  save(); render();
+}
+function moveCat(i, dir){
+  const j = i + dir;
+  if(j < 0 || j >= cats[catType].length) return;
+  [cats[catType][i], cats[catType][j]] = [cats[catType][j], cats[catType][i]];
+  save(); renderCats();
+}
+
 function openAcc(id){
   const a = accs.find(x => x.id === id);
-  const name = prompt('Название счёта:', a.name);
+  const cur = accBal(a);
+  const used = accUsed(id);
+  const name = prompt(
+    'Счёт «' + a.name + '», баланс: ' + fmt(cur) + '\n' +
+    (used ? 'Введите 1 — переименовать, 2 — корректировка баланса:' : 'Новое название (можно оставить):'),
+    used ? '' : a.name
+  );
   if(name === null) return;
-  if(accUsed(id)){
-    a.name = name.trim() || a.name;
-    alert('По этому счёту уже есть операции — баланс менять нельзя.');
+  const cmd = name.trim();
+  if(used){
+    if(cmd === '1'){
+      const nn = prompt('Новое название:', a.name);
+      if(nn !== null && nn.trim()) a.name = nn.trim();
+    } else if(cmd === '2' && confirm('Создать операцию приведения баланса к фактическому остатку?')){
+      const fact = parseFloat(prompt('Фактический остаток (сейчас: ' + fmt(cur) + '):', cur));
+      if(fact !== null){
+        const diff = Math.round((fact - cur) * 100) / 100;
+        if(Math.abs(diff) < 0.005) alert('Баланс уже совпадает.');
+        else {
+          const key = diff > 0 ? 'in' : 'out';
+          if(!cats[key].includes('Корректировка')) cats[key].push('Корректировка');
+          ops.push({id: Date.now(), type: key, amt: Math.abs(diff), acc: id, cat: 'Корректировка', date: TODAY(), note: 'Корректировка баланса'});
+        }
+      }
+    }
   } else {
+    if(cmd && cmd !== a.name) a.name = cmd;
     const start = prompt('Начальный баланс:', a.start);
-    if(start !== null){ a.name = name.trim() || a.name; a.start = parseFloat(start) || 0; }
+    if(start !== null) a.start = parseFloat(start) || 0;
   }
   save(); render();
 }
@@ -525,6 +565,8 @@ function renderCats(){
     `<div class="catrow"><div style="display:flex;align-items:center">
       <span class="dot" style="background:${catColor(c)};width:16px;height:16px;margin-right:8px"></span>${esc(c)}
     </div><div>
+      <button onclick="moveCat(${i},-1)">▲</button>
+      <button onclick="moveCat(${i},1)">▼</button>
       <button onclick="editCat(${i})">✎</button>
       <button class="x" onclick="delCat(${i})">✕</button>
     </div></div>`).join('');
@@ -708,7 +750,7 @@ function restoreBackup(input) {
       if (!confirm('Заменить все текущие данные копией от ' + data.date + '?\nТекущие записи будут удалены.')) return;
       ops = data.ops;
       accs = data.accs;
-      if (data.cats) localStorage.setItem('cats', JSON.stringify(data.cats));
+      if (data.cats) cats = data.cats;
       if (data.catColors && typeof data.catColors === 'object') catColors = data.catColors;
 
       save(); render();
