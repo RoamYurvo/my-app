@@ -163,14 +163,17 @@ body { margin:0; font-family:'Onest',-apple-system,sans-serif; background:var(--
     <div class="card"><h3>Динамика</h3><div id="barsBox"></div></div>
   </div>
   <div id="scr-acc" class="screen"></div>
+  <div id="scr-set" class="screen"></div>
+
 
   <nav>
     <button id="tab-ops" class="active" onclick="show('ops')"><span class="ic">≡</span>Операции</button>
     <button id="tab-rep" onclick="show('rep')"><span class="ic">◔</span>Отчёты</button>
     <button id="tab-acc" onclick="show('acc')"><span class="ic">▤</span>Счета</button>
+    <button id="tab-set" onclick="show('set')"><span class="ic">⚙</span>Настройки</button>
   </nav>
 
-  <button class="fab" onclick="openForm()">+</button>
+    <button class="fab" id="fab" onclick="openForm()">+</button>
 
   <div class="backdrop" id="bd" onclick="if(event.target===this)closeForm()">
     <div class="sheet">
@@ -334,6 +337,7 @@ function show(tab){
   document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
   document.getElementById('scr-' + tab).classList.add('active');
   document.getElementById('tab-' + tab).classList.add('active');
+  document.getElementById('fab').style.display = (tab === 'ops' || tab === 'rep') ? 'block' : 'none';
 }
 
 function accBal(a){
@@ -431,16 +435,17 @@ function render(){
       </div>`).join('') +
     `<button class="btn" onclick="addAcc()">＋ Добавить счёт</button>` +
     `<button class="btn" id="btnReorder" onclick="toggleReorder()">⇅ Изменить порядок</button>` +
-    `<button class="btn" onclick="openCats()">☰ Категории</button>` +
-   `<button class="btn" onclick="makeBackup()">💾 Скачать резервную копию</button>
-<button class="btn" onclick="document.getElementById('bkFile').click()">📥 Восстановить из копии</button>
-<input type="file" id="bkFile" accept=".json,application/json" style="display:none" onchange="restoreBackup(this)">` +
-
     (accs.length ? '' : '<div class="empty">Создайте первый счёт: карта, наличные, копилка…</div>');
 
   const rb = document.getElementById('btnReorder');
   if(rb) rb.textContent = reorderMode ? '✓ Готово' : '⇅ Изменить порядок';
 
+  document.getElementById('scr-set').innerHTML =
+    `<button class="btn" onclick="openCats()">☰ Категории</button>` +
+    `<button class="btn" onclick="makeBackup()">💾 Скачать резервную копию</button>` +
+    `<button class="btn" onclick="document.getElementById('bkFile').click()">📥 Восстановить из копии</button>` +
+    `<input type="file" id="bkFile" accept=".json,application/json" style="display:none" onchange="restoreBackup(this)">` +
+    `<div class="empty">Полушка · данные хранятся только на устройстве</div>`;
 
   renderReports();
 }
