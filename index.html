@@ -423,18 +423,23 @@ function render(){
   document.getElementById('scr-acc').innerHTML =
     accs.map(a => `<div class="row" onclick="openAcc('${a.id}')">
         <div class="row-main"><div>${esc(a.name)}</div><div class="cat">изменить</div></div>
-        <div class="reorder" onclick="event.stopPropagation()">
+        ${reorderMode ? `<div class="reorder" onclick="event.stopPropagation()">
           <button onclick="moveAcc('${a.id}',-1)">▲</button><button onclick="moveAcc('${a.id}',1)">▼</button>
-        </div>
+        </div>` : ''}
         <div class="amt">${fmt(accBal(a))}</div>
       </div>`).join('') +
     `<button class="btn" onclick="addAcc()">＋ Добавить счёт</button>` +
+    `<button class="btn" id="btnReorder" onclick="toggleReorder()">⇅ Изменить порядок</button>` +
     `<button class="btn" onclick="openCats()">☰ Категории</button>` +
    `<button class="btn" onclick="makeBackup()">💾 Скачать резервную копию</button>
 <button class="btn" onclick="document.getElementById('bkFile').click()">📥 Восстановить из копии</button>
 <input type="file" id="bkFile" accept=".json,application/json" style="display:none" onchange="restoreBackup(this)">` +
 
     (accs.length ? '' : '<div class="empty">Создайте первый счёт: карта, наличные, копилка…</div>');
+
+  const rb = document.getElementById('btnReorder');
+  if(rb) rb.textContent = reorderMode ? '✓ Готово' : '⇅ Изменить порядок';
+
 
   renderReports();
 }
@@ -582,12 +587,14 @@ function renderCats(){
     `<div class="catrow"><div style="display:flex;align-items:center">
       <span class="dot" style="background:${catColor(c)};width:16px;height:16px;margin-right:8px"></span>${esc(c)}
     </div><div>
-      <button onclick="moveCat(${i},-1)">▲</button>
-      <button onclick="moveCat(${i},1)">▼</button>
-      <button onclick="editCat(${i})">✎</button>
-      <button class="x" onclick="delCat(${i})">✕</button>
+      ${reorderMode
+        ? `<button onclick="moveCat(${i},-1)">▲</button><button onclick="moveCat(${i},1)">▼</button>`
+        : `<button onclick="editCat(${i})">✎</button><button class="x" onclick="delCat(${i})">✕</button>`}
     </div></div>`).join('');
+  const rc = document.getElementById('btnReorderCats');
+  if(rc) rc.textContent = reorderMode ? '✓ Готово' : '⇅ Изменить порядок';
 }
+
 let ceIdx = null, ceColor = null;
 function editCat(i){
   ceIdx = i;
