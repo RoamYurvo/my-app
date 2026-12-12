@@ -433,7 +433,7 @@ function render(){
   document.getElementById('scr-acc').innerHTML =
     `<div class="accgrid">` +
     accs.map(a => `<div class="row" onclick="openAcc('${a.id}')">
-        <div class="row-main"><div>${esc(a.name)}</div><div class="cat">изменить</div></div>
+        <div class="row-main"><div>${esc(a.name)}</div></div>
         <div class="amt">${fmt(accBal(a))}</div>
         ${reorderMode ? `<div class="reorder" onclick="event.stopPropagation()">
           <button onclick="moveAcc('${a.id}',-1)">▲</button><button onclick="moveAcc('${a.id}',1)">▼</button>
