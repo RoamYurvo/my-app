@@ -107,6 +107,13 @@ body { margin:0; font-family:'Onest',-apple-system,sans-serif; background:var(--
   .donut { width:180px; display:block; margin:6px auto; }
   .bars { width:100%; }
   .barlab { fill:var(--muted); font-size:9px; }
+ .amtdisp{ text-align:center; margin:4px 0 10px; }
+.amtdisp .exprline{ display:block; font-size:14px; color:var(--muted); min-height:18px; }
+.amtdisp b{ font-size:44px; font-weight:700; }
+.keypad{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:6px 0 2px; }
+.keypad button{ padding:13px 0; border-radius:12px; border:none; background:var(--card2); color:var(--text); font-size:20px; }
+.keypad button:active{ background:var(--accent); color:#fff; }
+
 </style>
 
 </head>
@@ -163,8 +170,7 @@ body { margin:0; font-family:'Onest',-apple-system,sans-serif; background:var(--
         <button id="seg-in" onclick="setType('in')">Доход</button>
         <button id="seg-tr" onclick="setType('tr')">Перевод</button>
       </div>
-      <label>Сумма</label>
-      <input id="fAmt" type="number" inputmode="decimal" placeholder="0">
+      <div class="amtdisp"><span class="exprline" id="fAmtExpr"></span><b id="fAmtDisp">0</b></div>
       <label id="fAccLabel">Счёт</label>
       <select id="fAcc"></select>
       <div id="toRow" style="display:none">
@@ -182,6 +188,12 @@ body { margin:0; font-family:'Onest',-apple-system,sans-serif; background:var(--
       <input id="fDate" type="date">
       <label>Заметка</label>
       <input id="fNote" type="text" placeholder="необязательно">
+           <div class="keypad">
+        <button onclick="kpKey('1')">1</button><button onclick="kpKey('2')">2</button><button onclick="kpKey('3')">3</button><button onclick="kpOp('+')">+</button>
+        <button onclick="kpKey('4')">4</button><button onclick="kpKey('5')">5</button><button onclick="kpKey('6')">6</button><button onclick="kpOp('−')">−</button>
+        <button onclick="kpKey('7')">7</button><button onclick="kpKey('8')">8</button><button onclick="kpKey('9')">9</button><button onclick="kpOp('×')">×</button>
+        <button onclick="kpKey(',')">,</button><button onclick="kpKey('0')">0</button><button onclick="kpBack()">⌫</button><button onclick="kpOp('÷')">÷</button>
+      </div>
       <button class="save" onclick="saveOp()">Сохранить</button>
       <button class="del" id="fDel" onclick="delOp()" style="display:none">Удалить операцию</button>
     </div>
@@ -223,6 +235,46 @@ let ops  = JSON.parse(localStorage.getItem('ops')  || '[]');
 let accs = JSON.parse(localStorage.getItem('accs') || '[]');
 let cats = JSON.parse(localStorage.getItem('cats') || 'null') || JSON.parse(JSON.stringify(CATS_DEF));
  let catColors = JSON.parse(localStorage.getItem('catColors') || '{}');
+ /* Калькулятор суммы */
+let calcExpr = '';
+const OPS = '+−×÷';
+function kpCalc(str){
+  const s = str.replace(/,/g,'.').replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-');
+  if(!s || !/^[\d.+\-*/ ]+$/.test(s)) return null;
+  try{
+    const v = Function('"use strict";return(' + s + ')')();
+    return (typeof v === 'number' && isFinite(v)) ? Math.round(v * 100) / 100 : null;
+  }catch(e){ return null; }
+}
+function kpKey(k){
+  const last = calcExpr.slice(-1);
+  if(k === ','){
+    if(!calcExpr || OPS.includes(last)) calcExpr += '0';
+    if(calcExpr.split(/[+\-−×÷]/).pop().includes(',')) return;
+  }
+  calcExpr += k;
+  kpRender();
+}
+function kpOp(op){
+  if(!calcExpr) return;
+  if(OPS.includes(calcExpr.slice(-1))) calcExpr = calcExpr.slice(0,-1) + op;
+  else calcExpr += op;
+  kpRender();
+}
+function kpBack(){ calcExpr = calcExpr.slice(0,-1); kpRender(); }
+function kpRender(){
+  const disp = document.getElementById('fAmtDisp');
+  const exprLine = document.getElementById('fAmtExpr');
+  const hasOp = /[+\-−×÷]/.test(calcExpr);
+  const r = kpCalc(calcExpr);
+  if(!calcExpr){ exprLine.textContent = ''; disp.textContent = '0'; }
+  else if(hasOp && r !== null && !/[+\-−×÷]$/.test(calcExpr)){ exprLine.textContent = calcExpr; disp.textContent = fmt(r); }
+  else { exprLine.textContent = ''; disp.textContent = calcExpr; }
+}
+function amtValue(){
+  const r = kpCalc(calcExpr.replace(/[+\-−×÷]$/,''));
+  return r === null ? 0 : r;
+}
 function save(){
   localStorage.setItem('ops', JSON.stringify(ops));
   localStorage.setItem('accs', JSON.stringify(accs));
@@ -359,7 +411,8 @@ function openForm(id){
   document.getElementById('fTitle').textContent = o ? 'Редактировать' : 'Новая операция';
   document.getElementById('fDel').style.display = o ? 'block' : 'none';
   setType(o ? o.type : 'out');
-  document.getElementById('fAmt').value = o ? o.amt : '';
+  calcExpr = o ? String(o.amt).replace('.', ',') : '';
+  kpRender();
   document.getElementById('fAcc').innerHTML = accOptions(o ? o.acc : accs[0].id);
   document.getElementById('fAccTo').innerHTML = accOptions(o && o.accTo ? o.accTo : (accs[1] ? accs[1].id : accs[0].id));
   document.getElementById('fCat').value = o && o.cat ? o.cat : cats[opType === 'in' ? 'in' : 'out'][0];
@@ -371,7 +424,7 @@ function openForm(id){
 }
 function closeForm(){ document.getElementById('bd').classList.remove('show'); }
 function saveOp(){
-  const amt = parseFloat(document.getElementById('fAmt').value);
+  const amt = amtValue();
   if(!amt || amt <= 0){ alert('Введите сумму'); return; }
   const acc  = document.getElementById('fAcc').value;
   const accTo = document.getElementById('fAccTo').value;
