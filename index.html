@@ -570,6 +570,9 @@ function saveAccSheet(){
       }
     }
   }
+   save(); closeAccSheet(); render();
+}
+
  function delAcc(){
   const a = accs.find(x => x.id === editAccId);
   if(accs.length <= 1){ alert('Нельзя удалить последний счёт — добавьте другой сначала'); return; }
