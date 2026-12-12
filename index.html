@@ -113,6 +113,8 @@ body { margin:0; font-family:'Onest',-apple-system,sans-serif; background:var(--
 .keypad{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:6px 0 2px; }
 .keypad button{ padding:13px 0; border-radius:12px; border:none; background:var(--card2); color:var(--text); font-size:20px; }
 .keypad button:active{ background:var(--accent); color:#fff; }
+.fcnum{ font-size:32px; font-weight:700; text-align:center; margin-top:8px; }
+.fcsub{ text-align:center; font-size:13px; color:var(--muted); margin-top:4px; }
 
 </style>
 
@@ -148,6 +150,11 @@ body { margin:0; font-family:'Onest',-apple-system,sans-serif; background:var(--
       <div><span>Доходы</span><b class="plus" id="rIn">0 ₽</b></div>
       <div><span>Расходы</span><b class="minus" id="rOut">0 ₽</b></div>
       <div><span>Разница</span><b id="rDiff">0 ₽</b></div>
+    </div>
+       <div class="card"><h3>Прогноз баланса</h3>
+      <input type="date" id="fcDate" onchange="renderForecast()">
+      <div class="fcnum" id="fcVal">—</div>
+      <div class="fcsub" id="fcSub"></div>
     </div>
     <div class="card"><h3 id="donutTitle">Структура расходов</h3><div id="donutBox"></div><div id="catList"></div></div>
     <div class="card"><h3>Динамика</h3><div id="barsBox"></div></div>
@@ -322,6 +329,33 @@ function accBal(a){
   });
   return s;
 }
+ /* Прогноз баланса */
+function accBalToDate(a, d){
+  let s = a.start;
+  ops.forEach(o => {
+    if(o.date > d) return;
+    if(o.type === 'in'  && o.acc === a.id) s += o.amt;
+    if(o.type === 'out' && o.acc === a.id) s -= o.amt;
+    if(o.type === 'tr'){ if(o.acc === a.id) s -= o.amt; if(o.accTo === a.id) s += o.amt; }
+  });
+  return s;
+}
+function endOfMonth(){
+  const t = new Date();
+  return ymd(new Date(t.getFullYear(), t.getMonth() + 1, 0));
+}
+function renderForecast(){
+  const d = document.getElementById('fcDate').value || endOfMonth();
+  const sum = accs.reduce((s, a) => s + accBalToDate(a, d), 0);
+  document.getElementById('fcVal').textContent = fmt(sum);
+  const now = accs.reduce((s, a) => s + accBal(a), 0);
+  const diff = sum - now;
+  const sub = document.getElementById('fcSub');
+  if(d < TODAY()) sub.textContent = 'Дата в прошлом — исторический баланс';
+  else if(diff === 0) sub.textContent = 'Изменений с сегодня нет';
+  else sub.textContent = (diff > 0 ? '+' : '−') + fmt(Math.abs(diff)) + ' к текущему балансу';
+}
+
 
 function render(){
   const m = TODAY().slice(0, 7);
@@ -644,6 +678,10 @@ function renderReports(){
         <div><b>${fmt(d.val)}</b><span class="pct">${Math.round(d.val / total * 100)}%</span></div></div>`).join('')
     : '';
   document.getElementById('barsBox').innerHTML = barsSVG(barData(data, from, to));
+   const fc = document.getElementById('fcDate');
+  if(!fc.value) fc.value = endOfMonth();
+  renderForecast();
+
 }
 /* Резервная копия */
 function makeBackup() {
