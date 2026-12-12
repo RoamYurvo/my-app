@@ -428,7 +428,7 @@ function render(){
             amtCls = 'trans'; sign = '⇄ '; dot = 'var(--muted)';
           } else {
             title = esc(o.cat || (o.type === 'in' ? 'Доход' : 'Расход'));
-            sub = o.note ? esc(o.note) : '';
+            sub = esc(o.note ? o.note + ' · ' : '') + esc(accName(o.acc));
             amtCls = o.type === 'in' ? 'plus' : 'minus';
             sign = o.type === 'in' ? '+' : '−';
             dot = catColor(o.cat || (o.type === 'in' ? 'Доход' : 'Расход'));
