@@ -118,6 +118,11 @@ body { margin:0; font-family:'Onest',-apple-system,sans-serif; background:var(--
 .reorder{ display:flex; gap:6px; margin-left:8px; }
 .reorder button{ background:none; border:none; color:var(--accent); font-size:26px; padding:4px 6px; }
 .hint{ font-size:12px; color:var(--muted); margin-top:8px; }
+ .accgrid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
+.accgrid .row{ margin-bottom:0; flex-direction:column; align-items:stretch; padding:14px 14px 12px; }
+.accgrid .row .amt{ text-align:left; font-size:18px; margin-top:6px; }
+.accgrid .reorder{ margin-left:0; margin-top:8px; justify-content:space-between; }
+
 
 </style>
 
@@ -426,13 +431,15 @@ function render(){
 
   // Счета
   document.getElementById('scr-acc').innerHTML =
+    `<div class="accgrid">` +
     accs.map(a => `<div class="row" onclick="openAcc('${a.id}')">
         <div class="row-main"><div>${esc(a.name)}</div><div class="cat">изменить</div></div>
+        <div class="amt">${fmt(accBal(a))}</div>
         ${reorderMode ? `<div class="reorder" onclick="event.stopPropagation()">
           <button onclick="moveAcc('${a.id}',-1)">▲</button><button onclick="moveAcc('${a.id}',1)">▼</button>
         </div>` : ''}
-        <div class="amt">${fmt(accBal(a))}</div>
       </div>`).join('') +
+    `</div>` +
     `<button class="btn" onclick="addAcc()">＋ Добавить счёт</button>` +
     `<button class="btn" id="btnReorder" onclick="toggleReorder()">⇅ Изменить порядок</button>` +
     (accs.length ? '' : '<div class="empty">Создайте первый счёт: карта, наличные, копилка…</div>');
