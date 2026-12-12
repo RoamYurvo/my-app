@@ -1,6 +1,6 @@
 {
-  "name": "Бюджет",
-  "short_name": "Бюджет",
+  "name": "Полушка: учёт семейного бюджета",
+  "short_name": "Полушка",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#111111",
