@@ -247,6 +247,7 @@ body { margin:0; font-family:'Onest',-apple-system,sans-serif; background:var(--
       <div class="hint" id="aHint"></div>
       <button class="save" onclick="saveAccSheet()">Сохранить</button>
       <button class="close" onclick="closeAccSheet()">Закрыть</button>
+      <button class="del" onclick="delAcc()">Удалить счёт</button>
     </div>
   </div>
 
@@ -569,8 +570,29 @@ function saveAccSheet(){
       }
     }
   }
+ function delAcc(){
+  const a = accs.find(x => x.id === editAccId);
+  if(accs.length <= 1){ alert('Нельзя удалить последний счёт — добавьте другой сначала'); return; }
+  const used = accUsed(a.id);
+  const msg = used
+    ? 'Удалить счёт «' + a.name + '»?\nВместе с ним удалятся все его операции. Отменить нельзя.'
+    : 'Удалить счёт «' + a.name + '»?';
+  if(!confirm(msg)) return;
+  if(used){
+    const changed = confirm('Оставшиеся переводы, где счёт был «На счёт», перезаписать на другой счёт?\nОК — перезаписать, Отмена — удалить переводы целиком');
+    const other = accs.find(x => x.id !== a.id).id;
+    if(changed){
+      ops.forEach(o => {
+        if(o.type === 'tr' && o.accTo === a.id) o.accTo = other;
+        if(o.type === 'tr' && o.acc === a.id && other) o.acc = other;
+      });
+    }
+  }
+  accs = accs.filter(x => x.id !== a.id);
+  ops = ops.filter(o => o.acc !== a.id && o.accTo !== a.id);
   save(); closeAccSheet(); render();
 }
+
 
 /* Категории: управление */
 let catType = 'out';
