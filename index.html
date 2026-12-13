@@ -137,8 +137,14 @@ body { margin:0; font-family:'Onest',-apple-system,sans-serif; background:var(--
 .planhead .psum{ color:var(--muted); font-size:13px; }
 .planrow{ opacity:.45; }
 .planrow .amt{ color:var(--muted); }
-
-#barsBox svg{ width:100%; height:auto; display:block; }
+.goalbar{ height:5px; background:var(--card2); border-radius:3px; margin-top:6px; overflow:hidden; }
+.goalbar div{ height:100%; background:var(--accent); border-radius:3px; }
+.ckb{ display:flex; align-items:center; gap:8px; font-size:14px; margin-top:12px; }
+.ckb input{ width:auto; }
+.balwrap svg{ width:100%; height:auto; display:block; }
+.kpad{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:6px 0 2px; }
+.kpad button{ padding:13px 0; border-radius:12px; border:none; background:var(--card2); color:var(--text); font-size:20px; }
+.kpad button:active{ background:var(--accent); color:#fff; }
 
 </style>
 
@@ -217,6 +223,7 @@ body { margin:0; font-family:'Onest',-apple-system,sans-serif; background:var(--
       <input id="fDate" type="date">
       <label>Заметка</label>
       <input id="fNote" type="text" placeholder="необязательно">
+      <div class="ckb" id="toSaveRow" style="display:none"><input type="checkbox" id="fToSave"> Перевести часть в копилку</div>
            <div class="keypad">
         <button onclick="kpKey('1')">1</button><button onclick="kpKey('2')">2</button><button onclick="kpKey('3')">3</button><button onclick="kpOp('+')">+</button>
         <button onclick="kpKey('4')">4</button><button onclick="kpKey('5')">5</button><button onclick="kpKey('6')">6</button><button onclick="kpOp('−')">−</button>
@@ -263,10 +270,31 @@ body { margin:0; font-family:'Onest',-apple-system,sans-serif; background:var(--
       <input id="aName" type="text">
       <label>Фактический остаток</label>
       <input id="aBal" type="text" inputmode="decimal">
+      <div class="ckb"><input type="checkbox" id="aIsSave" onchange="document.getElementById('aGoalRow').style.display=this.checked?'block':'none'"> Это счёт копилки</div>
+      <div id="aGoalRow" style="display:none">
+        <label>Цель накопления</label>
+        <input id="aGoal" type="text" inputmode="decimal" placeholder="Например, 50000">
+      </div>
       <div class="hint" id="aHint"></div>
       <button class="save" onclick="saveAccSheet()">Сохранить</button>
       <button class="close" onclick="closeAccSheet()">Закрыть</button>
       <button class="del" onclick="delAcc()">Удалить счёт</button>
+    </div>
+  </div>
+
+  <div class="backdrop" id="bdSave" onclick="if(event.target===this)kSkip()">
+    <div class="sheet">
+      <h2>В копилку</h2>
+      <div class="amtdisp"><span class="exprline" id="kPctDisp">10%</span><b id="kSumDisp">0 ₽</b></div>
+      <div id="kShares"></div>
+      <div class="kpad">
+        <button onclick="kKey('1')">1</button><button onclick="kKey('2')">2</button><button onclick="kKey('3')">3</button>
+        <button onclick="kKey('4')">4</button><button onclick="kKey('5')">5</button><button onclick="kKey('6')">6</button>
+        <button onclick="kKey('7')">7</button><button onclick="kKey('8')">8</button><button onclick="kKey('9')">9</button>
+        <button onclick="kKey(',')">,</button><button onclick="kKey('0')">0</button><button onclick="kBack()">⌫</button>
+      </div>
+      <button class="save" onclick="kConfirm()">Перевести</button>
+      <button class="close" onclick="kSkip()">Пропустить</button>
     </div>
   </div>
 
@@ -458,14 +486,22 @@ function render(){
       <div><span>Баланс</span><b>${fmt(balSum)}</b></div>
     </div>` +
     (planOps.length
+      ? `<div class="planhead${plansOpen ? ' open' : ''}" onclick="togglePlans()">
+          <div>📅 Планы · ${planOps.length}</div>
+          <div class="psum">${pout ? '−' + fmt(pout) : ''}</div>
+        </div>` +
+        (plansOpen ? groupOf(planOps).map(groupHtml).join('') : '')
+      : '') +
+    (pastOps.length
       ? groupOf(pastOps).map(groupHtml).join('')
       : (planOps.length ? '' : '<div class="empty">Пока пусто.<br>Нажмите «+», чтобы добавить операцию</div>'));
 
 
   // Счета
+  const sav = accs.filter(a => a.goal > 0);
   document.getElementById('scr-acc').innerHTML =
     `<div class="accgrid">` +
-    accs.map(a => `<div class="row" onclick="openAcc('${a.id}')">
+    accs.filter(a => a.goal <= 0).map(a => `<div class="row" onclick="openAcc('${a.id}')">
         <div class="row-main"><div>${esc(a.name)}</div></div>
         <div class="amt">${fmt(accBal(a))}</div>
         ${reorderMode ? `<div class="reorder" onclick="event.stopPropagation()">
@@ -473,6 +509,15 @@ function render(){
         </div>` : ''}
       </div>`).join('') +
     `</div>` +
+    (sav.length
+      ? `<div class="card"><h3>Копилка · накоплено ${fmt(sav.reduce((x, a) => x + accBal(a), 0))} из ${fmt(sav.reduce((x, a) => x + a.goal, 0))}</h3>` +
+        sav.map(a => {
+          const b = accBal(a), p = Math.min(100, Math.round(b / a.goal * 100));
+          return `<div class="catline" onclick="openAcc('${a.id}')"><div><span class="dot" style="background:var(--accent)"></span>${esc(a.name)}</div>
+            <div><b>${fmt(b)}</b><span class="pct">${p}%</span></div></div>
+            <div class="goalbar"><div style="width:${p}%"></div></div>`;
+        }).join('') + `</div>`
+      : (accs.length ? `<div class="hint" style="margin-bottom:12px">Чтобы создать копилку, откройте счёт и отметьте «Это счёт копилки».</div>` : '')) +
     `<button class="btn" onclick="addAcc()">＋ Добавить счёт</button>` +
     `<button class="btn" id="btnReorder" onclick="toggleReorder()">⇅ Изменить порядок</button>` +
     (accs.length ? '' : '<div class="empty">Создайте первый счёт: карта, наличные, копилка…</div>');
@@ -520,10 +565,12 @@ function openForm(id){
   kpRender();
   document.getElementById('fAcc').innerHTML = accOptions(o ? o.acc : accs[0].id);
   document.getElementById('fAccTo').innerHTML = accOptions(o && o.accTo ? o.accTo : (accs[1] ? accs[1].id : accs[0].id));
-  document.getElementById('fCat').value = o && o.cat ? o.cat : cats[opType === 'in' ? 'in' : 'out'][0];
   fillCats();
   document.getElementById('fCat').value = o && o.cat ? o.cat : cats[opType === 'in' ? 'in' : 'out'][0];
   document.getElementById('fDate').value = o ? o.date : TODAY();
+  const canSave = !o && opType === 'in' && accs.some(a => a.goal > 0);
+  document.getElementById('toSaveRow').style.display = canSave ? 'flex' : 'none';
+  document.getElementById('fToSave').checked = false;
   document.getElementById('fNote').value = o ? (o.note || '') : '';
   document.getElementById('bd').classList.add('show');
 }
@@ -537,11 +584,17 @@ function saveOp(){
   const data = opType === 'tr'
     ? {type: 'tr', amt, acc, accTo, date: document.getElementById('fDate').value || TODAY(), note: document.getElementById('fNote').value.trim()}
     : {type: opType, amt, acc, cat: document.getElementById('fCat').value, date: document.getElementById('fDate').value || TODAY(), note: document.getElementById('fNote').value.trim()};
+  let newId = null;
   if(editId !== null){
     const i = ops.findIndex(x => x.id === editId);
     ops[i] = {id: editId, ...data};
-  } else ops.push({id: Date.now(), ...data});
-  save(); closeForm(); render();
+  } else { newId = Date.now(); ops.push({id: newId, ...data}); }
+  save();
+  if(opType === 'in' && editId === null && document.getElementById('fToSave').checked &&
+     accs.filter(a => a.goal > 0 && a.id !== acc).length){
+    closeForm();
+    openSaveSheet(newId, amt, acc, data.date);
+  } else { closeForm(); render(); }
 }
 function delOp(){
   ops = ops.filter(x => x.id !== editId);
@@ -592,6 +645,9 @@ function openAcc(id){
   document.getElementById('aTitle').textContent = 'Счёт «' + a.name + '»';
   document.getElementById('aName').value = a.name;
   document.getElementById('aBal').value = String(accBal(a)).replace('.', ',');
+  document.getElementById('aIsSave').checked = a.goal > 0;
+  document.getElementById('aGoal').value = a.goal > 0 ? a.goal : '';
+  document.getElementById('aGoalRow').style.display = a.goal > 0 ? 'block' : 'none';
   document.getElementById('aHint').textContent = accUsed(id)
     ? 'Изменение остатка создаст операцию «Корректировка баланса»'
     : 'У счёта нет операций — остаток меняется напрямую, без операции';
@@ -603,6 +659,7 @@ function saveAccSheet(){
   const nn = document.getElementById('aName').value.trim();
   const bal = parseFloat(document.getElementById('aBal').value.replace(',', '.'));
   if(nn) a.name = nn;
+  a.goal = document.getElementById('aIsSave').checked ? (parseFloat(document.getElementById('aGoal').value.replace(',', '.')) || 0) : 0;
   if(!isNaN(bal)){
     const diff = Math.round((bal - accBal(a)) * 100) / 100;
     if(Math.abs(diff) >= 0.005){
@@ -771,14 +828,16 @@ function smoothPath(pts){
   }
   return d;
 }
+
 function balChartMonth(){
   const t = new Date();
   const last = new Date(t.getFullYear(), t.getMonth() + 1, 0);
   const days = [];
   for(let d = new Date(t.getFullYear(), t.getMonth(), 1); d <= last; d.setDate(d.getDate() + 1))
     days.push(ymd(d));
-  return days.map(ds => ({d: ds, bal: accs.reduce((s, a) => s + accBalToDate(a, ds), 0)}));
+  return days.map(ds => ({d: ds, bal: accs.reduce((sum, a) => sum + accBalToDate(a, ds), 0)}));
 }
+
 function balChart(days){
   if(!days.length) return;
   const W = 340, H = 130, PX = 12, PT = 14, PB = 22;
@@ -809,6 +868,7 @@ function balChart(days){
       ${marker}${labs}
     </svg>`;
 }
+
 function renderReports(){
   const [from, to] = periodRange();
   const inP = ops.filter(o => isPast(o.date) && o.date >= from && o.date <= to && (o.type === 'in' || o.type === 'out'));
@@ -839,6 +899,71 @@ function renderReports(){
   renderForecast();
 
 }
+/* Копилка */
+const savingsAccs = () => accs.filter(a => a.goal > 0);
+
+function distShares(total, srcAcc){
+  const list = savingsAccs().filter(a => a.id !== srcAcc);
+  if(!list.length || total <= 0) return [];
+  const sumW = list.reduce((s, a) => s + a.goal, 0);
+  const cents = Math.round(total * 100);
+  const raw = list.map(a => cents * a.goal / sumW);
+  const fl = raw.map(Math.floor);
+  let rem = cents - fl.reduce((x, y) => x + y, 0);
+  const order = raw.map((r, i) => [r - fl[i], i]).sort((a, b) => b[0] - a[0]);
+  for(let k = 0; k < rem; k++) fl[order[k % order.length][1]]++;
+  return list.map((a, i) => ({acc: a, amt: fl[i] / 100}));
+}
+
+let kAmt = 0, kAcc = null, kDate = null, kPctExpr = '';
+function kPct(){ const v = parseFloat(kPctExpr.replace(',', '.')); return isNaN(v) ? 0 : v; }
+function kTotal(){ return Math.round(kAmt * kPct()) / 100; }
+function openSaveSheet(opId, amt, acc, date){
+  kAmt = amt; kAcc = acc; kDate = date;
+  kPctExpr = localStorage.getItem('kPct') || '10';
+  kRender();
+  document.getElementById('bdSave').classList.add('show');
+}
+function kKey(k){
+  if(k === ','){
+    if(kPctExpr.includes(',')) return;
+    if(!kPctExpr) kPctExpr = '0';
+  } else if(!kPctExpr.includes(',') && kPctExpr.length >= 3) return;
+  kPctExpr += k;
+  if(parseFloat(kPctExpr.replace(',', '.')) > 100) kPctExpr = '100';
+  kRender();
+}
+function kBack(){ kPctExpr = kPctExpr.slice(0, -1); kRender(); }
+function kRender(){
+  const t = kTotal();
+  document.getElementById('kPctDisp').textContent = kPctExpr ? kPctExpr.replace('.', ',') + '%' : '0%';
+  document.getElementById('kSumDisp').textContent = fmt(t);
+  const shares = distShares(t, kAcc);
+  document.getElementById('kShares').innerHTML = shares.length
+    ? shares.map(x => {
+        const after = accBal(x.acc) + x.amt;
+        const p = Math.min(100, Math.round(after / x.acc.goal * 100));
+        return `<div class="catline"><div><span class="dot" style="background:var(--accent)"></span>${esc(x.acc.name)}</div>
+          <div><b>+${fmt(x.amt)}</b><span class="pct">${p}% цели</span></div></div>
+          <div class="goalbar"><div style="width:${p}%"></div></div>`;
+      }).join('')
+    : '<div class="empty">Нет доступных целей</div>';
+}
+function kConfirm(){
+  const shares = distShares(kTotal(), kAcc);
+  if(kTotal() > 0 && shares.length){
+    localStorage.setItem('kPct', kPctExpr);
+    shares.forEach((x, i) => ops.push({
+      id: Date.now() + i + 1, type: 'tr', amt: x.amt, acc: kAcc, accTo: x.acc.id,
+      date: kDate || TODAY(), note: 'В копилку'
+    }));
+    save();
+  }
+  closeSheet('bdSave');
+  render();
+}
+function kSkip(){ closeSheet('bdSave'); render(); }
+
 /* Резервная копия */
 function makeBackup() {
   const data = {
