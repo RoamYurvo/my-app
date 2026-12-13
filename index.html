@@ -243,7 +243,7 @@ input, select { -webkit-user-select:text; user-select:text; }
         <button onclick="kpKey('1')">1</button><button onclick="kpKey('2')">2</button><button onclick="kpKey('3')">3</button><button onclick="kpOp('+')">+</button>
         <button onclick="kpKey('4')">4</button><button onclick="kpKey('5')">5</button><button onclick="kpKey('6')">6</button><button onclick="kpOp('−')">−</button>
         <button onclick="kpKey('7')">7</button><button onclick="kpKey('8')">8</button><button onclick="kpKey('9')">9</button><button onclick="kpOp('×')">×</button>
-        <button onclick="kpKey(',')">,</button><button onclick="kpKey('0')">0</button><button onclick="kpBack()">⌫</button><button onclick="kpOp('÷')">÷</button>
+        <button onclick="kpKey(',')">,</button><button onclick="kpKey('0')">0</button><button id="kpBackBtn">⌫</button><button onclick="kpOp('÷')">÷</button>
       </div>
       <button class="save" onclick="saveOp()">Сохранить</button>
       <button class="close" onclick="closeForm()">Закрыть</button>
@@ -314,7 +314,7 @@ input, select { -webkit-user-select:text; user-select:text; }
         <button onclick="pkKey('1')">1</button><button onclick="pkKey('2')">2</button><button onclick="pkKey('3')">3</button>
         <button onclick="pkKey('4')">4</button><button onclick="pkKey('5')">5</button><button onclick="pkKey('6')">6</button>
         <button onclick="pkKey('7')">7</button><button onclick="pkKey('8')">8</button><button onclick="pkKey('9')">9</button>
-        <button onclick="pkKey(',')">,</button><button onclick="pkKey('0')">0</button><button onclick="pkBack()">⌫</button>
+        <button onclick="pkKey(',')">,</button><button onclick="pkKey('0')">0</button><button id="kpBackBtn">⌫</button>
       </div>
       <button class="save" onclick="savePig()">Перевести</button>
       <button class="close" onclick="closePig()">Пропустить</button>
@@ -357,15 +357,24 @@ function kpOp(op){
   kpRender();
 }
 function kpBack(){ calcExpr = calcExpr.slice(0,-1); kpRender(); }
+function grp(s){
+  if(!s) return s;
+  const parts = s.split(',');
+  let ip = parts[0];
+  if(ip.length > 4) ip = ip.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  return ip + (parts.length > 1 ? ',' + parts[1] : '');
+}
 function kpRender(){
   const disp = document.getElementById('fAmtDisp');
   const exprLine = document.getElementById('fAmtExpr');
   const hasOp = /[+\-−×÷]/.test(calcExpr);
   const r = kpCalc(calcExpr);
+  const pretty = t => t.split(/([+\-−×÷])/).map(x => /[+\-−×÷]/.test(x) ? x : grp(x)).join('');
   if(!calcExpr){ exprLine.textContent = ''; disp.textContent = '0'; }
-  else if(hasOp && r !== null && !/[+\-−×÷]$/.test(calcExpr)){ exprLine.textContent = calcExpr; disp.textContent = fmt(r); }
-  else { exprLine.textContent = ''; disp.textContent = calcExpr; }
+  else if(hasOp && r !== null && !/[+\-−×÷]$/.test(calcExpr)){ exprLine.textContent = pretty(calcExpr); disp.textContent = fmt(r); }
+  else { exprLine.textContent = ''; disp.textContent = pretty(calcExpr); }
 }
+
 function amtValue(){
   const r = kpCalc(calcExpr.replace(/[+\-−×÷]$/,''));
   return r === null ? 0 : r;
@@ -1035,6 +1044,19 @@ function savePig(){
   closePig();
   render();
 }
+/* Долгое зажатие ⌫ */
+function bindHoldDelete(id, fn){
+  const btn = document.getElementById(id);
+  if(!btn) return;
+  let holdTimer = null, repTimer = null;
+  const stop = () => { clearTimeout(holdTimer); clearInterval(repTimer); holdTimer = repTimer = null; };
+  btn.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    fn();
+    holdTimer = setTimeout(() => { repTimer = setInterval(fn, 60); }, 450);
+  });
+  ['pointerup','pointerleave','pointercancel'].forEach(ev => btn.addEventListener(ev, stop));
+}
 
 /* Резервная копия */
 function makeBackup() {
@@ -1073,6 +1095,8 @@ function restoreBackup(input) {
   reader.readAsText(file);
 }
 document.addEventListener('touchstart', () => {}, {passive: true});
+bindHoldDelete('kpBackBtn', kpBack);
+bindHoldDelete('pkBackBtn', pkBack);
 
 render();
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
