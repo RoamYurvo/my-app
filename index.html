@@ -572,7 +572,7 @@ function render(){
 
   document.getElementById('scr-set').innerHTML =
     `<button class="btn" onclick="openCats()">☰ Категории</button>` +
-    `<button class="btn" onclick="makeBackup()">💾 Скачать резервную копию</button>` +
+    `<button class="btn" onclick="makeBackup()">💾 Создать резервную копию</button>` +
     `<button class="btn" onclick="document.getElementById('bkFile').click()">📥 Восстановить из копии</button>` +
     `<input type="file" id="bkFile" accept=".json,application/json" style="display:none" onchange="restoreBackup(this)">` +
     `<div class="empty">Полушка · данные хранятся только на устройстве</div>`;
