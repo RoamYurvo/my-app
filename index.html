@@ -516,6 +516,7 @@ function render(){
           <div><span>Сумма целей</span><b>${pigGoals ? fmt(pigGoals) : '—'}</b></div>
           <div><span>Накоплено</span><b>${fmt(pigSaved)}</b></div>
         </div>` +
+     pigs.map(a => {
           const bal = accBal(a);
           const p = a.goal > 0 ? Math.min(100, bal / a.goal * 100) : 0;
           return `<div class="pigrow" onclick="openAcc('${a.id}')">
