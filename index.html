@@ -148,6 +148,11 @@ body { margin:0; font-family:'Onest',-apple-system,sans-serif; background:var(--
 
   <div id="scr-ops" class="screen active"></div>
   <div id="scr-rep" class="screen">
+      <div class="card"><h3>Прогноз баланса</h3>
+      <input type="date" id="fcDate" onchange="renderForecast()">
+      <div class="fcnum" id="fcVal">—</div>
+      <div class="fcsub" id="fcSub"></div>
+    </div>
     <div class="seg" style="margin-bottom:10px">
       <button id="rt-out" class="on" onclick="setRepType('out')">Расходы</button>
       <button id="rt-in" onclick="setRepType('in')">Доходы</button>
@@ -167,11 +172,6 @@ body { margin:0; font-family:'Onest',-apple-system,sans-serif; background:var(--
       <div><span>Доходы</span><b class="plus" id="rIn">0 ₽</b></div>
       <div><span>Расходы</span><b class="minus" id="rOut">0 ₽</b></div>
       <div><span>Разница</span><b id="rDiff">0 ₽</b></div>
-    </div>
-       <div class="card"><h3>Прогноз баланса</h3>
-      <input type="date" id="fcDate" onchange="renderForecast()">
-      <div class="fcnum" id="fcVal">—</div>
-      <div class="fcsub" id="fcSub"></div>
     </div>
     <div class="card"><h3 id="donutTitle">Структура расходов</h3><div id="donutBox"></div><div id="catList"></div></div>
     <div class="card"><h3>Динамика</h3><div id="barsBox"></div></div>
