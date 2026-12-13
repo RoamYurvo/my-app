@@ -144,11 +144,6 @@ body { margin:0; font-family:'Onest',-apple-system,sans-serif; background:var(--
 <body>
   <header>
     <h1>Полушка</h1>
-    <div class="totals">
-      <div class="in"><span>Доходы, месяц</span><b id="totIn">0 ₽</b></div>
-      <div class="out"><span>Расходы, месяц</span><b id="totOut">0 ₽</b></div>
-      <div><span>Баланс</span><b id="totBal">0 ₽</b></div>
-    </div>
   </header>
 
   <div id="scr-ops" class="screen active"></div>
@@ -408,9 +403,9 @@ function renderForecast(){
 function render(){
   const m = TODAY().slice(0, 7);
   const mOps = ops.filter(o => isPast(o.date) && o.date.startsWith(m) && (o.type === 'in' || o.type === 'out'));
-  document.getElementById('totIn').textContent  = fmt(mOps.filter(o => o.type === 'in').reduce((s, o) => s + o.amt, 0));
-  document.getElementById('totOut').textContent = fmt(mOps.filter(o => o.type === 'out').reduce((s, o) => s + o.amt, 0));
-  document.getElementById('totBal').textContent = fmt(accs.reduce((s, a) => s + accBal(a), 0));
+  const inSum  = mOps.filter(o => o.type === 'in').reduce((s, o) => s + o.amt, 0);
+  const outSum = mOps.filter(o => o.type === 'out').reduce((s, o) => s + o.amt, 0);
+  const balSum = accs.reduce((s, a) => s + accBal(a), 0);
 
   // Операции по дням: планы сверху, история ниже
   const sorted = [...ops].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
@@ -455,14 +450,12 @@ function render(){
   const planOps = sorted.filter(o => !isPast(o.date));
   const pout = planOps.filter(o => o.type === 'out').reduce((s, o) => s + o.amt, 0);
   document.getElementById('scr-ops').innerHTML =
+    `<div class="totals" style="margin-bottom:12px">
+      <div class="in"><span>Доходы, месяц</span><b>${fmt(inSum)}</b></div>
+      <div class="out"><span>Расходы, месяц</span><b>${fmt(outSum)}</b></div>
+      <div><span>Баланс</span><b>${fmt(balSum)}</b></div>
+    </div>` +
     (planOps.length
-      ? `<div class="planhead${plansOpen ? ' open' : ''}" onclick="togglePlans()">
-          <div>📅 Планы · ${planOps.length}</div>
-          <div class="psum">${pout ? '−' + fmt(pout) : ''}</div>
-        </div>` +
-        (plansOpen ? groupOf(planOps).map(groupHtml).join('') : '')
-      : '') +
-    (pastOps.length
       ? groupOf(pastOps).map(groupHtml).join('')
       : (planOps.length ? '' : '<div class="empty">Пока пусто.<br>Нажмите «+», чтобы добавить операцию</div>'));
 
