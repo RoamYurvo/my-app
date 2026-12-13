@@ -38,7 +38,9 @@
 body { margin:0; font-family:'Onest',-apple-system,sans-serif; background:var(--bg); color:var(--text); padding-bottom:90px; font-variant-numeric: tabular-nums; }
   header { padding:calc(env(safe-area-inset-top) + 14px) 16px 8px; }
   header h1 { font-size:22px; margin:0 0 10px; }
-  .totals { display:flex; gap:10px; }
+  .gear { width:40px; height:40px; border-radius:20px; border:none; background:var(--card2); color:var(--text); font-size:18px; }
+  .gear.on { background:var(--accent); color:#fff; }
+  .totals { display:flex; gap:10px; position:sticky; top:calc(env(safe-area-inset-top) + 6px); z-index:5; background:var(--bg); margin-top:-6px; padding:6px 0 8px; }
   .totals div { flex:1; background:var(--card); border-radius:14px; padding:10px 12px; }
   .totals span { font-size:12px; color:var(--muted); }
   .totals b { display:block; font-size:16px; margin-top:2px; }
@@ -66,8 +68,10 @@ body { margin:0; font-family:'Onest',-apple-system,sans-serif; background:var(--
 .row-main .cat { padding-left:18px; }
   .plus{color:var(--green)} .minus{color:var(--text)} .trans{color:var(--accent)}
   .plan { display:inline-block; background:var(--plan-bg); color:var(--plan-fg); font-size:11px; padding:2px 7px; border-radius:8px; margin-left:6px; }
-  .fab { position:fixed; right:20px; bottom:calc(env(safe-area-inset-bottom) + 76px); width:56px; height:56px; border-radius:28px; border:none; background:linear-gradient(180deg,#5a9bff,#3f7ef0); color:#fff; font-size:30px; box-shadow:0 8px 20px rgba(76,139,245,.45); }
-  .fab:active { transform:scale(.94); }
+  .fsearch { position:fixed; left:16px; bottom:calc(env(safe-area-inset-bottom) + 76px); width:52px; height:52px; border-radius:26px; border:none; background:var(--card2); color:var(--text); font-size:20px; box-shadow:0 8px 20px rgba(0,0,0,.25); }
+  .fsearch:active { transform:scale(.94); }
+  .fab { position:fixed; right:16px; bottom:calc(env(safe-area-inset-bottom) + 76px); height:52px; padding:0 20px 0 18px; border-radius:26px; border:none; background:linear-gradient(180deg,#5a9bff,#3f7ef0); color:#fff; font-size:16px; font-weight:600; display:flex; align-items:center; gap:8px; box-shadow:0 8px 20px rgba(76,139,245,.45); }
+  .fab:active { transform:scale(.96); }
   .btn { width:100%; padding:14px; border-radius:14px; border:none; background:var(--card2); color:var(--text); font-size:16px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; }
   .empty { color:var(--muted); text-align:center; padding:30px 0; }
   .backdrop { position:fixed; inset:0; background:rgba(0,0,0,.6); display:none; align-items:flex-end; z-index:10; }
@@ -156,7 +160,10 @@ input, select { -webkit-user-select:text; user-select:text; }
 </head>
 <body>
   <header>
-    <h1>Полушка</h1>
+    <div class="hrow">
+      <h1>Полушка</h1>
+      <button class="gear" id="gearBtn" onclick="show('set')">⚙</button>
+    </div>
   </header>
 
   <div id="scr-ops" class="screen active"></div>
@@ -197,10 +204,10 @@ input, select { -webkit-user-select:text; user-select:text; }
     <button id="tab-ops" class="active" onclick="show('ops')"><span class="ic">≡</span>Операции</button>
     <button id="tab-rep" onclick="show('rep')"><span class="ic">◔</span>Отчёты</button>
     <button id="tab-acc" onclick="show('acc')"><span class="ic">▤</span>Счета</button>
-    <button id="tab-set" onclick="show('set')"><span class="ic">⚙</span>Настройки</button>
   </nav>
 
-    <button class="fab" id="fab" onclick="openForm()">+</button>
+    <button class="fsearch" id="fsearch" onclick="openSearch()">🔍</button>
+    <button class="fab" id="fab" onclick="openForm()">＋ Операция</button>
 
   <div class="backdrop" id="bd" onclick="if(event.target===this)closeForm()">
     <div class="sheet">
@@ -241,6 +248,14 @@ input, select { -webkit-user-select:text; user-select:text; }
     </div>
   </div>
 
+   <div class="backdrop" id="bdSearch" onclick="if(event.target===this)closeSearch()">
+    <div class="sheet">
+      <h2>Поиск операций</h2>
+      <input id="searchInp" type="text" placeholder="категория, заметка, счёт, сумма" oninput="renderSearch()">
+      <div id="searchRes" style="margin-top:10px"></div>
+      <button class="close" onclick="closeSearch()">Закрыть</button>
+    </div>
+  </div>
   <div class="backdrop" id="bdCats" onclick="if(event.target===this)closeCats()">
     <div class="sheet">
       <h2>Категории</h2>
@@ -382,9 +397,14 @@ function show(tab){
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
   document.getElementById('scr-' + tab).classList.add('active');
-  document.getElementById('tab-' + tab).classList.add('active');
-  document.getElementById('fab').style.display = (tab === 'ops' || tab === 'rep') ? 'block' : 'none';
+  const tb = document.getElementById('tab-' + tab);
+  if(tb) tb.classList.add('active');
+  document.getElementById('gearBtn').classList.toggle('on', tab === 'set');
+  const onOps = tab === 'ops';
+  document.getElementById('fab').style.display = onOps ? 'flex' : 'none';
+  document.getElementById('fsearch').style.display = onOps ? 'flex' : 'none';
 }
+
 function closeSheet(id){
   const bd = document.getElementById(id);
   if(!bd.classList.contains('show')) return;
@@ -625,6 +645,40 @@ function quickAddCat(){
   cats[key].push(name.trim());
   save(); fillCats();
   document.getElementById('fCat').value = name.trim();
+}
+/* Поиск по операциям */
+function openSearch(){
+  document.getElementById('bdSearch').classList.add('show');
+  renderSearch();
+  setTimeout(() => document.getElementById('searchInp').focus(), 350);
+}
+function closeSearch(){ closeSheet('bdSearch'); }
+function renderSearch(){
+  const q = document.getElementById('searchInp').value.trim().toLowerCase();
+  const box = document.getElementById('searchRes');
+  if(!q){ box.innerHTML = '<div class="hint">Введите запрос: категория, заметка, счёт или сумма</div>'; return; }
+  const list = [...ops].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+  const hits = list.filter(o => {
+    const s = [o.cat || '', o.note || '', accName(o.acc), accName(o.accTo), String(o.amt), o.date].join(' ').toLowerCase();
+    return s.includes(q);
+  });
+  if(!hits.length){ box.innerHTML = '<div class="empty">Ничего не найдено</div>'; return; }
+  box.innerHTML = hits.slice(0, 50).map(o => {
+    const title = o.type === 'tr'
+      ? esc(accName(o.acc)) + ' → ' + esc(accName(o.accTo))
+      : esc(o.cat || (o.type === 'in' ? 'Доход' : 'Расход'));
+    const sub = (o.note ? esc(o.note) + ' · ' : '') + esc(accName(o.acc));
+    const cls = o.type === 'tr' ? 'trans' : (o.type === 'in' ? 'plus' : 'minus');
+    const sign = o.type === 'in' ? '+' : (o.type === 'tr' ? '⇄ ' : '−');
+    const dot = o.type === 'tr' ? 'var(--muted)' : catColor(o.cat || (o.type === 'in' ? 'Доход' : 'Расход'));
+    return `<div class="row" onclick="closeSearch();openForm(${o.id})">
+      <div class="row-main">
+        <div class="row-top"><span class="dot" style="background:${dot}"></span><div>${title}</div></div>
+        <div class="cat">${dayLabel(o.date)}${sub ? ' · ' + sub : ''}</div>
+      </div>
+      <div class="amt ${cls}">${sign}${fmt(o.amt)}</div>
+    </div>`;
+  }).join('');
 }
 
 /* Счета */
