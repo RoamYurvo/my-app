@@ -143,6 +143,11 @@ body { margin:0; font-family:'Onest',-apple-system,sans-serif; background:var(--
 .pigsub{ font-size:12px; color:var(--muted); margin-top:6px; }
 .chk{ display:flex; align-items:center; gap:10px; font-size:14px; color:var(--text); margin:12px 0 4px; }
 .chk input{ width:20px; height:20px; accent-color:var(--accent); }
+.pigsum{ display:flex; justify-content:space-between; margin-bottom:8px; }
+.pigsum span{ font-size:12px; color:var(--muted); display:block; }
+.pigsum b{ font-size:16px; }
+.pigsum div:last-child{ text-align:right; }
+
 
 </style>
 
@@ -493,6 +498,8 @@ function render(){
   // Счета: обычные плитками, копилка — одной карточкой
   const pigs    = accs.filter(a => a.isPig);
   const normals = accs.filter(a => !a.isPig);
+  const pigGoals = pigs.reduce((s, a) => s + (a.goal > 0 ? a.goal : 0), 0);
+  const pigSaved = pigs.reduce((s, a) => s + accBal(a), 0);
   document.getElementById('scr-acc').innerHTML =
     `<div class="accgrid">` +
     normals.map(a => `<div class="row" onclick="openAcc('${a.id}')">
@@ -505,10 +512,13 @@ function render(){
     `</div>` +
     (pigs.length
       ? `<div class="card"><h3>Копилка</h3>` +
-        pigs.map(a => {
+        `<div class="pigsum">
+          <div><span>Сумма целей</span><b>${pigGoals ? fmt(pigGoals) : '—'}</b></div>
+          <div><span>Накоплено</span><b>${fmt(pigSaved)}</b></div>
+        </div>` +
           const bal = accBal(a);
           const p = a.goal > 0 ? Math.min(100, bal / a.goal * 100) : 0;
-          return `<div class="pigrow">
+          return `<div class="pigrow" onclick="openAcc('${a.id}')">
             <div class="pigtop"><div>${esc(a.name)}</div><div class="amt">${fmt(bal)}</div></div>
             ${a.goal > 0
               ? `<div class="pbar"><div class="pfill" style="width:${p.toFixed(1)}%"></div></div>
@@ -962,7 +972,7 @@ function savePig(){
     localStorage.setItem('pigPct', pigPctExpr);
     save();
   }
-  pendingIn = null;
+  closePig();
   render();
 }
 
