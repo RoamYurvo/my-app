@@ -17,7 +17,6 @@
   font-style: normal;
   font-display: swap;
 }
- 
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
   :root {
     --bg:#111; --card:#1c1c2e; --card2:#2a2a3d; --navbg:#1a1a26;
@@ -97,6 +96,7 @@ body { margin:0; font-family:'Onest',-apple-system,sans-serif; background:var(--
   .custom input { flex:1; }
   .card { background:var(--card); border-radius:14px; padding:14px; margin-bottom:12px; }
   .card h3 { margin:0 0 10px; font-size:14px; color:var(--muted); font-weight:500; }
+  .card svg.bars { width:100%; height:auto; display:block; }
   .catline { display:flex; justify-content:space-between; align-items:center; padding:7px 0; font-size:14px; }
   .dot { width:10px; height:10px; border-radius:5px; display:inline-block; margin-right:8px; }
   .catline .pct { color:var(--muted); font-size:12px; margin-left:6px; }
@@ -105,12 +105,11 @@ body { margin:0; font-family:'Onest',-apple-system,sans-serif; background:var(--
   .rep span { font-size:12px; color:var(--muted); }
   .rep b { display:block; font-size:16px; margin-top:2px; }
   .donut { width:180px; display:block; margin:6px auto; }
-  .bars { width:100%; }
-  .barlab { fill:var(--muted); font-size:9px; }
  .amtdisp{ text-align:center; margin:4px 0 10px; }
 .amtdisp .exprline{ display:block; font-size:14px; color:var(--muted); min-height:18px; }
 .amtdisp b{ font-size:44px; font-weight:700; }
 .keypad{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:6px 0 2px; }
+.keypad.keypad3{ grid-template-columns:repeat(3,1fr); }
 .keypad button{ padding:13px 0; border-radius:12px; border:none; background:var(--card2); color:var(--text); font-size:20px; }
 .keypad button:active{ background:var(--accent); color:#fff; }
 .fcnum{ font-size:32px; font-weight:700; text-align:center; margin-top:8px; }
@@ -126,9 +125,6 @@ body { margin:0; font-family:'Onest',-apple-system,sans-serif; background:var(--
 .backdrop.show .sheet { animation: slideUp .45s cubic-bezier(.2,.8,.3,1); }
 @keyframes fadeIn { from{opacity:0} to{opacity:1} }
 @keyframes slideUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
-.reorder{ display:flex; gap:6px; margin-left:8px; }
-.reorder button{ background:none; border:none; color:var(--accent); font-size:26px; padding:4px 6px; }
-.hint{ font-size:12px; color:var(--muted); margin-top:8px; }
  .backdrop.closing { animation: fadeIn .25s ease reverse forwards; }
 .backdrop.closing .sheet { animation: slideDown .3s ease-in forwards; }
 @keyframes slideDown { from{transform:translateY(0)} to{transform:translateY(100%)} }
@@ -137,14 +133,16 @@ body { margin:0; font-family:'Onest',-apple-system,sans-serif; background:var(--
 .planhead .psum{ color:var(--muted); font-size:13px; }
 .planrow{ opacity:.45; }
 .planrow .amt{ color:var(--muted); }
-.goalbar{ height:5px; background:var(--card2); border-radius:3px; margin-top:6px; overflow:hidden; }
-.goalbar div{ height:100%; background:var(--accent); border-radius:3px; }
-.ckb{ display:flex; align-items:center; gap:8px; font-size:14px; margin-top:12px; }
-.ckb input{ width:auto; }
-.balwrap svg{ width:100%; height:auto; display:block; }
-.kpad{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:6px 0 2px; }
-.kpad button{ padding:13px 0; border-radius:12px; border:none; background:var(--card2); color:var(--text); font-size:20px; }
-.kpad button:active{ background:var(--accent); color:#fff; }
+.planrow .plan{ opacity:1; }
+.pigrow{ padding:10px 0; border-bottom:1px solid var(--sep); }
+.pigrow:last-child{ border-bottom:none; padding-bottom:0; }
+.pigtop{ display:flex; justify-content:space-between; align-items:center; font-size:15px; }
+.pigtop .amt{ font-weight:600; }
+.pbar{ height:8px; background:var(--card2); border-radius:4px; margin-top:8px; overflow:hidden; }
+.pfill{ height:100%; background:var(--accent); border-radius:4px; }
+.pigsub{ font-size:12px; color:var(--muted); margin-top:6px; }
+.chk{ display:flex; align-items:center; gap:10px; font-size:14px; color:var(--text); margin:12px 0 4px; }
+.chk input{ width:20px; height:20px; accent-color:var(--accent); }
 
 </style>
 
@@ -156,7 +154,7 @@ body { margin:0; font-family:'Onest',-apple-system,sans-serif; background:var(--
 
   <div id="scr-ops" class="screen active"></div>
   <div id="scr-rep" class="screen">
-      <div class="card"><h3>Прогноз баланса</h3>
+    <div class="card" style="margin-bottom:12px"><h3>Прогноз баланса</h3>
       <input type="date" id="fcDate" onchange="renderForecast()">
       <div class="fcnum" id="fcVal">—</div>
       <div class="fcsub" id="fcSub"></div>
@@ -207,7 +205,7 @@ body { margin:0; font-family:'Onest',-apple-system,sans-serif; background:var(--
       </div>
       <div class="amtdisp"><span class="exprline" id="fAmtExpr"></span><b id="fAmtDisp">0</b></div>
       <label id="fAccLabel">Счёт</label>
-      <select id="fAcc"></select>
+      <select id="fAcc" onchange="updatePigChk()"></select>
       <div id="toRow" style="display:none">
         <label>На счёт</label>
         <select id="fAccTo"></select>
@@ -223,15 +221,15 @@ body { margin:0; font-family:'Onest',-apple-system,sans-serif; background:var(--
       <input id="fDate" type="date">
       <label>Заметка</label>
       <input id="fNote" type="text" placeholder="необязательно">
-      <div class="ckb" id="toSaveRow" style="display:none"><input type="checkbox" id="fToSave"> Перевести часть в копилку</div>
-           <div class="keypad">
+      <label class="chk" id="pigChkRow" style="display:none"><input type="checkbox" id="fPig"> Перевести часть в копилку</label>
+      <div class="keypad">
         <button onclick="kpKey('1')">1</button><button onclick="kpKey('2')">2</button><button onclick="kpKey('3')">3</button><button onclick="kpOp('+')">+</button>
         <button onclick="kpKey('4')">4</button><button onclick="kpKey('5')">5</button><button onclick="kpKey('6')">6</button><button onclick="kpOp('−')">−</button>
         <button onclick="kpKey('7')">7</button><button onclick="kpKey('8')">8</button><button onclick="kpKey('9')">9</button><button onclick="kpOp('×')">×</button>
         <button onclick="kpKey(',')">,</button><button onclick="kpKey('0')">0</button><button onclick="kpBack()">⌫</button><button onclick="kpOp('÷')">÷</button>
       </div>
       <button class="save" onclick="saveOp()">Сохранить</button>
-           <button class="close" onclick="closeForm()">Закрыть</button>
+      <button class="close" onclick="closeForm()">Закрыть</button>
       <button class="del" id="fDel" onclick="delOp()" style="display:none">Удалить операцию</button>
     </div>
   </div>
@@ -248,7 +246,7 @@ body { margin:0; font-family:'Onest',-apple-system,sans-serif; background:var(--
         <input id="newCat" placeholder="Название новой категории">
         <button class="save" style="width:auto;margin-top:0;padding:12px 18px" onclick="addCatMng()">Добавить</button>
       </div>
-      <button class="close" id="btnReorderCats" onclick="toggleReorder()">⇅ Изменить порядок</button>  <!-- ← вот сюда -->
+      <button class="close" id="btnReorderCats" onclick="toggleReorder()">⇅ Изменить порядок</button>
       <button class="close" onclick="closeCats()">Готово</button>
     </div>
   </div>
@@ -270,31 +268,31 @@ body { margin:0; font-family:'Onest',-apple-system,sans-serif; background:var(--
       <input id="aName" type="text">
       <label>Фактический остаток</label>
       <input id="aBal" type="text" inputmode="decimal">
-      <div class="ckb"><input type="checkbox" id="aIsSave" onchange="document.getElementById('aGoalRow').style.display=this.checked?'block':'none'"> Это счёт копилки</div>
-      <div id="aGoalRow" style="display:none">
-        <label>Цель накопления</label>
-        <input id="aGoal" type="text" inputmode="decimal" placeholder="Например, 50000">
-      </div>
       <div class="hint" id="aHint"></div>
+      <label class="chk" style="margin-top:14px"><input type="checkbox" id="aPig" onchange="document.getElementById('aPigGoalRow').style.display = this.checked ? 'block' : 'none'"> Это счёт копилки</label>
+      <div id="aPigGoalRow" style="display:none">
+        <label>Цель накопления</label>
+        <input id="aGoal" type="text" inputmode="decimal" placeholder="например, 100000">
+      </div>
       <button class="save" onclick="saveAccSheet()">Сохранить</button>
       <button class="close" onclick="closeAccSheet()">Закрыть</button>
       <button class="del" onclick="delAcc()">Удалить счёт</button>
     </div>
   </div>
 
-  <div class="backdrop" id="bdSave" onclick="if(event.target===this)kSkip()">
+  <div class="backdrop" id="bdPig" onclick="if(event.target===this)closePig()">
     <div class="sheet">
       <h2>В копилку</h2>
-      <div class="amtdisp"><span class="exprline" id="kPctDisp">10%</span><b id="kSumDisp">0 ₽</b></div>
-      <div id="kShares"></div>
-      <div class="kpad">
-        <button onclick="kKey('1')">1</button><button onclick="kKey('2')">2</button><button onclick="kKey('3')">3</button>
-        <button onclick="kKey('4')">4</button><button onclick="kKey('5')">5</button><button onclick="kKey('6')">6</button>
-        <button onclick="kKey('7')">7</button><button onclick="kKey('8')">8</button><button onclick="kKey('9')">9</button>
-        <button onclick="kKey(',')">,</button><button onclick="kKey('0')">0</button><button onclick="kBack()">⌫</button>
+      <div class="amtdisp"><span class="exprline" id="pigPctDisp">0%</span><b id="pigAmtDisp">0 ₽</b></div>
+      <div id="pigBreak"></div>
+      <div class="keypad keypad3">
+        <button onclick="pkKey('1')">1</button><button onclick="pkKey('2')">2</button><button onclick="pkKey('3')">3</button>
+        <button onclick="pkKey('4')">4</button><button onclick="pkKey('5')">5</button><button onclick="pkKey('6')">6</button>
+        <button onclick="pkKey('7')">7</button><button onclick="pkKey('8')">8</button><button onclick="pkKey('9')">9</button>
+        <button onclick="pkKey(',')">,</button><button onclick="pkKey('0')">0</button><button onclick="pkBack()">⌫</button>
       </div>
-      <button class="save" onclick="kConfirm()">Перевести</button>
-      <button class="close" onclick="kSkip()">Пропустить</button>
+      <button class="save" onclick="savePig()">Перевести</button>
+      <button class="close" onclick="closePig()">Пропустить</button>
     </div>
   </div>
 
@@ -307,7 +305,7 @@ let ops  = JSON.parse(localStorage.getItem('ops')  || '[]');
 let accs = JSON.parse(localStorage.getItem('accs') || '[]');
 let cats = JSON.parse(localStorage.getItem('cats') || 'null') || JSON.parse(JSON.stringify(CATS_DEF));
  let catColors = JSON.parse(localStorage.getItem('catColors') || '{}');
- /* Калькулятор суммы */
+/* Калькулятор суммы */
 let calcExpr = '';
 const OPS = '+−×÷';
 function kpCalc(str){
@@ -352,7 +350,6 @@ function save(){
   localStorage.setItem('accs', JSON.stringify(accs));
   localStorage.setItem('cats', JSON.stringify(cats));
   localStorage.setItem('catColors', JSON.stringify(catColors));
-
 }
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const fmt = n => Math.round(n).toLocaleString('ru-RU') + ' ₽';
@@ -368,14 +365,12 @@ function dayLabel(ds){
   return new Date(ds+'T12:00:00').toLocaleDateString('ru-RU', {weekday:'short', day:'numeric', month:'short'});
 }
 function accName(id){ const a = accs.find(x => x.id === id); return a ? a.name : '—'; }
-
 function catColor(name){
   if(catColors[name]) return catColors[name];
   let h = 0;
   for(let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
   return COLORS[h % COLORS.length];
 }
-
 function show(tab){
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
@@ -402,7 +397,7 @@ function accBal(a){
   });
   return s;
 }
- /* Прогноз баланса */
+/* Прогноз баланса */
 function accBalToDate(a, d){
   let s = a.start;
   ops.forEach(o => {
@@ -428,7 +423,6 @@ function renderForecast(){
   else if(diff === 0) sub.textContent = 'Изменений с сегодня нет';
   else sub.textContent = (diff > 0 ? '+' : '−') + fmt(Math.abs(diff)) + ' к текущему балансу';
 }
-
 
 function render(){
   const m = TODAY().slice(0, 7);
@@ -457,7 +451,7 @@ function render(){
       let title, sub, amtCls, sign, dot;
       if(o.type === 'tr'){
         title = esc(accName(o.acc)) + ' → ' + esc(accName(o.accTo));
-        sub = 'Перевод';
+        sub = o.note ? esc(o.note) : 'Перевод';
         amtCls = 'trans'; sign = '⇄ '; dot = 'var(--muted)';
       } else {
         title = esc(o.cat || (o.type === 'in' ? 'Доход' : 'Расход'));
@@ -496,12 +490,12 @@ function render(){
       ? groupOf(pastOps).map(groupHtml).join('')
       : (planOps.length ? '' : '<div class="empty">Пока пусто.<br>Нажмите «+», чтобы добавить операцию</div>'));
 
-
-  // Счета
-  const sav = accs.filter(a => a.goal > 0);
+  // Счета: обычные плитками, копилка — одной карточкой
+  const pigs    = accs.filter(a => a.isPig);
+  const normals = accs.filter(a => !a.isPig);
   document.getElementById('scr-acc').innerHTML =
     `<div class="accgrid">` +
-    accs.filter(a => a.goal <= 0).map(a => `<div class="row" onclick="openAcc('${a.id}')">
+    normals.map(a => `<div class="row" onclick="openAcc('${a.id}')">
         <div class="row-main"><div>${esc(a.name)}</div></div>
         <div class="amt">${fmt(accBal(a))}</div>
         ${reorderMode ? `<div class="reorder" onclick="event.stopPropagation()">
@@ -509,15 +503,21 @@ function render(){
         </div>` : ''}
       </div>`).join('') +
     `</div>` +
-    (sav.length
-      ? `<div class="card"><h3>Копилка · накоплено ${fmt(sav.reduce((x, a) => x + accBal(a), 0))} из ${fmt(sav.reduce((x, a) => x + a.goal, 0))}</h3>` +
-        sav.map(a => {
-          const b = accBal(a), p = Math.min(100, Math.round(b / a.goal * 100));
-          return `<div class="catline" onclick="openAcc('${a.id}')"><div><span class="dot" style="background:var(--accent)"></span>${esc(a.name)}</div>
-            <div><b>${fmt(b)}</b><span class="pct">${p}%</span></div></div>
-            <div class="goalbar"><div style="width:${p}%"></div></div>`;
-        }).join('') + `</div>`
-      : (accs.length ? `<div class="hint" style="margin-bottom:12px">Чтобы создать копилку, откройте счёт и отметьте «Это счёт копилки».</div>` : '')) +
+    (pigs.length
+      ? `<div class="card"><h3>Копилка</h3>` +
+        pigs.map(a => {
+          const bal = accBal(a);
+          const p = a.goal > 0 ? Math.min(100, bal / a.goal * 100) : 0;
+          return `<div class="pigrow">
+            <div class="pigtop"><div>${esc(a.name)}</div><div class="amt">${fmt(bal)}</div></div>
+            ${a.goal > 0
+              ? `<div class="pbar"><div class="pfill" style="width:${p.toFixed(1)}%"></div></div>
+                 <div class="pigsub">накоплено ${fmt(bal)} из ${fmt(a.goal)}</div>`
+              : `<div class="pigsub">цель не задана</div>`}
+          </div>`;
+        }).join('') +
+        `</div>`
+      : `<div class="hint" style="margin-bottom:12px">Чтобы завести копилку, откройте счёт и отметьте «Это счёт копилки»</div>`) +
     `<button class="btn" onclick="addAcc()">＋ Добавить счёт</button>` +
     `<button class="btn" id="btnReorder" onclick="toggleReorder()">⇅ Изменить порядок</button>` +
     (accs.length ? '' : '<div class="empty">Создайте первый счёт: карта, наличные, копилка…</div>');
@@ -537,6 +537,13 @@ function render(){
 
 /* Форма операции */
 let editId = null, opType = 'out';
+function updatePigChk(){
+  const row = document.getElementById('pigChkRow');
+  if(!row) return;
+  const show = opType === 'in' && editId === null && accs.some(a => a.isPig);
+  row.style.display = show ? 'block' : 'none';
+  if(!show) document.getElementById('fPig').checked = false;
+}
 function setType(t){
   opType = t;
   ['out','in','tr'].forEach(k =>
@@ -544,6 +551,7 @@ function setType(t){
   document.getElementById('catRow').style.display = t === 'tr' ? 'none' : 'block';
   document.getElementById('toRow').style.display  = t === 'tr' ? 'block' : 'none';
   document.getElementById('fAccLabel').textContent = t === 'tr' ? 'Со счёта' : 'Счёт';
+  updatePigChk();
   fillCats();
 }
 function fillCats(){
@@ -565,14 +573,11 @@ function openForm(id){
   kpRender();
   document.getElementById('fAcc').innerHTML = accOptions(o ? o.acc : accs[0].id);
   document.getElementById('fAccTo').innerHTML = accOptions(o && o.accTo ? o.accTo : (accs[1] ? accs[1].id : accs[0].id));
-  fillCats();
   document.getElementById('fCat').value = o && o.cat ? o.cat : cats[opType === 'in' ? 'in' : 'out'][0];
   document.getElementById('fDate').value = o ? o.date : TODAY();
-  const canSave = !o && opType === 'in' && accs.some(a => a.goal > 0);
-  document.getElementById('toSaveRow').style.display = canSave ? 'flex' : 'none';
-  document.getElementById('fToSave').checked = false;
   document.getElementById('fNote').value = o ? (o.note || '') : '';
   document.getElementById('bd').classList.add('show');
+  updatePigChk();
 }
 function closeForm(){ closeSheet('bd'); }
 function saveOp(){
@@ -584,17 +589,16 @@ function saveOp(){
   const data = opType === 'tr'
     ? {type: 'tr', amt, acc, accTo, date: document.getElementById('fDate').value || TODAY(), note: document.getElementById('fNote').value.trim()}
     : {type: opType, amt, acc, cat: document.getElementById('fCat').value, date: document.getElementById('fDate').value || TODAY(), note: document.getElementById('fNote').value.trim()};
-  let newId = null;
   if(editId !== null){
     const i = ops.findIndex(x => x.id === editId);
     ops[i] = {id: editId, ...data};
-  } else { newId = Date.now(); ops.push({id: newId, ...data}); }
+  } else ops.push({id: Date.now(), ...data});
   save();
-  if(opType === 'in' && editId === null && document.getElementById('fToSave').checked &&
-     accs.filter(a => a.goal > 0 && a.id !== acc).length){
-    closeForm();
-    openSaveSheet(newId, amt, acc, data.date);
-  } else { closeForm(); render(); }
+  const wantPig = opType === 'in' && editId === null &&
+    document.getElementById('fPig').checked && eligiblePigs(acc).length > 0;
+  const inc = {acc, amt, date: data.date};
+  closeForm(); render();
+  if(wantPig) openPig(inc);
 }
 function delOp(){
   ops = ops.filter(x => x.id !== editId);
@@ -619,7 +623,7 @@ function addAcc(){
   save(); render();
 }
 function accUsed(id){ return ops.some(o => o.acc === id || o.accTo === id); }
- function moveAcc(id, dir){
+function moveAcc(id, dir){
   const i = accs.findIndex(a => a.id === id);
   const j = i + dir;
   if(j < 0 || j >= accs.length) return;
@@ -632,12 +636,12 @@ function moveCat(i, dir){
   [cats[catType][i], cats[catType][j]] = [cats[catType][j], cats[catType][i]];
   save(); renderCats();
 }
-let reorderMode = false;        // ← вставка начинается здесь
+let reorderMode = false;
 function toggleReorder(){
   reorderMode = !reorderMode;
   render();
   renderCats();
-}        
+}
 let editAccId = null;
 function openAcc(id){
   const a = accs.find(x => x.id === id);
@@ -645,9 +649,9 @@ function openAcc(id){
   document.getElementById('aTitle').textContent = 'Счёт «' + a.name + '»';
   document.getElementById('aName').value = a.name;
   document.getElementById('aBal').value = String(accBal(a)).replace('.', ',');
-  document.getElementById('aIsSave').checked = a.goal > 0;
-  document.getElementById('aGoal').value = a.goal > 0 ? a.goal : '';
-  document.getElementById('aGoalRow').style.display = a.goal > 0 ? 'block' : 'none';
+  document.getElementById('aPig').checked = !!a.isPig;
+  document.getElementById('aPigGoalRow').style.display = a.isPig ? 'block' : 'none';
+  document.getElementById('aGoal').value = a.goal ? String(a.goal).replace('.', ',') : '';
   document.getElementById('aHint').textContent = accUsed(id)
     ? 'Изменение остатка создаст операцию «Корректировка баланса»'
     : 'У счёта нет операций — остаток меняется напрямую, без операции';
@@ -659,7 +663,9 @@ function saveAccSheet(){
   const nn = document.getElementById('aName').value.trim();
   const bal = parseFloat(document.getElementById('aBal').value.replace(',', '.'));
   if(nn) a.name = nn;
-  a.goal = document.getElementById('aIsSave').checked ? (parseFloat(document.getElementById('aGoal').value.replace(',', '.')) || 0) : 0;
+  a.isPig = document.getElementById('aPig').checked;
+  const g = parseFloat(document.getElementById('aGoal').value.replace(',', '.'));
+  a.goal = (!isNaN(g) && g > 0) ? g : 0;
   if(!isNaN(bal)){
     const diff = Math.round((bal - accBal(a)) * 100) / 100;
     if(Math.abs(diff) >= 0.005){
@@ -672,10 +678,9 @@ function saveAccSheet(){
       }
     }
   }
-   save(); closeAccSheet(); render();
+  save(); closeAccSheet(); render();
 }
-
- function delAcc(){
+function delAcc(){
   const a = accs.find(x => x.id === editAccId);
   if(accs.length <= 1){ alert('Нельзя удалить последний счёт — добавьте другой сначала'); return; }
   const used = accUsed(a.id);
@@ -698,7 +703,6 @@ function saveAccSheet(){
   save(); closeAccSheet(); render();
 }
 
-
 /* Категории: управление */
 let catType = 'out';
 function catTab(t){
@@ -708,7 +712,7 @@ function catTab(t){
   renderCats();
 }
 function openCats(){ catTab('out'); document.getElementById('bdCats').classList.add('show'); }
- function closeCats(){ closeSheet('bdCats'); render(); }
+function closeCats(){ closeSheet('bdCats'); render(); }
 function renderCats(){
   document.getElementById('catListMng').innerHTML = cats[catType].map((c, i) =>
     `<div class="catrow"><div style="display:flex;align-items:center">
@@ -721,7 +725,6 @@ function renderCats(){
   const rc = document.getElementById('btnReorderCats');
   if(rc) rc.textContent = reorderMode ? '✓ Готово' : '⇅ Изменить порядок';
 }
-
 let ceIdx = null, ceColor = null;
 function editCat(i){
   ceIdx = i;
@@ -806,14 +809,14 @@ function periodRange(){
 function donutSVG(data, total){
   if(!total) return '<div class="empty">Нет данных за период</div>';
   const R = 70, C = 2 * Math.PI * R;
-  let off = 0, svg = `<svg viewBox="0 0 200 200" class="donut"><circle cx="100" cy="100" r="${R}" fill="none" stroke="#2a2a3d" stroke-width="26"/>`;
+  let off = 0, svg = `<svg viewBox="0 0 200 200" class="donut"><circle cx="100" cy="100" r="${R}" fill="none" style="stroke:var(--card2)" stroke-width="26"/>`;
   data.forEach(d => {
     const len = d.val / total * C;
     svg += `<circle cx="100" cy="100" r="${R}" fill="none" stroke="${d.color}" stroke-width="26" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}" transform="rotate(-90 100 100)"/>`;
     off += len;
   });
-  svg += `<text x="100" y="93" text-anchor="middle" fill="#8e8ea3" font-size="11">${repType === 'out' ? 'Расходы' : 'Доходы'}</text>` +
-         `<text x="100" y="115" text-anchor="middle" fill="#fff" font-size="15" font-weight="600">${fmt(total)}</text></svg>`;
+  svg += `<text x="100" y="93" text-anchor="middle" style="fill:var(--muted)" font-size="11">${repType === 'out' ? 'Расходы' : 'Доходы'}</text>` +
+         `<text x="100" y="115" text-anchor="middle" style="fill:var(--text)" font-size="15" font-weight="600">${fmt(total)}</text></svg>`;
   return svg;
 }
 function smoothPath(pts){
@@ -828,16 +831,14 @@ function smoothPath(pts){
   }
   return d;
 }
-
 function balChartMonth(){
   const t = new Date();
   const last = new Date(t.getFullYear(), t.getMonth() + 1, 0);
   const days = [];
   for(let d = new Date(t.getFullYear(), t.getMonth(), 1); d <= last; d.setDate(d.getDate() + 1))
     days.push(ymd(d));
-  return days.map(ds => ({d: ds, bal: accs.reduce((sum, a) => sum + accBalToDate(a, ds), 0)}));
+  return days.map(ds => ({d: ds, bal: accs.reduce((s, a) => s + accBalToDate(a, ds), 0)}));
 }
-
 function balChart(days){
   if(!days.length) return;
   const W = 340, H = 130, PX = 12, PT = 14, PB = 22;
@@ -857,7 +858,7 @@ function balChart(days){
     `<text x="${X(i).toFixed(1)}" y="${H-6}" font-size="8" text-anchor="middle" style="fill:var(--muted)">${Number(x.d.slice(8))}</text>`).join('');
   const marker = tI >= 0 ? `<line x1="${X(tI).toFixed(1)}" y1="${PT}" x2="${X(tI).toFixed(1)}" y2="${H-PB}" stroke="var(--muted)" stroke-dasharray="3 4" opacity=".6"/>` : '';
   document.getElementById('barsBox').innerHTML =
-    `<svg viewBox="0 0 ${W} ${H}">
+    `<svg viewBox="0 0 ${W} ${H}" class="bars">
       <defs><linearGradient id="gfill" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" style="stop-color:var(--accent);stop-opacity:.25"/>
         <stop offset="1" style="stop-color:var(--accent);stop-opacity:0"/>
@@ -868,7 +869,6 @@ function balChart(days){
       ${marker}${labs}
     </svg>`;
 }
-
 function renderReports(){
   const [from, to] = periodRange();
   const inP = ops.filter(o => isPast(o.date) && o.date >= from && o.date <= to && (o.type === 'in' || o.type === 'out'));
@@ -894,80 +894,82 @@ function renderReports(){
         <div><b>${fmt(d.val)}</b><span class="pct">${Math.round(d.val / total * 100)}%</span></div></div>`).join('')
     : '';
   balChart(balChartMonth());
-   const fc = document.getElementById('fcDate');
+  const fc = document.getElementById('fcDate');
   if(!fc.value) fc.value = endOfMonth();
   renderForecast();
-
 }
+
 /* Копилка */
-const savingsAccs = () => accs.filter(a => a.goal > 0);
-
-function distShares(total, srcAcc){
-  const list = savingsAccs().filter(a => a.id !== srcAcc);
-  if(!list.length || total <= 0) return [];
-  const sumW = list.reduce((s, a) => s + a.goal, 0);
-  const cents = Math.round(total * 100);
-  const raw = list.map(a => cents * a.goal / sumW);
-  const fl = raw.map(Math.floor);
-  let rem = cents - fl.reduce((x, y) => x + y, 0);
-  const order = raw.map((r, i) => [r - fl[i], i]).sort((a, b) => b[0] - a[0]);
-  for(let k = 0; k < rem; k++) fl[order[k % order.length][1]]++;
-  return list.map((a, i) => ({acc: a, amt: fl[i] / 100}));
+function eligiblePigs(incomeAcc){
+  return accs.filter(a => a.isPig && a.id !== incomeAcc);
 }
-
-let kAmt = 0, kAcc = null, kDate = null, kPctExpr = '';
-function kPct(){ const v = parseFloat(kPctExpr.replace(',', '.')); return isNaN(v) ? 0 : v; }
-function kTotal(){ return Math.round(kAmt * kPct()) / 100; }
-function openSaveSheet(opId, amt, acc, date){
-  kAmt = amt; kAcc = acc; kDate = date;
-  kPctExpr = localStorage.getItem('kPct') || '10';
-  kRender();
-  document.getElementById('bdSave').classList.add('show');
+let pendingIn = null, pigPctExpr = '';
+function openPig(inc){
+  pendingIn = inc;
+  pigPctExpr = localStorage.getItem('pigPct') || '';
+  pigRender();
+  document.getElementById('bdPig').classList.add('show');
 }
-function kKey(k){
+function closePig(){ closeSheet('bdPig'); pendingIn = null; }
+function pkKey(k){
   if(k === ','){
-    if(kPctExpr.includes(',')) return;
-    if(!kPctExpr) kPctExpr = '0';
-  } else if(!kPctExpr.includes(',') && kPctExpr.length >= 3) return;
-  kPctExpr += k;
-  if(parseFloat(kPctExpr.replace(',', '.')) > 100) kPctExpr = '100';
-  kRender();
+    if(pigPctExpr.includes(',') || !pigPctExpr) return;
+  }
+  const v = parseFloat((pigPctExpr + k).replace(',', '.'));
+  if(isNaN(v) || v > 100) return;
+  pigPctExpr += k;
+  pigRender();
 }
-function kBack(){ kPctExpr = kPctExpr.slice(0, -1); kRender(); }
-function kRender(){
-  const t = kTotal();
-  document.getElementById('kPctDisp').textContent = kPctExpr ? kPctExpr.replace('.', ',') + '%' : '0%';
-  document.getElementById('kSumDisp').textContent = fmt(t);
-  const shares = distShares(t, kAcc);
-  document.getElementById('kShares').innerHTML = shares.length
-    ? shares.map(x => {
-        const after = accBal(x.acc) + x.amt;
-        const p = Math.min(100, Math.round(after / x.acc.goal * 100));
-        return `<div class="catline"><div><span class="dot" style="background:var(--accent)"></span>${esc(x.acc.name)}</div>
-          <div><b>+${fmt(x.amt)}</b><span class="pct">${p}% цели</span></div></div>
-          <div class="goalbar"><div style="width:${p}%"></div></div>`;
-      }).join('')
-    : '<div class="empty">Нет доступных целей</div>';
+function pkBack(){ pigPctExpr = pigPctExpr.slice(0, -1); pigRender(); }
+function distShares(total, pigs){
+  const goals = pigs.map(a => (a.goal > 0 ? a.goal : 0));
+  let sum = goals.reduce((s, g) => s + g, 0);
+  if(sum <= 0){ for(let i = 0; i < goals.length; i++) goals[i] = 1; sum = goals.length; }
+  const raw = goals.map(g => total * g / sum);
+  const shares = raw.map(v => Math.floor(v * 100) / 100);
+  let rest = Math.round((total - shares.reduce((s, v) => s + v, 0)) * 100) / 100;
+  const order = raw.map((v, i) => [v - shares[i], i]).sort((a, b) => b[0] - a[0]);
+  for(const [, i] of order){
+    if(rest <= 0) break;
+    shares[i] = Math.round((shares[i] + 0.01) * 100) / 100;
+    rest = Math.round((rest - 0.01) * 100) / 100;
+  }
+  return shares;
 }
-function kConfirm(){
-  const shares = distShares(kTotal(), kAcc);
-  if(kTotal() > 0 && shares.length){
-    localStorage.setItem('kPct', kPctExpr);
-    shares.forEach((x, i) => ops.push({
-      id: Date.now() + i + 1, type: 'tr', amt: x.amt, acc: kAcc, accTo: x.acc.id,
-      date: kDate || TODAY(), note: 'В копилку'
-    }));
+function pigRender(){
+  const pct = parseFloat(pigPctExpr.replace(',', '.')) || 0;
+  const amt = pendingIn ? Math.round(pendingIn.amt * pct) / 100 : 0;
+  document.getElementById('pigPctDisp').textContent = pigPctExpr ? pigPctExpr + '%' : '0%';
+  document.getElementById('pigAmtDisp').textContent = fmt(amt);
+  const pigs = pendingIn ? eligiblePigs(pendingIn.acc) : [];
+  const box = document.getElementById('pigBreak');
+  if(!pigs.length){ box.innerHTML = '<div class="empty">Счетов копилки нет</div>'; return; }
+  const shares = distShares(amt, pigs);
+  box.innerHTML = pigs.map((a, i) =>
+    `<div class="catline"><div><span class="dot" style="background:${catColor(a.name)}"></span>${esc(a.name)}</div>
+     <div><b>${fmt(shares[i])}</b></div></div>`).join('');
+}
+function savePig(){
+  if(!pendingIn) return;
+  const pct = parseFloat(pigPctExpr.replace(',', '.')) || 0;
+  const amt = Math.round(pendingIn.amt * pct) / 100;
+  const pigs = eligiblePigs(pendingIn.acc);
+  if(amt > 0 && pigs.length){
+    const shares = distShares(amt, pigs);
+    pigs.forEach((a, i) => {
+      if(shares[i] > 0) ops.push({id: Date.now() + i, type: 'tr', amt: shares[i], acc: pendingIn.acc, accTo: a.id, date: pendingIn.date, note: 'В копилку'});
+    });
+    localStorage.setItem('pigPct', pigPctExpr);
     save();
   }
-  closeSheet('bdSave');
+  pendingIn = null;
   render();
 }
-function kSkip(){ closeSheet('bdSave'); render(); }
 
 /* Резервная копия */
 function makeBackup() {
   const data = {
-    app: 'budget', ver: 1, date: ymd(new Date()),
+    app: 'budget', ver: 2, date: ymd(new Date()),
     ops, accs,
     cats: JSON.parse(localStorage.getItem('cats') || 'null') || CATS_DEF,
     catColors
@@ -991,7 +993,6 @@ function restoreBackup(input) {
       accs = data.accs;
       if (data.cats) cats = data.cats;
       if (data.catColors && typeof data.catColors === 'object') catColors = data.catColors;
-
       save(); render();
       alert('Готово: данные восстановлены из копии.');
     } catch (e) {
@@ -1003,7 +1004,6 @@ function restoreBackup(input) {
 }
 document.addEventListener('touchstart', () => {}, {passive: true});
 
- 
 render();
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>
