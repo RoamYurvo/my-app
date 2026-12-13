@@ -135,7 +135,8 @@ body { margin:0; font-family:'Onest',-apple-system,sans-serif; background:var(--
 .planhead{ display:flex; justify-content:space-between; align-items:center; background:var(--card); border-radius:14px; padding:12px 14px; margin-bottom:10px; opacity:.55; transition:opacity .2s ease; }
 .planhead.open{ opacity:1; }
 .planhead .psum{ color:var(--muted); font-size:13px; }
-
+.planrow{ opacity:.45; }
+.planrow .amt{ color:var(--muted); }
 
 </style>
 
@@ -440,7 +441,7 @@ function render(){
         sign = o.type === 'in' ? '+' : '−';
         dot = catColor(o.cat || (o.type === 'in' ? 'Доход' : 'Расход'));
       }
-      return `<div class="row" onclick="openForm(${o.id})">
+      return `<div class="row${isPast(o.date) ? '' : ' planrow'}" onclick="openForm(${o.id})">
         <div class="row-main">
           <div class="row-top"><span class="dot" style="background:${dot}"></span><div>${title}${isPast(o.date) ? '' : '<span class="plan">план</span>'}</div></div>
           ${sub ? `<div class="cat">${sub}</div>` : ''}
