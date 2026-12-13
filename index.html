@@ -132,6 +132,9 @@ body { margin:0; font-family:'Onest',-apple-system,sans-serif; background:var(--
  .backdrop.closing { animation: fadeIn .25s ease reverse forwards; }
 .backdrop.closing .sheet { animation: slideDown .3s ease-in forwards; }
 @keyframes slideDown { from{transform:translateY(0)} to{transform:translateY(100%)} }
+.planhead{ display:flex; justify-content:space-between; align-items:center; background:var(--card); border-radius:14px; padding:12px 14px; margin-bottom:10px; opacity:.55; transition:opacity .2s ease; }
+.planhead.open{ opacity:1; }
+.planhead .psum{ color:var(--muted); font-size:13px; }
 
 
 </style>
@@ -360,6 +363,8 @@ function closeSheet(id){
   bd.classList.add('closing');
   setTimeout(() => { bd.classList.remove('show','closing'); }, 300);
 }
+let plansOpen = false;
+function togglePlans(){ plansOpen = !plansOpen; render(); }
 
 function accBal(a){
   let s = a.start;
@@ -406,44 +411,60 @@ function render(){
   document.getElementById('totOut').textContent = fmt(mOps.filter(o => o.type === 'out').reduce((s, o) => s + o.amt, 0));
   document.getElementById('totBal').textContent = fmt(accs.reduce((s, a) => s + accBal(a), 0));
 
-  // Операции по дням
+  // Операции по дням: планы сверху, история ниже
   const sorted = [...ops].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
-  const groups = [];
-  sorted.forEach(o => {
-    const g = groups.find(g => g.date === o.date);
-    if(g) g.items.push(o); else groups.push({date: o.date, items: [o]});
-  });
-  document.getElementById('scr-ops').innerHTML = groups.length
-    ? groups.map(g => {
-        const din  = g.items.filter(o => o.type === 'in').reduce((s, o) => s + o.amt, 0);
-        const dout = g.items.filter(o => o.type === 'out').reduce((s, o) => s + o.amt, 0);
-        const head = `<div class="dayhead"><div>${dayLabel(g.date)}</div><div class="sums">` +
-          (din  ? `<b class="sumIn">+${fmt(din)}</b>`  : '') +
-          (dout ? `<b class="sumOut">−${fmt(dout)}</b>` : '') + `</div></div>`;
-        const rows = g.items.map(o => {
-          let title, sub, amtCls, sign, dot;
-          if(o.type === 'tr'){
-            title = esc(accName(o.acc)) + ' → ' + esc(accName(o.accTo));
-            sub = 'Перевод';
-            amtCls = 'trans'; sign = '⇄ '; dot = 'var(--muted)';
-          } else {
-            title = esc(o.cat || (o.type === 'in' ? 'Доход' : 'Расход'));
-            sub = esc(o.note ? o.note + ' · ' : '') + esc(accName(o.acc));
-            amtCls = o.type === 'in' ? 'plus' : 'minus';
-            sign = o.type === 'in' ? '+' : '−';
-            dot = catColor(o.cat || (o.type === 'in' ? 'Доход' : 'Расход'));
-          }
-          return `<div class="row" onclick="openForm(${o.id})">
-            <div class="row-main">
-              <div class="row-top"><span class="dot" style="background:${dot}"></span><div>${title}${isPast(o.date) ? '' : '<span class="plan">план</span>'}</div></div>
-              ${sub ? `<div class="cat">${sub}</div>` : ''}
-            </div>
-            <div class="amt ${amtCls}">${sign}${fmt(o.amt)}</div>
-          </div>`;
-        }).join('');
-        return head + rows;
-      }).join('')
-    : '<div class="empty">Пока пусто.<br>Нажмите «+», чтобы добавить операцию</div>';
+  const groupOf = items => {
+    const gs = [];
+    items.forEach(o => {
+      const g = gs.find(g => g.date === o.date);
+      if(g) g.items.push(o); else gs.push({date: o.date, items: [o]});
+    });
+    return gs;
+  };
+  const groupHtml = g => {
+    const din  = g.items.filter(o => o.type === 'in').reduce((s, o) => s + o.amt, 0);
+    const dout = g.items.filter(o => o.type === 'out').reduce((s, o) => s + o.amt, 0);
+    const head = `<div class="dayhead"><div>${dayLabel(g.date)}</div><div class="sums">` +
+      (din  ? `<b class="sumIn">+${fmt(din)}</b>`  : '') +
+      (dout ? `<b class="sumOut">−${fmt(dout)}</b>` : '') + `</div></div>`;
+    const rows = g.items.map(o => {
+      let title, sub, amtCls, sign, dot;
+      if(o.type === 'tr'){
+        title = esc(accName(o.acc)) + ' → ' + esc(accName(o.accTo));
+        sub = 'Перевод';
+        amtCls = 'trans'; sign = '⇄ '; dot = 'var(--muted)';
+      } else {
+        title = esc(o.cat || (o.type === 'in' ? 'Доход' : 'Расход'));
+        sub = esc(o.note ? o.note + ' · ' : '') + esc(accName(o.acc));
+        amtCls = o.type === 'in' ? 'plus' : 'minus';
+        sign = o.type === 'in' ? '+' : '−';
+        dot = catColor(o.cat || (o.type === 'in' ? 'Доход' : 'Расход'));
+      }
+      return `<div class="row" onclick="openForm(${o.id})">
+        <div class="row-main">
+          <div class="row-top"><span class="dot" style="background:${dot}"></span><div>${title}${isPast(o.date) ? '' : '<span class="plan">план</span>'}</div></div>
+          ${sub ? `<div class="cat">${sub}</div>` : ''}
+        </div>
+        <div class="amt ${amtCls}">${sign}${fmt(o.amt)}</div>
+      </div>`;
+    }).join('');
+    return head + rows;
+  };
+  const pastOps = sorted.filter(o => isPast(o.date));
+  const planOps = sorted.filter(o => !isPast(o.date));
+  const pout = planOps.filter(o => o.type === 'out').reduce((s, o) => s + o.amt, 0);
+  document.getElementById('scr-ops').innerHTML =
+    (planOps.length
+      ? `<div class="planhead${plansOpen ? ' open' : ''}" onclick="togglePlans()">
+          <div>📅 Планы · ${planOps.length}</div>
+          <div class="psum">${pout ? '−' + fmt(pout) : ''}</div>
+        </div>` +
+        (plansOpen ? groupOf(planOps).map(groupHtml).join('') : '')
+      : '') +
+    (pastOps.length
+      ? groupOf(pastOps).map(groupHtml).join('')
+      : (planOps.length ? '' : '<div class="empty">Пока пусто.<br>Нажмите «+», чтобы добавить операцию</div>'));
+
 
   // Счета
   document.getElementById('scr-acc').innerHTML =
