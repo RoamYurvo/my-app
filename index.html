@@ -138,6 +138,8 @@ body { margin:0; font-family:'Onest',-apple-system,sans-serif; background:var(--
 .planrow{ opacity:.45; }
 .planrow .amt{ color:var(--muted); }
 
+#barsBox svg{ width:100%; height:auto; display:block; }
+
 </style>
 
 </head>
@@ -174,7 +176,7 @@ body { margin:0; font-family:'Onest',-apple-system,sans-serif; background:var(--
       <div><span>Разница</span><b id="rDiff">0 ₽</b></div>
     </div>
     <div class="card"><h3 id="donutTitle">Структура расходов</h3><div id="donutBox"></div><div id="catList"></div></div>
-    <div class="card"><h3>Динамика</h3><div id="barsBox"></div></div>
+    <div class="card"><h3>Баланс по дням</h3><div id="barsBox"></div></div>
   </div>
   <div id="scr-acc" class="screen"></div>
   <div id="scr-set" class="screen"></div>
@@ -456,13 +458,6 @@ function render(){
       <div><span>Баланс</span><b>${fmt(balSum)}</b></div>
     </div>` +
     (planOps.length
-      ? `<div class="planhead${plansOpen ? ' open' : ''}" onclick="togglePlans()">
-          <div>📅 Планы · ${planOps.length}</div>
-          <div class="psum">${pout ? '−' + fmt(pout) : ''}</div>
-        </div>` +
-        (plansOpen ? groupOf(planOps).map(groupHtml).join('') : '')
-      : '') +
-    (pastOps.length
       ? groupOf(pastOps).map(groupHtml).join('')
       : (planOps.length ? '' : '<div class="empty">Пока пусто.<br>Нажмите «+», чтобы добавить операцию</div>'));
 
@@ -764,35 +759,55 @@ function donutSVG(data, total){
          `<text x="100" y="115" text-anchor="middle" fill="#fff" font-size="15" font-weight="600">${fmt(total)}</text></svg>`;
   return svg;
 }
-function barsSVG(points){
-  if(!points.length) return '<div class="empty">Нет данных</div>';
-  const n = points.length, bw = 16, gap = 6, H = 110;
-  const W = n * (bw + gap);
-  const max = Math.max(...points.map(p => p.val), 1);
-  const step = n <= 10 ? 1 : Math.ceil(n / 10);
-  let s = `<svg viewBox="0 0 ${W} ${H + 20}" class="bars">`;
-  points.forEach((p, i) => {
-    const h = Math.max(p.val > 0 ? 4 : 0, Math.round(p.val / max * 90));
-    const x = i * (bw + gap);
-    s += `<rect x="${x}" y="${H - h}" width="${bw}" height="${h}" rx="4" fill="#4c8bf5"><title>${p.label}: ${fmt(p.val)}</title></rect>`;
-    if(i % step === 0 || i === n - 1)
-      s += `<text x="${x + bw / 2}" y="${H + 16}" text-anchor="middle" class="barlab">${p.label}</text>`;
-  });
-  return s + '</svg>';
-}
-function barData(data, from, to){
-  if((new Date(to) - new Date(from)) / 86400000 <= 31){
-    const map = {};
-    let d = new Date(from + 'T12:00:00'), end = new Date(to + 'T12:00:00');
-    while(d <= end){ map[ymd(d)] = 0; d.setDate(d.getDate() + 1); }
-    data.forEach(o => map[o.date] = (map[o.date] || 0) + o.amt);
-    return Object.keys(map).sort().map(k => ({label: k.slice(8) + '.' + k.slice(5,7), val: map[k]}));
+function smoothPath(pts){
+  if(pts.length < 2) return '';
+  if(pts.length === 2) return `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)} L${pts[1][0].toFixed(1)},${pts[1][1].toFixed(1)}`;
+  let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+  for(let i = 0; i < pts.length - 1; i++){
+    const p0 = pts[Math.max(0, i-1)], p1 = pts[i], p2 = pts[i+1], p3 = pts[Math.min(pts.length-1, i+2)];
+    const c1 = [p1[0] + (p2[0]-p0[0])/6, p1[1] + (p2[1]-p0[1])/6];
+    const c2 = [p2[0] - (p3[0]-p1[0])/6, p2[1] - (p3[1]-p1[1])/6];
+    d += ` C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
   }
-  const map = {};
-  let d = new Date(from.slice(0,7) + '-01T12:00:00'), end = new Date(to.slice(0,7) + '-01T12:00:00');
-  while(d <= end){ const k = ymd(d).slice(0,7); map[k] = 0; d.setMonth(d.getMonth() + 1); }
-  data.forEach(o => map[o.date.slice(0,7)] = (map[o.date.slice(0,7)] || 0) + o.amt);
-  return Object.keys(map).sort().map(k => ({label: k.slice(5,7) + '.' + k.slice(2,4), val: map[k]}));
+  return d;
+}
+function balChartMonth(){
+  const t = new Date();
+  const last = new Date(t.getFullYear(), t.getMonth() + 1, 0);
+  const days = [];
+  for(let d = new Date(t.getFullYear(), t.getMonth(), 1); d <= last; d.setDate(d.getDate() + 1))
+    days.push(ymd(d));
+  return days.map(ds => ({d: ds, bal: accs.reduce((s, a) => s + accBalToDate(a, ds), 0)}));
+}
+function balChart(days){
+  if(!days.length) return;
+  const W = 340, H = 130, PX = 12, PT = 14, PB = 22;
+  const vals = days.map(x => x.bal);
+  let mn = Math.min(...vals), mx = Math.max(...vals);
+  if(mn === mx){ mn -= 100; mx += 100; }
+  const pad = (mx - mn) * .12; mn -= pad; mx += pad;
+  const X = i => PX + i * (W - 2*PX) / (days.length - 1);
+  const Y = v => PT + (mx - v) * (H - PT - PB) / (mx - mn);
+  const pts = days.map((x, i) => [X(i), Y(x.bal)]);
+  const tI = days.findIndex(x => x.d === TODAY());
+  const cut = tI >= 0 ? tI : 0;
+  const pastPath = smoothPath(pts.slice(0, cut + 1));
+  const futPath = (tI >= 0 && tI < pts.length - 1) ? smoothPath(pts.slice(cut)) : '';
+  const area = pastPath ? pastPath + ` L${X(cut).toFixed(1)},${H-PB} L${PX},${H-PB} Z` : '';
+  const labs = days.map((x, i) =>
+    `<text x="${X(i).toFixed(1)}" y="${H-6}" font-size="8" text-anchor="middle" style="fill:var(--muted)">${Number(x.d.slice(8))}</text>`).join('');
+  const marker = tI >= 0 ? `<line x1="${X(tI).toFixed(1)}" y1="${PT}" x2="${X(tI).toFixed(1)}" y2="${H-PB}" stroke="var(--muted)" stroke-dasharray="3 4" opacity=".6"/>` : '';
+  document.getElementById('barsBox').innerHTML =
+    `<svg viewBox="0 0 ${W} ${H}">
+      <defs><linearGradient id="gfill" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" style="stop-color:var(--accent);stop-opacity:.25"/>
+        <stop offset="1" style="stop-color:var(--accent);stop-opacity:0"/>
+      </linearGradient></defs>
+      ${area ? `<path d="${area}" fill="url(#gfill)"/>` : ''}
+      ${pastPath ? `<path d="${pastPath}" fill="none" stroke-width="2.5" stroke-linecap="round" style="stroke:var(--accent)"/>` : ''}
+      ${futPath ? `<path d="${futPath}" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 6" style="stroke:var(--accent)" opacity=".55"/>` : ''}
+      ${marker}${labs}
+    </svg>`;
 }
 function renderReports(){
   const [from, to] = periodRange();
@@ -818,7 +833,7 @@ function renderReports(){
     ? arr.map(d => `<div class="catline"><div><span class="dot" style="background:${d.color}"></span>${esc(d.label)}</div>
         <div><b>${fmt(d.val)}</b><span class="pct">${Math.round(d.val / total * 100)}%</span></div></div>`).join('')
     : '';
-  document.getElementById('barsBox').innerHTML = barsSVG(barData(data, from, to));
+  balChart(balChartMonth());
    const fc = document.getElementById('fcDate');
   if(!fc.value) fc.value = endOfMonth();
   renderForecast();
