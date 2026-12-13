@@ -456,6 +456,13 @@ function render(){
       <div><span>Баланс</span><b>${fmt(balSum)}</b></div>
     </div>` +
     (planOps.length
+      ? `<div class="planhead${plansOpen ? ' open' : ''}" onclick="togglePlans()">
+          <div>📅 Планы · ${planOps.length}</div>
+          <div class="psum">${pout ? '−' + fmt(pout) : ''}</div>
+        </div>` +
+        (plansOpen ? groupOf(planOps).map(groupHtml).join('') : '')
+      : '') +
+    (pastOps.length
       ? groupOf(pastOps).map(groupHtml).join('')
       : (planOps.length ? '' : '<div class="empty">Пока пусто.<br>Нажмите «+», чтобы добавить операцию</div>'));
 
