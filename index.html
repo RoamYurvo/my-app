@@ -952,7 +952,7 @@ function balChart(days){
   const futPath = (tI >= 0 && tI < pts.length - 1) ? smoothPath(pts.slice(cut)) : '';
   const area = pastPath ? pastPath + ` L${X(cut).toFixed(1)},${H-PB} L${PX},${H-PB} Z` : '';
   const labs = days.map((x, i) =>
-    `<text x="${X(i).toFixed(1)}" y="${H-6}" font-size="8" text-anchor="middle" style="fill:var(--muted)">${Number(x.d.slice(8))}</text>`).join('');
+    `<text x="${X(i).toFixed(1)}" y="${H-6}" font-size="8" text-anchor="middle" style="fill:var(--muted)">${i % 2 ? '' : Number(x.d.slice(8))}</text>`).join('');
   const marker = tI >= 0 ? `<line x1="${X(tI).toFixed(1)}" y1="${PT}" x2="${X(tI).toFixed(1)}" y2="${H-PB}" stroke="var(--muted)" stroke-dasharray="3 4" opacity=".6"/>` : '';
   document.getElementById('barsBox').innerHTML =
     `<svg viewBox="0 0 ${W} ${H}" class="bars">
