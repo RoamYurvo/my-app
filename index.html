@@ -50,7 +50,7 @@ body { margin:0; font-family:'Onest',-apple-system,sans-serif; background:var(--
   .totals div:nth-child(3) { background:var(--accent-grad); }
   .totals div:nth-child(3) span { color:var(--accent); }
   .totals div:nth-child(3) b { font-size:20px; }
-  nav { position:fixed; bottom:0; left:0; right:0; padding-bottom:env(safe-area-inset-bottom); background:var(--navbg); border-top:1px solid var(--sep); display:flex; }
+  nav { position:fixed; bottom:0; left:0; right:0; padding-bottom:env(safe-area-inset-bottom); background:var(--navbg); border-top:1px solid var(--sep); display:flex; z-index:5; }
   nav button { flex:1; background:none; border:none; color:var(--muted); font-size:12px; padding:10px 0 8px; }
   nav button.active { color:var(--accent); }
   nav button .ic { font-size:20px; display:block; }
@@ -119,6 +119,14 @@ body { margin:0; font-family:'Onest',-apple-system,sans-serif; background:var(--
 .keypad button:active{ background:var(--accent); color:#fff; }
 .fcnum{ font-size:32px; font-weight:700; text-align:center; margin-top:8px; }
 .fcsub{ text-align:center; font-size:13px; color:var(--muted); margin-top:4px; }
+ #fcDate {
+  -webkit-appearance: none;
+  appearance: none;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
 .reorder{ display:flex; gap:6px; margin-left:8px; }
 .reorder button{ background:none; border:none; color:var(--accent); font-size:26px; padding:4px 6px; }
 .hint{ font-size:12px; color:var(--muted); margin-top:8px; }
@@ -488,7 +496,9 @@ function renderAnalytics(){
   }
   document.getElementById('scr-an').innerHTML =
     `<div class="card"><h3>Сколько дней денег осталось</h3>${daysHtml}</div>` +
-    `<div class="card"><h3>Ось баланса</h3><div id="anAxisBox"></div></div>` +
+        `<div class="card"><h3>Ось баланса</h3>
+      <div class="hint" style="margin:0 0 8px">Все ваши деньги по дням — от первой операции до сегодня. Пунктирная черта — ноль: ниже неё баланс уходил в минус. Переводы между своими счетами линию не двигают — меняют её только доходы и расходы.</div>
+      <div id="anAxisBox"></div></div>` +
     `<div class="card"><h3>Прогноз баланса</h3>
       <input type="date" id="fcDate" value="${fcPick || ''}" onchange="setFcDate(this.value)">
       <div class="fcnum" id="fcVal">—</div>
