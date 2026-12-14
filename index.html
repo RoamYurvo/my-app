@@ -314,7 +314,7 @@ input, select { -webkit-user-select:text; user-select:text; }
         <button onclick="pkKey('1')">1</button><button onclick="pkKey('2')">2</button><button onclick="pkKey('3')">3</button>
         <button onclick="pkKey('4')">4</button><button onclick="pkKey('5')">5</button><button onclick="pkKey('6')">6</button>
         <button onclick="pkKey('7')">7</button><button onclick="pkKey('8')">8</button><button onclick="pkKey('9')">9</button>
-        <button onclick="pkKey(',')">,</button><button onclick="pkKey('0')">0</button><button id="kpBackBtn">⌫</button>
+        <button onclick="pkKey(',')">,</button><button onclick="pkKey('0')">0</button><button id="pigBackBtn">⌫</button>
       </div>
       <button class="save" onclick="savePig()">Перевести</button>
       <button class="close" onclick="closePig()">Пропустить</button>
@@ -1096,7 +1096,7 @@ function restoreBackup(input) {
 }
 document.addEventListener('touchstart', () => {}, {passive: true});
 bindHoldDelete('kpBackBtn', kpBack);
-bindHoldDelete('pkBackBtn', pkBack);
+bindHoldDelete('pigBackBtn', pkBack);
 
 render();
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
