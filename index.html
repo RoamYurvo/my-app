@@ -163,6 +163,10 @@ body { margin:0; font-family:'Onest',-apple-system,sans-serif; background:var(--
 .pigsum div:last-child{ text-align:right; }
 * { -webkit-user-select:none; user-select:none; }
 input, select { -webkit-user-select:text; user-select:text; }
+.catopt{ display:flex; align-items:center; padding:11px 14px; font-size:15px; border-bottom:1px solid var(--sep); }
+.catopt.sub{ padding-left:32px; font-size:14px; }
+.catopt .dot{ margin-right:8px; flex-shrink:0; }
+.catopt.sel{ color:var(--accent); font-weight:600; }
 
 
 </style>
@@ -236,10 +240,17 @@ input, select { -webkit-user-select:text; user-select:text; }
       <div id="catRow">
         <label>Категория</label>
         <div style="display:flex;gap:8px">
-          <select id="fCat" style="flex:1"></select>
+          <div style="flex:1;position:relative">
+            <input id="fCatSearch" type="text" placeholder="поиск категории" autocomplete="off"
+              onfocus="renderCatDrop('')"
+              oninput="renderCatDrop(this.value)"
+              onblur="setTimeout(closeCatDrop, 180)">
+            <div id="catDrop" style="display:none;position:absolute;left:0;right:0;top:100%;z-index:20;background:var(--card);border-radius:12px;box-shadow:0 8px 20px rgba(0,0,0,.35);max-height:42vh;overflow:auto;margin-top:4px"></div>
+          </div>
           <button style="width:48px;border-radius:12px;border:none;background:#2a2a3d;color:#fff;font-size:20px" onclick="quickAddCat()">＋</button>
         </div>
       </div>
+
       <label>Дата</label>
       <input id="fDate" type="date">
       <label>Заметка</label>
@@ -408,11 +419,14 @@ function dayLabel(ds){
 }
 function accName(id){ const a = accs.find(x => x.id === id); return a ? a.name : '—'; }
 function catColor(name){
+  const base = String(name).split(' / ')[0];
   if(catColors[name]) return catColors[name];
+  if(catColors[base]) return catColors[base];
   let h = 0;
-  for(let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+  for(let i = 0; i < base.length; i++) h = (h * 31 + base.charCodeAt(i)) >>> 0;
   return COLORS[h % COLORS.length];
 }
+
 function show(tab){
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
@@ -528,7 +542,10 @@ function renderHabit(){
   let income30 = 0;
   ops.forEach(o => {
     if(!isPast(o.date) || o.date < from30) return;
-    if(o.type === 'out') byCat[o.cat] = (byCat[o.cat] || 0) + o.amt;
+    if(o.type === 'out'){
+      const k = (o.cat || 'Прочее').split(' / ')[0];
+      byCat[k] = (byCat[k] || 0) + o.amt;
+    }
     if(o.type === 'in')  income30 += o.amt;
   });
   const list = Object.keys(byCat).sort((a, b) => byCat[b] - byCat[a]);
@@ -780,11 +797,38 @@ function setType(t){
   updatePigChk();
   fillCats();
 }
-function fillCats(){
-  const sel = document.getElementById('fCat'), keep = sel.value;
-  sel.innerHTML = cats[opType === 'in' ? 'in' : 'out'].map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
-  if(cats[opType === 'in' ? 'in' : 'out'].includes(keep)) sel.value = keep;
+let curCat = '';
+function setCat(c){
+  curCat = c || '';
+  const inp = document.getElementById('fCatSearch');
+  if(inp) inp.value = curCat;
+  closeCatDrop();
 }
+function fillCats(){
+  const inp = document.getElementById('fCatSearch');
+  if(inp) inp.value = curCat;
+  closeCatDrop();
+}
+function renderCatDrop(q){
+  const drop = document.getElementById('catDrop');
+  if(!drop) return;
+  const key = opType === 'in' ? 'in' : 'out';
+  const ql = (q || '').trim().toLowerCase();
+  const exact = ql && cats[key].find(c => c.toLowerCase() === ql);
+  if(exact) curCat = exact;
+  const list = cats[key].filter(c => !ql || c.toLowerCase().includes(ql));
+  drop.innerHTML = list.map(c =>
+    `<div class="catopt${c.includes(' / ') ? ' sub' : ''}${c === curCat ? ' sel' : ''}" onpointerdown="pickCat('${esc(c)}')">
+      <span class="dot" style="background:${catColor(c)}"></span>${esc(c)}
+    </div>`).join('') || '<div class="empty" style="padding:12px 0">Ничего не найдено</div>';
+  drop.style.display = 'block';
+}
+function closeCatDrop(){
+  const drop = document.getElementById('catDrop');
+  if(drop) drop.style.display = 'none';
+}
+function pickCat(c){ setCat(c); }
+
 function accOptions(selId){
   return accs.map(a => `<option value="${a.id}" ${a.id === selId ? 'selected' : ''}>${esc(a.name)}</option>`).join('');
 }
@@ -799,7 +843,7 @@ function openForm(id){
   kpRender();
   document.getElementById('fAcc').innerHTML = accOptions(o ? o.acc : accs[0].id);
   document.getElementById('fAccTo').innerHTML = accOptions(o && o.accTo ? o.accTo : (accs[1] ? accs[1].id : accs[0].id));
-  document.getElementById('fCat').value = o && o.cat ? o.cat : cats[opType === 'in' ? 'in' : 'out'][0];
+  setCat(o && o.cat ? o.cat : (cats[opType === 'in' ? 'in' : 'out'][0] || ''));
   document.getElementById('fDate').value = o ? o.date : TODAY();
   document.getElementById('fNote').value = o ? (o.note || '') : '';
   document.getElementById('bd').classList.add('show');
@@ -814,7 +858,7 @@ function saveOp(){
   if(opType === 'tr' && acc === accTo){ alert('Счёты списания и зачисления должны различаться'); return; }
   const data = opType === 'tr'
     ? {type: 'tr', amt, acc, accTo, date: document.getElementById('fDate').value || TODAY(), note: document.getElementById('fNote').value.trim()}
-    : {type: opType, amt, acc, cat: document.getElementById('fCat').value, date: document.getElementById('fDate').value || TODAY(), note: document.getElementById('fNote').value.trim()};
+    : {type: opType, amt, acc, cat: curCat || (cats[opType === 'in' ? 'in' : 'out'][0] || ''), date: document.getElementById('fDate').value || TODAY(), note: document.getElementById('fNote').value.trim()};
   if(editId !== null){
     const i = ops.findIndex(x => x.id === editId);
     ops[i] = {id: editId, ...data};
@@ -831,13 +875,19 @@ function delOp(){
   save(); closeForm(); render();
 }
 function quickAddCat(){
-  const name = prompt('Название новой категории:');
+  const inp = document.getElementById('fCatSearch');
+  const def = inp ? inp.value.trim() : '';
+  const name = prompt('Новая категория (можно «Родитель / Подкатегория»):', def);
   if(!name) return;
+  const nn = name.trim().replace(/\s*\/\s*/, ' / ');
   const key = opType === 'in' ? 'in' : 'out';
-  if(cats[key].includes(name.trim())){ alert('Такая категория уже есть'); return; }
-  cats[key].push(name.trim());
-  save(); fillCats();
-  document.getElementById('fCat').value = name.trim();
+  if(cats[key].includes(nn)){ alert('Такая категория уже есть'); return; }
+  if(nn.includes(' / ')){
+    const parent = nn.split(' / ')[0];
+    if(!cats[key].includes(parent)) cats[key].push(parent);
+  }
+  cats[key].push(nn);
+  save(); fillCats(); setCat(nn);
 }
 /* Поиск по операциям */
 function openSearch(){
@@ -976,17 +1026,21 @@ function catTab(t){
 function openCats(){ catTab('out'); document.getElementById('bdCats').classList.add('show'); }
 function closeCats(){ closeSheet('bdCats'); render(); }
 function renderCats(){
-  document.getElementById('catListMng').innerHTML = cats[catType].map((c, i) =>
-    `<div class="catrow"><div style="display:flex;align-items:center">
-      <span class="dot" style="background:${catColor(c)};width:16px;height:16px;margin-right:8px"></span>${esc(c)}
-    </div><div>
+  document.getElementById('catListMng').innerHTML = cats[catType].map((c, i) => {
+    const isSub = c.includes(' / ');
+    return `<div class="catrow"${isSub ? ' style="margin-left:18px"' : ''}>
+      <div style="display:flex;align-items:center">
+        <span class="dot" style="background:${catColor(c)};width:16px;height:16px;margin-right:8px"></span>${esc(c)}
+      </div><div>
       ${reorderMode
         ? `<button onclick="moveCat(${i},-1)">▲</button><button onclick="moveCat(${i},1)">▼</button>`
         : `<button onclick="editCat(${i})">✎</button><button class="x" onclick="delCat(${i})">✕</button>`}
-    </div></div>`).join('');
+    </div></div>`;
+  }).join('');
   const rc = document.getElementById('btnReorderCats');
   if(rc) rc.textContent = reorderMode ? '✓ Готово' : '⇅ Изменить порядок';
 }
+
 let ceIdx = null, ceColor = null;
 function editCat(i){
   ceIdx = i;
@@ -1002,32 +1056,60 @@ function renderPalette(){
 }
 function pickColor(c){ ceColor = c; renderPalette(); }
 function saveCatEdit(){
-  const nn = document.getElementById('ceName').value.trim();
+  let nn = document.getElementById('ceName').value.trim();
   if(!nn){ alert('Введите название'); return; }
   const old = cats[catType][ceIdx];
+  nn = nn.replace(/\s*\/\s*/, ' / ');
+  if(old.includes(' / ') && !nn.includes(' / ')){
+    nn = old.split(' / ')[0] + ' / ' + nn;
+  }
   if(cats[catType].some((c, j) => c === nn && j !== ceIdx)){ alert('Такая категория уже есть'); return; }
   cats[catType][ceIdx] = nn;
   ops.forEach(o => { if(o.type === catType && o.cat === old) o.cat = nn; });
+  if(!old.includes(' / ')){
+    cats[catType] = cats[catType].map(c =>
+      c.startsWith(old + ' / ') ? nn + c.slice(old.length) : c);
+    ops.forEach(o => {
+      if(o.type === catType && o.cat && o.cat.startsWith(old + ' / '))
+        o.cat = nn + o.cat.slice(old.length);
+    });
+  }
   delete catColors[old];
   catColors[nn] = ceColor;
   save(); closeCatEdit(); renderCats(); render();
 }
-function delCat(i){
-  if(cats[catType].length <= 1){ alert('Нельзя удалить последнюю категорию'); return; }
-  const name = cats[catType][i];
-  const used = ops.filter(o => o.type === catType && o.cat === name).length;
-  if(used > 0 && !confirm(`В категории «${name}» ${used} операций. Удалить категорию и перенести операции в «Другое»?`)) return;
-  cats[catType] = cats[catType].filter(c => c !== name);
-  delete catColors[name];
-  const fb = cats[catType].includes('Другое') ? 'Другое' : cats[catType][0];
-  ops.forEach(o => { if(o.type === catType && o.cat === name) o.cat = fb; });
-  save(); renderCats();
+function saveCatEdit(){
+  let nn = document.getElementById('ceName').value.trim();
+  if(!nn){ alert('Введите название'); return; }
+  const old = cats[catType][ceIdx];
+  nn = nn.replace(/\s*\/\s*/, ' / ');
+  if(old.includes(' / ') && !nn.includes(' / ')){
+    nn = old.split(' / ')[0] + ' / ' + nn;
+  }
+  if(cats[catType].some((c, j) => c === nn && j !== ceIdx)){ alert('Такая категория уже есть'); return; }
+  cats[catType][ceIdx] = nn;
+  ops.forEach(o => { if(o.type === catType && o.cat === old) o.cat = nn; });
+  if(!old.includes(' / ')){
+    cats[catType] = cats[catType].map(c =>
+      c.startsWith(old + ' / ') ? nn + c.slice(old.length) : c);
+    ops.forEach(o => {
+      if(o.type === catType && o.cat && o.cat.startsWith(old + ' / '))
+        o.cat = nn + o.cat.slice(old.length);
+    });
+  }
+  delete catColors[old];
+  catColors[nn] = ceColor;
+  save(); closeCatEdit(); renderCats(); render();
 }
 function addCatMng(){
   const inp = document.getElementById('newCat');
-  const nn = inp.value.trim();
+  const nn = inp.value.trim().replace(/\s*\/\s*/, ' / ');
   if(!nn) return;
   if(cats[catType].includes(nn)){ alert('Такая категория уже есть'); return; }
+  if(nn.includes(' / ')){
+    const parent = nn.split(' / ')[0];
+    if(!cats[catType].includes(parent)) cats[catType].push(parent);
+  }
   cats[catType].push(nn);
   inp.value = '';
   save(); renderCats();
@@ -1145,7 +1227,10 @@ function renderReports(){
 
   const data = inP.filter(o => o.type === repType);
   const byCat = {};
-  data.forEach(o => byCat[o.cat] = (byCat[o.cat] || 0) + o.amt);
+  data.forEach(o => {
+    const k = (o.cat || 'Прочее').split(' / ')[0];
+    byCat[k] = (byCat[k] || 0) + o.amt;
+  });
   const arr = Object.entries(byCat)
     .map(([label, val]) => ({label, val, color: catColor(label)}))
     .sort((a, b) => b.val - a.val);
