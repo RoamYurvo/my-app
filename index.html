@@ -176,8 +176,14 @@ input, select { -webkit-user-select:text; user-select:text; }
   </header>
 
   <div id="scr-ops" class="screen active"></div>
-  <div id="scr-rep" class="screen"></div>
-  <div id="scr-an" class="screen">
+  <div id="scr-rep" class="screen">
+    <div class="seg" style="margin-bottom:10px">
+      <button id="rt-out" class="on" onclick="setRepType('out')">Расходы</button>
+      <button id="rt-in" onclick="setRepType('in')">Доходы</button>
+    </div>
+    <!-- дальше pseg, customBox, rep, карточки — как сейчас внутри scr-an -->
+  </div>
+  <div id="scr-an" class="screen"></div>
 
     <div class="seg" style="margin-bottom:10px">
       <button id="rt-out" class="on" onclick="setRepType('out')">Расходы</button>
