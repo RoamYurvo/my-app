@@ -168,7 +168,7 @@ input, select { -webkit-user-select:text; user-select:text; }
 
 </head>
 <body>
-  <header>
+    <header>
     <div class="hrow">
       <h1>Полушка</h1>
       <button class="gear" id="gearBtn" onclick="show('set')">⚙</button>
@@ -177,14 +177,6 @@ input, select { -webkit-user-select:text; user-select:text; }
 
   <div id="scr-ops" class="screen active"></div>
   <div id="scr-rep" class="screen">
-    <div class="seg" style="margin-bottom:10px">
-      <button id="rt-out" class="on" onclick="setRepType('out')">Расходы</button>
-      <button id="rt-in" onclick="setRepType('in')">Доходы</button>
-    </div>
-    <!-- дальше pseg, customBox, rep, карточки — как сейчас внутри scr-an -->
-  </div>
-  <div id="scr-an" class="screen"></div>
-
     <div class="seg" style="margin-bottom:10px">
       <button id="rt-out" class="on" onclick="setRepType('out')">Расходы</button>
       <button id="rt-in" onclick="setRepType('in')">Доходы</button>
@@ -208,9 +200,16 @@ input, select { -webkit-user-select:text; user-select:text; }
     <div class="card"><h3 id="donutTitle">Структура расходов</h3><div id="donutBox"></div><div id="catList"></div></div>
     <div class="card"><h3>Баланс по дням</h3><div id="barsBox"></div></div>
   </div>
+  <div id="scr-an" class="screen"></div>
   <div id="scr-acc" class="screen"></div>
   <div id="scr-set" class="screen"></div>
 
+  <nav>
+    <button id="tab-ops" class="active" onclick="show('ops')"><span class="ic">≡</span>Операции</button>
+    <button id="tab-rep" onclick="show('rep')"><span class="ic">◔</span>Отчёты</button>
+    <button id="tab-an" onclick="show('an')"><span class="ic">◷</span>Аналитика</button>
+    <button id="tab-acc" onclick="show('acc')"><span class="ic">▤</span>Счета</button>
+  </nav>
 
   <nav>
     <button id="tab-ops" class="active" onclick="show('ops')"><span class="ic">≡</span>Операции</button>
