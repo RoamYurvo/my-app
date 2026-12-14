@@ -495,16 +495,65 @@ function renderAnalytics(){
   }
   document.getElementById('scr-an').innerHTML =
     `<div class="card"><h3>Сколько дней денег осталось</h3>${daysHtml}</div>` +
-        `<div class="card"><h3>Ось баланса</h3>
+    `<div class="card"><h3>Ось баланса</h3>
       <div class="hint" style="margin:0 0 8px">Все ваши деньги по дням — от первой операции до сегодня. Пунктирная черта — ноль: ниже неё баланс уходил в минус. Переводы между своими счетами линию не двигают — меняют её только доходы и расходы.</div>
       <div id="anAxisBox"></div></div>` +
+    `<div class="card"><h3>Цена привычки</h3>
+      <select id="habitCat" onchange="setHabit(this.value)"></select>
+      <div id="habitBody" style="margin-top:8px"></div>
+    </div>` +
     `<div class="card"><h3>Прогноз баланса</h3>
       <input type="date" id="fcDate" value="${fcPick || ''}" onchange="setFcDate(this.value)">
       <div class="fcnum" id="fcVal">—</div>
       <div class="fcsub" id="fcSub"></div>
     </div>`;
   axisChart();
+  renderHabit();
   renderForecast();
+}
+/* Цена привычки: сколько стоит регулярная категория расходов */
+let habitCat = localStorage.getItem('habitCat') || '';
+
+function setHabit(v){
+  habitCat = v;
+  localStorage.setItem('habitCat', v);
+  renderHabit();
+}
+
+function renderHabit(){
+  const box = document.getElementById('habitBody');
+  if(!box) return;
+  const from30 = ymd(new Date(Date.now() - 29 * 86400000));
+  const byCat = {};
+  let income30 = 0;
+  ops.forEach(o => {
+    if(!isPast(o.date) || o.date < from30) return;
+    if(o.type === 'out') byCat[o.cat] = (byCat[o.cat] || 0) + o.amt;
+    if(o.type === 'in')  income30 += o.amt;
+  });
+  const list = Object.keys(byCat).sort((a, b) => byCat[b] - byCat[a]);
+  const sel = document.getElementById('habitCat');
+  sel.innerHTML = list.map(c =>
+    `<option value="${esc(c)}" ${c === habitCat ? 'selected' : ''}>${esc(c)}</option>`).join('');
+  if(!list.length){
+    box.innerHTML = '<div class="empty">За последние 30 дней расходов нет</div>';
+    return;
+  }
+  if(!list.includes(habitCat)){
+    habitCat = list[0];
+    sel.value = habitCat;
+  }
+  const sum = byCat[habitCat];
+  const perDay = sum / 30;
+  const perYear = sum * 12;
+  const share = income30 > 0 ? Math.round(sum / income30 * 100) : 0;
+  const half = Math.round(sum / 2);
+  box.innerHTML =
+    `<div class="catline"><div>В день</div><b>${fmt(perDay)}</b></div>` +
+    `<div class="catline"><div>За месяц</div><b>${fmt(sum)}</b></div>` +
+    `<div class="catline"><div>За год</div><b>${fmt(perYear)}</b></div>` +
+    `<div class="catline"><div>Доля доходов</div><b>${share}%</b></div>` +
+    `<div class="hint">Расходы категории «${esc(habitCat)}» за последние 30 дней. Сократите вдвое — освободится ${fmt(half)} в месяц, ${fmt(half * 12)} в год.</div>`;
 }
 
 /* Ось баланса: линия от первой операции до сегодня */
