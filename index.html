@@ -298,6 +298,8 @@ input, select { -webkit-user-select:text; user-select:text; }
       <div id="aPigGoalRow" style="display:none">
         <label>Цель накопления</label>
         <input id="aGoal" type="text" inputmode="decimal" placeholder="например, 100000">
+        <label>Дата цели</label>
+        <input id="aDeadline" type="date">
       </div>
       <button class="save" onclick="saveAccSheet()">Сохранить</button>
       <button class="close" onclick="closeAccSheet()">Закрыть</button>
@@ -553,12 +555,26 @@ function render(){
      pigs.map(a => {
           const bal = accBal(a);
           const p = a.goal > 0 ? Math.min(100, bal / a.goal * 100) : 0;
+          let sub = a.goal > 0 ? `накоплено ${fmt(bal)} из ${fmt(a.goal)}` : 'цель не задана';
+          if(a.goal > 0 && a.deadline){
+            if(bal >= a.goal){
+              sub += ' · цель достигнута';
+            } else {
+              const dd = Math.round((new Date(a.deadline + 'T12:00:00') - new Date()) / 86400000);
+              if(dd > 0){
+                const perDay = Math.ceil((a.goal - bal) / dd);
+                sub += ` · к ${new Date(a.deadline + 'T12:00:00').toLocaleDateString('ru-RU', {day:'numeric', month:'long'})} · нужно ${fmt(perDay)}/день`;
+              } else {
+                sub += ' · срок истёк';
+              }
+            }
+          }
           return `<div class="pigrow" onclick="openAcc('${a.id}')">
             <div class="pigtop"><div>${esc(a.name)}</div><div class="amt">${fmt(bal)}</div></div>
             ${a.goal > 0
               ? `<div class="pbar"><div class="pfill" style="width:${p.toFixed(1)}%"></div></div>
-                 <div class="pigsub">накоплено ${fmt(bal)} из ${fmt(a.goal)}</div>`
-              : `<div class="pigsub">цель не задана</div>`}
+                 <div class="pigsub">${sub}</div>`
+              : `<div class="pigsub">${sub}</div>`}
           </div>`;
         }).join('') +
         `</div>`
@@ -731,6 +747,7 @@ function openAcc(id){
   document.getElementById('aPig').checked = !!a.isPig;
   document.getElementById('aPigGoalRow').style.display = a.isPig ? 'block' : 'none';
   document.getElementById('aGoal').value = a.goal ? String(a.goal).replace('.', ',') : '';
+   document.getElementById('aDeadline').value = a.deadline || '';
   document.getElementById('aHint').textContent = accUsed(id)
     ? 'Изменение остатка создаст операцию «Корректировка баланса»'
     : 'У счёта нет операций — остаток меняется напрямую, без операции';
@@ -745,6 +762,7 @@ function saveAccSheet(){
   a.isPig = document.getElementById('aPig').checked;
   const g = parseFloat(document.getElementById('aGoal').value.replace(',', '.'));
   a.goal = (!isNaN(g) && g > 0) ? g : 0;
+   a.deadline = document.getElementById('aDeadline').value || null;
   if(!isNaN(bal)){
     const diff = Math.round((bal - accBal(a)) * 100) / 100;
     if(Math.abs(diff) >= 0.005){
