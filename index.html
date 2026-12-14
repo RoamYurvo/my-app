@@ -169,11 +169,8 @@ input, select { -webkit-user-select:text; user-select:text; }
 
   <div id="scr-ops" class="screen active"></div>
   <div id="scr-rep" class="screen">
-    <div class="card" style="margin-bottom:12px"><h3>Прогноз баланса</h3>
-      <input type="date" id="fcDate" onchange="renderForecast()">
-      <div class="fcnum" id="fcVal">—</div>
-      <div class="fcsub" id="fcSub"></div>
-    </div>
+  <div id="scr-an" class="screen"></div>
+
     <div class="seg" style="margin-bottom:10px">
       <button id="rt-out" class="on" onclick="setRepType('out')">Расходы</button>
       <button id="rt-in" onclick="setRepType('in')">Доходы</button>
@@ -204,7 +201,9 @@ input, select { -webkit-user-select:text; user-select:text; }
   <nav>
     <button id="tab-ops" class="active" onclick="show('ops')"><span class="ic">≡</span>Операции</button>
     <button id="tab-rep" onclick="show('rep')"><span class="ic">◔</span>Отчёты</button>
+    <button id="tab-an" onclick="show('an')"><span class="ic">◷</span>Аналитика</button>
     <button id="tab-acc" onclick="show('acc')"><span class="ic">▤</span>Счета</button>
+   
   </nav>
 
 <button class="fsearch" id="fsearch" onclick="openSearch()" aria-label="Поиск">
@@ -454,7 +453,9 @@ function endOfMonth(){
   return ymd(new Date(t.getFullYear(), t.getMonth() + 1, 0));
 }
 function renderForecast(){
-  const d = document.getElementById('fcDate').value || endOfMonth();
+  const fc = document.getElementById('fcDate');
+  if(fc && fcPick) fc.value = fcPick;
+  const d = (fc && fc.value) || endOfMonth();
   const sum = accs.reduce((s, a) => s + accBalToDate(a, d), 0);
   document.getElementById('fcVal').textContent = fmt(sum);
   const now = accs.reduce((s, a) => s + accBal(a), 0);
@@ -463,6 +464,112 @@ function renderForecast(){
   if(d < TODAY()) sub.textContent = 'Дата в прошлом — исторический баланс';
   else if(diff === 0) sub.textContent = 'Изменений с сегодня нет';
   else sub.textContent = (diff > 0 ? '+' : '−') + fmt(Math.abs(diff)) + ' к текущему балансу';
+}
+/* Страница аналитики */
+let fcPick = null;
+function setFcDate(v){ fcPick = v; renderForecast(); }
+
+function renderAnalytics(){
+  const balSum = accs.reduce((s, a) => s + accBal(a), 0);
+  const from30 = ymd(new Date(Date.now() - 29 * 86400000));
+  const out30 = ops.filter(o => o.type === 'out' && isPast(o.date) && o.date >= from30)
+                   .reduce((s, o) => s + o.amt, 0);
+  const perDay = out30 / 30;
+  let daysHtml;
+  if(perDay > 0){
+    const dl = Math.floor(balSum / perDay);
+    const until = new Date(Date.now() + dl * 86400000)
+      .toLocaleDateString('ru-RU', {day:'numeric', month:'long'});
+    daysHtml = `<div class="fcnum">${dl}</div>
+      <div class="fcsub">${fmt(perDay)}/день · хватит до ${until}</div>`;
+  } else {
+    daysHtml = `<div class="fcnum">∞</div>
+      <div class="fcsub">Нет расходов за последние 30 дней</div>`;
+  }
+  document.getElementById('scr-an').innerHTML =
+    `<div class="card"><h3>Сколько дней денег осталось</h3>${daysHtml}</div>` +
+    `<div class="card"><h3>Ось баланса</h3><div id="anAxisBox"></div></div>` +
+    `<div class="card"><h3>Прогноз баланса</h3>
+      <input type="date" id="fcDate" value="${fcPick || ''}" onchange="setFcDate(this.value)">
+      <div class="fcnum" id="fcVal">—</div>
+      <div class="fcsub" id="fcSub"></div>
+    </div>`;
+  axisChart();
+  renderForecast();
+}
+
+/* Ось баланса: линия от первой операции до сегодня */
+function axisChart(){
+  const past = ops.filter(o => isPast(o.date)).map(o => o.date);
+  if(!past.length){
+    document.getElementById('anAxisBox').innerHTML =
+      '<div class="empty">Добавьте первую операцию — линия начнёт расти</div>';
+    return;
+  }
+  const min = past.reduce((a, b) => a < b ? a : b);
+  const days = [], deltas = [], idx = {};
+  let d = new Date(min + 'T12:00:00'), i = 0;
+  while(ymd(d) <= TODAY()){
+    const ds = ymd(d);
+    idx[ds] = i++; days.push(ds); deltas.push(0);
+    d.setDate(d.getDate() + 1);
+  }
+  ops.forEach(o => {
+    if(o.type === 'tr') return; /* переводы не меняют общий баланс */
+    const j = idx[o.date];
+    if(j === undefined) return;
+    deltas[j] += o.type === 'in' ? o.amt : -o.amt;
+  });
+  let s = accs.reduce((acc, a) => acc + a.start, 0);
+  const pts0 = days.map((ds, k) => { s += deltas[k]; return {d: ds, bal: s}; });
+  if(pts0.length < 2){
+    document.getElementById('anAxisBox').innerHTML =
+      '<div class="empty">Нужна хотя бы пара дней истории</div>';
+    return;
+  }
+  let pts = pts0;
+  if(pts.length > 180){ /* прореживание до ~180 точек */
+    const step = Math.ceil(pts.length / 180);
+    pts = pts0.filter((x, k) => k % step === 0);
+    if(pts[pts.length - 1].d !== pts0[pts0.length - 1].d) pts.push(pts0[pts0.length - 1]);
+  }
+  const W = 340, H = 150, PX = 12, PT = 14, PB = 26;
+  const vals = pts.map(x => x.bal);
+  let mn = Math.min(...vals), mx = Math.max(...vals);
+  if(mn === mx){ mn -= 100; mx += 100; }
+  const pad = (mx - mn) * .12; mn -= pad; mx += pad;
+  const X = k => PX + k * (W - 2 * PX) / (pts.length - 1);
+  const Y = v => PT + (mx - v) * (H - PT - PB) / (mx - mn);
+  const P = pts.map((x, k) => [X(k), Y(x.bal)]);
+  const path = smoothPath(P);
+  const area = path + ` L${X(pts.length - 1).toFixed(1)},${H - PB} L${PX},${H - PB} Z`;
+  /* подписи месяцев */
+  let lastM = -1, monthCount = 0;
+  pts.forEach(x => { const m = Number(x.d.slice(5, 7)); if(m !== lastM){ monthCount++; lastM = m; } });
+  const every = monthCount > 9 ? 2 : 1;
+  let mIdx = 0; lastM = -1;
+  const labs = pts.map((x, k) => {
+    const m = Number(x.d.slice(5, 7));
+    if(m !== lastM){
+      lastM = m;
+      return (mIdx++ % every === 0)
+        ? `<text x="${X(k).toFixed(1)}" y="${H - 8}" font-size="8" text-anchor="start" style="fill:var(--muted)">${new Date(x.d + 'T12:00:00').toLocaleDateString('ru-RU', {month:'short'})}</text>`
+        : '';
+    }
+    return '';
+  }).join('');
+  const zero = mn < 0 && mx > 0
+    ? `<line x1="${PX}" y1="${Y(0).toFixed(1)}" x2="${W - PX}" y2="${Y(0).toFixed(1)}" stroke="var(--muted)" stroke-dasharray="3 4" opacity=".5"/>` : '';
+  document.getElementById('anAxisBox').innerHTML =
+    `<svg viewBox="0 0 ${W} ${H}" class="bars">
+      <defs><linearGradient id="gaxis" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" style="stop-color:var(--accent);stop-opacity:.25"/>
+        <stop offset="1" style="stop-color:var(--accent);stop-opacity:0"/>
+      </linearGradient></defs>
+      ${area ? `<path d="${area}" fill="url(#gaxis)"/>` : ''}
+      ${path ? `<path d="${path}" fill="none" stroke-width="2.5" stroke-linecap="round" style="stroke:var(--accent)"/>` : ''}
+      ${zero}${labs}
+    </svg>`;
 }
 
 function render(){
@@ -991,10 +1098,9 @@ function renderReports(){
         <div><b>${fmt(d.val)}</b><span class="pct">${Math.round(d.val / total * 100)}%</span></div></div>`).join('')
     : '';
   balChart(balChartMonth());
-  const fc = document.getElementById('fcDate');
-  if(!fc.value) fc.value = endOfMonth();
-  renderForecast();
+  renderAnalytics();
 }
+
 
 /* Копилка */
 function eligiblePigs(incomeAcc){
