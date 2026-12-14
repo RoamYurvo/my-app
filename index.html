@@ -278,7 +278,15 @@ input, select { -webkit-user-select:text; user-select:text; }
   </div>
   <div class="backdrop" id="bdCats" onclick="if(event.target===this)closeCats()">
     <div class="sheet">
-      <h2>Категории</h2>
+      <div class="hrow">
+        <h2 style="margin:0">Категории</h2>
+        <button class="gear" style="width:32px;height:32px;border-radius:16px;font-size:15px" onclick="closeCats()">✕</button>
+      </div>
+      <input id="catSearch" type="text" placeholder="поиск категории" style="margin-top:10px" oninput="renderCats()">
+      <div class="seg" style="margin-top:10px">
+        <button id="ct-out" class="on" onclick="catTab('out')">Расходы</button>
+        <button id="ct-in" onclick="catTab('in')">Доходы</button>
+      </div>
       <div class="seg">
         <button id="ct-out" class="on" onclick="catTab('out')">Расходы</button>
         <button id="ct-in" onclick="catTab('in')">Доходы</button>
@@ -1027,7 +1035,13 @@ function catTab(t){
   document.getElementById('ct-in').classList.toggle('on', t === 'in');
   renderCats();
 }
-function openCats(){ catTab('out'); document.getElementById('bdCats').classList.add('show'); }
+function openCats(){
+  catTab('out');
+  const inp = document.getElementById('catSearch');
+  if(inp) inp.value = '';
+  document.getElementById('bdCats').classList.add('show');
+}
+
 function closeCats(){ closeSheet('bdCats'); render(); }
 
 /* порядок для показа: родитель, сразу за ним его подкатегории */
@@ -1044,19 +1058,25 @@ function catTreeOrder(arr){
 }
 
 function renderCats(){
-  const list = reorderMode ? cats[catType] : catTreeOrder(cats[catType]);
-  document.getElementById('catListMng').innerHTML = list.map(name => {
-    const i = cats[catType].indexOf(name);
-    const isSub = name.includes(' / ');
-    return `<div class="catrow"${isSub ? ' style="margin-left:18px"' : ''}>
-      <div style="display:flex;align-items:center">
-        <span class="dot" style="background:${catColor(name)};width:16px;height:16px;margin-right:8px"></span>${esc(name)}
-      </div><div>
-      ${reorderMode
-        ? `<button onclick="moveCat(${i},-1)">▲</button><button onclick="moveCat(${i},1)">▼</button>`
-        : `<button onclick="editCat(${i})">✎</button><button class="x" onclick="delCat(${i})">✕</button>`}
-    </div></div>`;
-  }).join('');
+  const inp = document.getElementById('catSearch');
+  const q = inp && inp.value ? inp.value.trim().toLowerCase() : '';
+  const list = q
+    ? cats[catType].filter(c => c.toLowerCase().includes(q))
+    : (reorderMode ? cats[catType] : catTreeOrder(cats[catType]));
+  document.getElementById('catListMng').innerHTML = list.length
+    ? list.map(name => {
+        const i = cats[catType].indexOf(name);
+        const isSub = !q && name.includes(' / ');
+        return `<div class="catrow"${isSub ? ' style="margin-left:18px"' : ''}>
+          <div style="display:flex;align-items:center">
+            <span class="dot" style="background:${catColor(name)};width:16px;height:16px;margin-right:8px"></span>${esc(name)}
+          </div><div>
+          ${reorderMode
+            ? `<button onclick="moveCat(${i},-1)">▲</button><button onclick="moveCat(${i},1)">▼</button>`
+            : `<button onclick="editCat(${i})">✎</button><button class="x" onclick="delCat(${i})">✕</button>`}
+        </div></div>`;
+      }).join('')
+    : '<div class="empty" style="padding:16px 0">Ничего не найдено</div>';
   const rc = document.getElementById('btnReorderCats');
   if(rc) rc.textContent = reorderMode ? '✓ Готово' : '⇅ Изменить порядок';
 }
