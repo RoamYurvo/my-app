@@ -1029,7 +1029,8 @@ function catTab(t){
 }
 function openCats(){ catTab('out'); document.getElementById('bdCats').classList.add('show'); }
 function closeCats(){ closeSheet('bdCats'); render(); }
- /* порядок для показа: родитель, сразу за ним его подкатегории */
+
+/* порядок для показа: родитель, сразу за ним его подкатегории */
 function catTreeOrder(arr){
   const res = [];
   arr.forEach(p => {
@@ -1082,13 +1083,24 @@ function editCat(i){
   renderPalette();
   document.getElementById('bdCatEdit').classList.add('show');
 }
-
 function closeCatEdit(){ closeSheet('bdCatEdit'); }
 function renderPalette(){
   document.getElementById('cePalette').innerHTML = COLORS.map(c =>
     `<span style="background:${c};${c === ceColor ? 'box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--accent);' : ''}" onclick="pickColor('${c}')"></span>`).join('');
 }
 function pickColor(c){ ceColor = c; renderPalette(); }
+
+function addSubToCat(){
+  const old = cats[catType][ceIdx];
+  if(old.includes(' / ')){ alert('Подкатегории добавляются к категориям верхнего уровня'); return; }
+  const name = prompt('Название подкатегории для «' + old + '»:');
+  if(!name) return;
+  const nn = old + ' / ' + name.trim().replace(/\s*\/\s*/, ' / ');
+  if(cats[catType].includes(nn)){ alert('Такая категория уже есть'); return; }
+  cats[catType].push(nn);
+  save(); closeCatEdit(); renderCats();
+}
+
 function saveCatEdit(){
   const old = cats[catType][ceIdx];
   let leaf = document.getElementById('ceName').value.trim();
@@ -1117,38 +1129,21 @@ function saveCatEdit(){
   save(); closeCatEdit(); renderCats(); render();
 }
 
-function saveCatEdit(){
-  let nn = document.getElementById('ceName').value.trim();
-  if(!nn){ alert('Введите название'); return; }
-  const old = cats[catType][ceIdx];
-  nn = nn.replace(/\s*\/\s*/, ' / ');
-  if(old.includes(' / ') && !nn.includes(' / ')){
-    nn = old.split(' / ')[0] + ' / ' + nn;
-  }
-  if(cats[catType].some((c, j) => c === nn && j !== ceIdx)){ alert('Такая категория уже есть'); return; }
-  cats[catType][ceIdx] = nn;
-  ops.forEach(o => { if(o.type === catType && o.cat === old) o.cat = nn; });
-  if(!old.includes(' / ')){
-    cats[catType] = cats[catType].map(c =>
-      c.startsWith(old + ' / ') ? nn + c.slice(old.length) : c);
-    ops.forEach(o => {
-      if(o.type === catType && o.cat && o.cat.startsWith(old + ' / '))
-        o.cat = nn + o.cat.slice(old.length);
-    });
-  }
-  delete catColors[old];
-  catColors[nn] = ceColor;
-  save(); closeCatEdit(); renderCats(); render();
-}
- function addSubToCat(){
-  const old = cats[catType][ceIdx];
-  if(old.includes(' / ')){ alert('Подкатегории добавляются к категориям верхнего уровня'); return; }
-  const name = prompt('Название подкатегории для «' + old + '»:');
-  if(!name) return;
-  const nn = old + ' / ' + name.trim().replace(/\s*\/\s*/, ' / ');
-  if(cats[catType].includes(nn)){ alert('Такая категория уже есть'); return; }
-  cats[catType].push(nn);
-  save(); closeCatEdit(); renderCats();
+function delCat(i){
+  if(cats[catType].length <= 1){ alert('Нельзя удалить последнюю категорию'); return; }
+  const name = cats[catType][i];
+  const kids = name.includes(' / ') ? [] : cats[catType].filter(c => c.startsWith(name + ' / '));
+  const all = [name, ...kids];
+  const used = ops.filter(o => o.type === catType && all.includes(o.cat)).length;
+  if(used > 0 && !confirm(`В категории «${name}» ${used} операций (с подкатегориями). Удалить их и перенести операции в «Другое»?`)) return;
+  cats[catType] = cats[catType].filter(c => !all.includes(c));
+  all.forEach(n => delete catColors[n]);
+  let fb;
+  if(cats[catType].includes('Другое')) fb = 'Другое';
+  else if(cats[catType].length) fb = cats[catType][0];
+  else { fb = 'Другое'; cats[catType].push(fb); }
+  ops.forEach(o => { if(o.type === catType && all.includes(o.cat)) o.cat = fb; });
+  save(); renderCats();
 }
 
 function addCatMng(){
