@@ -524,6 +524,10 @@ function renderAnalytics(){
       <select id="habitCat" onchange="setHabit(this.value)"></select>
       <div id="habitBody" style="margin-top:8px"></div>
     </div>` +
+       `<div class="card"><h3>Инфляция вашего месяца</h3>
+      <div class="hint" style="margin:0 0 8px">Средний чек категории за последние 30 дней против такой же тридцатидневки полгода назад. Чек растёт — корзина дорожает. Растёт число операций — ходите чаще, а не дороже.</div>
+      <div id="inflBody"></div>
+    </div>` +
     `<div class="card"><h3>Прогноз баланса</h3>
       <input type="date" id="fcDate" value="${fcPick || ''}" onchange="setFcDate(this.value)">
       <div class="fcnum" id="fcVal">—</div>
@@ -531,6 +535,7 @@ function renderAnalytics(){
     </div>`;
   axisChart();
   renderHabit();
+  renderInflation();
   renderForecast();
 }
 /* Цена привычки: сколько стоит регулярная категория расходов */
@@ -579,6 +584,44 @@ function renderHabit(){
     `<div class="catline"><div>За год</div><b>${fmt(perYear)}</b></div>` +
     `<div class="catline"><div>Доля доходов</div><b>${share}%</b></div>` +
     `<div class="hint">Расходы категории «${esc(habitCat)}» за последние 30 дней. Сократите вдвое — освободится ${fmt(half)} в месяц, ${fmt(half * 12)} в год.</div>`;
+}
+/* Инфляция вашего месяца: средний чек сейчас против полугода назад */
+function renderInflation(){
+  const box = document.getElementById('inflBody');
+  if(!box) return;
+  const nowFrom = ymd(new Date(Date.now() - 29 * 86400000));
+  const oldTo   = ymd(new Date(Date.now() - 180 * 86400000));
+  const oldFrom = ymd(new Date(Date.now() - 209 * 86400000));
+  const agg = {};
+  ops.forEach(o => {
+    if(o.type !== 'out' || !isPast(o.date)) return;
+    const k = (o.cat || 'Прочее').split(' / ')[0];
+    if(!agg[k]) agg[k] = {nowS:0, nowN:0, oldS:0, oldN:0};
+    const a = agg[k];
+    if(o.date >= nowFrom){ a.nowS += o.amt; a.nowN++; }
+    else if(o.date >= oldFrom && o.date <= oldTo){ a.oldS += o.amt; a.oldN++; }
+  });
+  const rows = Object.keys(agg).map(k => {
+    const a = agg[k];
+    return {k, a, avgNow: a.nowN ? a.nowS / a.nowN : 0, avgOld: a.oldN ? a.oldS / a.oldN : 0};
+  }).filter(r => r.avgNow > 0 && r.avgOld > 0)
+    .map(r => (r.pct = Math.round((r.avgNow / r.avgOld - 1) * 100), r))
+    .sort((x, y) => Math.abs(y.pct) - Math.abs(x.pct));
+  if(!rows.length){
+    box.innerHTML = '<div class="hint" style="margin:0">Для сравнения нужен полгода истории: у категории должны быть расходы и сейчас, и полгода назад</div>';
+    return;
+  }
+  box.innerHTML = rows.map(r => {
+    const col = r.pct > 0 ? 'var(--red)' : (r.pct < 0 ? 'var(--green)' : 'var(--muted)');
+    const arrow = r.pct > 0 ? '↑' : (r.pct < 0 ? '↓' : '·');
+    const freq = r.a.nNow === r.a.nOld ? r.a.nOld + ' покупок' : r.a.nOld + ' → ' + r.a.nNow;
+    return `<div class="catline">
+      <div><span class="dot" style="background:${catColor(r.k)}"></span>${esc(r.k)}
+        <div style="font-size:11px;color:var(--muted);margin-left:18px">${fmt(r.avgOld)} → ${fmt(r.avgNow)} · ${freq}</div>
+      </div>
+      <b style="color:${col}">${arrow} ${Math.abs(r.pct)}%</b>
+    </div>`;
+  }).join('');
 }
 
 /* Ось баланса: линия от первой операции до сегодня */
