@@ -299,6 +299,10 @@ input, select { -webkit-user-select:text; user-select:text; }
       <input id="ceName" type="text">
       <label>Цвет</label>
       <div class="palette" id="cePalette"></div>
+      <label>Родительская категория</label>
+      <select id="ceParent" ></select>
+      <div class="hint" id="ceParentHint"></div>
+      <button class="btn" onclick="addSubToCat()">＋ Добавить подкатегорию</button>
       <button class="save" onclick="saveCatEdit()">Сохранить</button>
       <button class="close" onclick="closeCatEdit()">Отмена</button>
     </div>
@@ -816,7 +820,7 @@ function renderCatDrop(q){
   const ql = (q || '').trim().toLowerCase();
   const exact = ql && cats[key].find(c => c.toLowerCase() === ql);
   if(exact) curCat = exact;
-  const list = cats[key].filter(c => !ql || c.toLowerCase().includes(ql));
+  const list = catTreeOrder(cats[key]).filter(c => !ql || c.toLowerCase().includes(ql));
   drop.innerHTML = list.map(c =>
     `<div class="catopt${c.includes(' / ') ? ' sub' : ''}${c === curCat ? ' sel' : ''}" onpointerdown="pickCat('${esc(c)}')">
       <span class="dot" style="background:${catColor(c)}"></span>${esc(c)}
@@ -1025,12 +1029,27 @@ function catTab(t){
 }
 function openCats(){ catTab('out'); document.getElementById('bdCats').classList.add('show'); }
 function closeCats(){ closeSheet('bdCats'); render(); }
+ /* порядок для показа: родитель, сразу за ним его подкатегории */
+function catTreeOrder(arr){
+  const res = [];
+  arr.forEach(p => {
+    if(!p.includes(' / ')){
+      res.push(p);
+      arr.filter(s => s.startsWith(p + ' / ')).forEach(s => res.push(s));
+    }
+  });
+  arr.forEach(c => { if(!res.includes(c)) res.push(c); });
+  return res;
+}
+
 function renderCats(){
-  document.getElementById('catListMng').innerHTML = cats[catType].map((c, i) => {
-    const isSub = c.includes(' / ');
+  const list = reorderMode ? cats[catType] : catTreeOrder(cats[catType]);
+  document.getElementById('catListMng').innerHTML = list.map(name => {
+    const i = cats[catType].indexOf(name);
+    const isSub = name.includes(' / ');
     return `<div class="catrow"${isSub ? ' style="margin-left:18px"' : ''}>
       <div style="display:flex;align-items:center">
-        <span class="dot" style="background:${catColor(c)};width:16px;height:16px;margin-right:8px"></span>${esc(c)}
+        <span class="dot" style="background:${catColor(name)};width:16px;height:16px;margin-right:8px"></span>${esc(name)}
       </div><div>
       ${reorderMode
         ? `<button onclick="moveCat(${i},-1)">▲</button><button onclick="moveCat(${i},1)">▼</button>`
@@ -1044,11 +1063,26 @@ function renderCats(){
 let ceIdx = null, ceColor = null;
 function editCat(i){
   ceIdx = i;
-  ceColor = catColors[cats[catType][i]] || catColor(cats[catType][i]);
-  document.getElementById('ceName').value = cats[catType][i];
+  const old = cats[catType][ceIdx];
+  ceColor = catColors[old] || catColor(old);
+  document.getElementById('ceName').value = old;
+  const sel = document.getElementById('ceParent');
+  const curParent = old.includes(' / ') ? old.split(' / ')[0] : '';
+  const hasKids = cats[catType].some(c => c.startsWith(old + ' / '));
+  sel.innerHTML = '<option value="">— без родителя —</option>' +
+    cats[catType]
+      .filter(c => !c.includes(' / ') && c !== old)
+      .map(c => `<option value="${esc(c)}" ${c === curParent ? 'selected' : ''}>${esc(c)}</option>`).join('');
+  sel.disabled = hasKids;
+  document.getElementById('ceParentHint').textContent = hasKids
+    ? 'У этой категории есть подкатегории — сначала перенесите или удалите их'
+    : (old.includes(' / ')
+      ? 'Смените родителя или выберите «без родителя», чтобы вынести категорию наверх'
+      : 'Выберите родителя, чтобы сделать эту категорию подкатегорией');
   renderPalette();
   document.getElementById('bdCatEdit').classList.add('show');
 }
+
 function closeCatEdit(){ closeSheet('bdCatEdit'); }
 function renderPalette(){
   document.getElementById('cePalette').innerHTML = COLORS.map(c =>
@@ -1056,28 +1090,33 @@ function renderPalette(){
 }
 function pickColor(c){ ceColor = c; renderPalette(); }
 function saveCatEdit(){
-  let nn = document.getElementById('ceName').value.trim();
-  if(!nn){ alert('Введите название'); return; }
   const old = cats[catType][ceIdx];
-  nn = nn.replace(/\s*\/\s*/, ' / ');
-  if(old.includes(' / ') && !nn.includes(' / ')){
-    nn = old.split(' / ')[0] + ' / ' + nn;
-  }
+  let leaf = document.getElementById('ceName').value.trim();
+  if(!leaf){ alert('Введите название'); return; }
+  leaf = leaf.replace(/\s*\/\s*/g, ' / ');
+  if(leaf.includes(' / ')) leaf = leaf.split(' / ').pop();
+  const newParent = document.getElementById('ceParent').value || null;
+  const hasKids = cats[catType].some(c => c.startsWith(old + ' / '));
+  if(newParent && hasKids){ alert('Категория с подкатегориями не может стать чужой подкатегорией'); return; }
+  const nn = newParent ? newParent + ' / ' + leaf : leaf;
   if(cats[catType].some((c, j) => c === nn && j !== ceIdx)){ alert('Такая категория уже есть'); return; }
   cats[catType][ceIdx] = nn;
   ops.forEach(o => { if(o.type === catType && o.cat === old) o.cat = nn; });
-  if(!old.includes(' / ')){
-    cats[catType] = cats[catType].map(c =>
-      c.startsWith(old + ' / ') ? nn + c.slice(old.length) : c);
+  if(!old.includes(' / ') && nn !== old){
+    const prefix = old + ' / ', newPrefix = nn + ' / ';
+    cats[catType] = cats[catType].map(c => c.startsWith(prefix) ? newPrefix + c.slice(prefix.length) : c);
     ops.forEach(o => {
-      if(o.type === catType && o.cat && o.cat.startsWith(old + ' / '))
-        o.cat = nn + o.cat.slice(old.length);
+      if(o.type === catType && o.cat && o.cat.startsWith(prefix))
+        o.cat = newPrefix + o.cat.slice(prefix.length);
     });
   }
-  delete catColors[old];
-  catColors[nn] = ceColor;
+  if(old !== nn){
+    delete catColors[old];
+    catColors[nn] = ceColor;
+  }
   save(); closeCatEdit(); renderCats(); render();
 }
+
 function saveCatEdit(){
   let nn = document.getElementById('ceName').value.trim();
   if(!nn){ alert('Введите название'); return; }
@@ -1101,6 +1140,17 @@ function saveCatEdit(){
   catColors[nn] = ceColor;
   save(); closeCatEdit(); renderCats(); render();
 }
+ function addSubToCat(){
+  const old = cats[catType][ceIdx];
+  if(old.includes(' / ')){ alert('Подкатегории добавляются к категориям верхнего уровня'); return; }
+  const name = prompt('Название подкатегории для «' + old + '»:');
+  if(!name) return;
+  const nn = old + ' / ' + name.trim().replace(/\s*\/\s*/, ' / ');
+  if(cats[catType].includes(nn)){ alert('Такая категория уже есть'); return; }
+  cats[catType].push(nn);
+  save(); closeCatEdit(); renderCats();
+}
+
 function addCatMng(){
   const inp = document.getElementById('newCat');
   const nn = inp.value.trim().replace(/\s*\/\s*/, ' / ');
