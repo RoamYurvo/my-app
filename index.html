@@ -321,12 +321,12 @@ input, select { -webkit-user-select:text; user-select:text; }
       <div class="hint" id="aHint"></div>
       <label class="chk" style="margin-top:14px"><input type="checkbox" id="aPig" onchange="document.getElementById('aPigGoalRow').style.display = this.checked ? 'block' : 'none'; if(this.checked)document.getElementById('aDebt').checked=false"> Это счёт копилки</label>
       <div id="aPigGoalRow" style="display:none">
-       <label class="chk" style="margin-top:14px"><input type="checkbox" id="aDebt" onchange="if(this.checked)document.getElementById('aPig').checked=false"> Это долг</label>
         <label>Цель накопления</label>
         <input id="aGoal" type="text" inputmode="decimal" placeholder="например, 100000">
         <label>Дата цели</label>
         <input id="aDeadline" type="date">
       </div>
+      <label class="chk" style="margin-top:14px"><input type="checkbox" id="aDebt" onchange="if(this.checked)document.getElementById('aPig').checked=false"> Это долг</label>
       <button class="save" onclick="saveAccSheet()">Сохранить</button>
       <button class="close" onclick="closeAccSheet()">Закрыть</button>
       <button class="del" onclick="delAcc()">Удалить счёт</button>
