@@ -319,8 +319,9 @@ input, select { -webkit-user-select:text; user-select:text; }
       <label>Фактический остаток</label>
       <input id="aBal" type="text" inputmode="decimal">
       <div class="hint" id="aHint"></div>
-      <label class="chk" style="margin-top:14px"><input type="checkbox" id="aPig" onchange="document.getElementById('aPigGoalRow').style.display = this.checked ? 'block' : 'none'"> Это счёт копилки</label>
+      <label class="chk" style="margin-top:14px"><input type="checkbox" id="aPig" onchange="document.getElementById('aPigGoalRow').style.display = this.checked ? 'block' : 'none'; if(this.checked)document.getElementById('aDebt').checked=false"> Это счёт копилки</label>
       <div id="aPigGoalRow" style="display:none">
+       <label class="chk" style="margin-top:14px"><input type="checkbox" id="aDebt" onchange="if(this.checked)document.getElementById('aPig').checked=false"> Это долг</label>
         <label>Цель накопления</label>
         <input id="aGoal" type="text" inputmode="decimal" placeholder="например, 100000">
         <label>Дата цели</label>
@@ -534,9 +535,9 @@ function renderForecast(){
   const fc = document.getElementById('fcDate');
   if(fc && fcPick) fc.value = fcPick;
   const d = (fc && fc.value) || endOfMonth();
-  const sum = accs.reduce((s, a) => s + accBalToDate(a, d), 0);
-     animNum('fc', document.getElementById('fcVal'), sum);
-  const now = accs.reduce((s, a) => s + accBal(a), 0);
+  const sum = accs.filter(a => !a.isDebt).reduce((s, a) => s + accBalToDate(a, d), 0);
+ animNum('fc', document.getElementById('fcVal'), sum);
+  const now = accs.filter(a => !a.isDebt).reduce((s, a) => s + accBal(a), 0);
   const diff = sum - now;
   const sub = document.getElementById('fcSub');
   if(d < TODAY()) sub.textContent = 'Дата в прошлом — исторический баланс';
@@ -548,10 +549,9 @@ let fcPick = null;
 function setFcDate(v){ fcPick = v; renderForecast(); }
 
 function renderAnalytics(){
-  const balSum = accs.reduce((s, a) => s + accBal(a), 0);
+  const balSum = accs.filter(a => !a.isDebt).reduce((s, a) => s + accBal(a), 0);
   const from30 = ymd(new Date(Date.now() - 29 * 86400000));
-  const out30 = ops.filter(o => o.type === 'out' && isPast(o.date) && o.date >= from30)
-                   .reduce((s, o) => s + o.amt, 0);
+  const out30 = ops.filter(o => o.type === 'out' && isPast(o.date) && o.date >= from30).reduce((s, o) => s + o.amt, 0);
   const perDay = out30 / 30;
   let daysHtml;
   if(perDay > 0){
@@ -695,7 +695,7 @@ function axisChart(){
     if(j === undefined) return;
     deltas[j] += o.type === 'in' ? o.amt : -o.amt;
   });
-  let s = accs.reduce((acc, a) => acc + a.start, 0);
+  let s = accs.filter(a => !a.isDebt).reduce((acc, a) => acc + a.start, 0);
   const pts0 = days.map((ds, k) => { s += deltas[k]; return {d: ds, bal: s}; });
   if(pts0.length < 2){
     document.getElementById('anAxisBox').innerHTML =
@@ -752,7 +752,7 @@ function render(){
   const mOps = ops.filter(o => isPast(o.date) && o.date.startsWith(m) && (o.type === 'in' || o.type === 'out'));
   const inSum  = mOps.filter(o => o.type === 'in').reduce((s, o) => s + o.amt, 0);
   const outSum = mOps.filter(o => o.type === 'out').reduce((s, o) => s + o.amt, 0);
-  const balSum = accs.reduce((s, a) => s + accBal(a), 0);
+  const balSum = accs.filter(a => !a.isDebt).reduce((s, a) => s + accBal(a), 0);
 
   // Операции по дням: планы сверху, история ниже
   const sorted = [...ops].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
@@ -816,9 +816,44 @@ function render(){
 
   // Счета: обычные плитками, копилка — одной карточкой
   const pigs    = accs.filter(a => a.isPig);
-  const normals = accs.filter(a => !a.isPig);
+  const normals = accs.filter(a => !a.isPig && !a.isDebt);
   const pigGoals = pigs.reduce((s, a) => s + (a.goal > 0 ? a.goal : 0), 0);
   const pigSaved = pigs.reduce((s, a) => s + accBal(a), 0);
+   const debts = accs.filter(a => a.isDebt);
+  const activeDebts = debts.filter(a => accBal(a) < 0 || !debtUsed(a.id));
+  const closedDebts = debts.filter(a => accBal(a) >= 0 && debtUsed(a.id));
+  const debtTotal = activeDebts.reduce((s, a) => s + Math.max(0, -accBal(a)), 0);
+  const debtsHtml = debts.length
+    ? `<div class="card"><h3>Долги</h3>
+        <div class="pigsum"><div><span>Всего должны</span><b data-anim="debt-total" data-val="${debtTotal}">${fmt(debtTotal)}</b></div></div>` +
+      activeDebts.map(a => {
+        const bal = accBal(a);
+        const owe = Math.max(0, -bal);
+        const taken = ops.filter(o => o.type === 'tr' && o.acc === a.id).reduce((s, o) => s + o.amt, 0);
+        const ret = ops.filter(o => o.type === 'tr' && o.accTo === a.id).reduce((s, o) => s + o.amt, 0);
+        const prog = taken > 0 ? (ret / taken * 100).toFixed(1) : 0;
+        return `<div class="pigrow" onclick="openAcc('${a.id}')">
+          <div class="pigtop"><div>${esc(a.name)}</div><div class="amt">${fmt(owe)}</div></div>
+          ${taken > 0
+            ? `<div class="pbar"><div class="pfill" style="width:${prog}%"></div></div>
+               <div class="pigsub">вернули ${fmt(ret)} из ${fmt(taken)}</div>`
+            : `<div class="pigsub">деньги ещё не получены</div>`}
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button class="btn" style="margin:0;flex:1;justify-content:center;padding:10px;font-size:14px" onclick="event.stopPropagation();openDebtTransfer('${a.id}',true)">＋ Взять</button>
+            <button class="btn" style="margin:0;flex:1;justify-content:center;padding:10px;font-size:14px" onclick="event.stopPropagation();openDebtTransfer('${a.id}',false)">↩︎ Вернуть</button>
+          </div>
+        </div>`;
+      }).join('') +
+      (closedDebts.length
+        ? `<div class="planhead${closedDebtsOpen ? ' open' : ''}" onclick="toggleClosedDebts()">
+            <div>✓ Закрытые долги · ${closedDebts.length}</div></div>` +
+          (closedDebtsOpen ? closedDebts.map(a =>
+            `<div class="pigrow" onclick="openAcc('${a.id}')">
+              <div class="pigtop"><div>${esc(a.name)}</div><div class="amt" style="color:var(--green)">закрыт</div></div>
+            </div>`).join('') : '')
+        : '') +
+      `<button class="btn" onclick="addDebt()">＋ Взять в долг</button></div>`
+    : '';
   document.getElementById('scr-acc').innerHTML =
     `<div class="accgrid">` +
     normals.map(a => `<div class="row" onclick="openAcc('${a.id}')">
@@ -862,6 +897,7 @@ function render(){
         }).join('') +
         `</div>`
       : `<div class="hint" style="margin-bottom:12px">Чтобы завести копилку, откройте счёт и отметьте «Это счёт копилки»</div>`) +
+       debtsHtml +
     `<button class="btn" onclick="addAcc()">＋ Добавить счёт</button>` +
     `<button class="btn" id="btnReorder" onclick="toggleReorder()">⇅ Изменить порядок</button>` +
     (accs.length ? '' : '<div class="empty">Создайте первый счёт: карта, наличные, копилка…</div>');
@@ -949,8 +985,8 @@ function closeCatDrop(){
 }
 function pickCat(c){ setCat(c); }
 
-function accOptions(selId){
-  return accs.map(a => `<option value="${a.id}" ${a.id === selId ? 'selected' : ''}>${esc(a.name)}</option>`).join('');
+function accOptions(selId, list){
+  return (list || accs).map(a => `<option value="${a.id}" ${a.id === selId ? 'selected' : ''}>${esc(a.name)}</option>`).join('');
 }
 function openForm(id){
   if(!accs.length){ alert('Сначала создайте счёт на вкладке «Счета»'); return; }
@@ -961,7 +997,8 @@ function openForm(id){
   setType(o ? o.type : 'out');
   calcExpr = o ? String(o.amt).replace('.', ',') : '';
   kpRender();
-  document.getElementById('fAcc').innerHTML = accOptions(o ? o.acc : accs[0].id);
+  const pool = opType === 'tr' ? accs : realAccs();
+  document.getElementById('fAcc').innerHTML = accOptions(o ? o.acc : (pool[0] || accs[0]).id);
   document.getElementById('fAccTo').innerHTML = accOptions(o && o.accTo ? o.accTo : (accs[1] ? accs[1].id : accs[0].id));
   setCat(o && o.cat ? o.cat : '');
   document.getElementById('fDate').value = o ? o.date : TODAY();
@@ -1068,6 +1105,9 @@ function moveCat(i, dir){
   save(); renderCats();
 }
 let reorderMode = false;
+let closedDebtsOpen = false;
+function toggleClosedDebts(){ closedDebtsOpen = !closedDebtsOpen; render(); }
+
 function toggleReorder(){
   reorderMode = !reorderMode;
   render();
@@ -1081,6 +1121,7 @@ function openAcc(id){
   document.getElementById('aName').value = a.name;
   document.getElementById('aBal').value = String(accBal(a)).replace('.', ',');
   document.getElementById('aPig').checked = !!a.isPig;
+  document.getElementById('aDebt').checked = !!a.isDebt;
   document.getElementById('aPigGoalRow').style.display = a.isPig ? 'block' : 'none';
   document.getElementById('aGoal').value = a.goal ? String(a.goal).replace('.', ',') : '';
    document.getElementById('aDeadline').value = a.deadline || '';
@@ -1096,6 +1137,9 @@ function saveAccSheet(){
   const bal = parseFloat(document.getElementById('aBal').value.replace(',', '.'));
   if(nn) a.name = nn;
   a.isPig = document.getElementById('aPig').checked;
+   a.isDebt = document.getElementById('aDebt').checked;
+  if(a.isDebt) a.isPig = false;
+  if(a.isPig) a.isDebt = false;
   const g = parseFloat(document.getElementById('aGoal').value.replace(',', '.'));
   a.goal = (!isNaN(g) && g > 0) ? g : 0;
    a.deadline = document.getElementById('aDeadline').value || null;
@@ -1134,6 +1178,25 @@ function delAcc(){
   accs = accs.filter(x => x.id !== a.id);
   ops = ops.filter(o => o.acc !== a.id && o.accTo !== a.id);
   save(); closeAccSheet(); render();
+}
+function realAccs(){ return accs.filter(a => !a.isDebt); }
+function debtUsed(id){ return ops.some(o => o.type === 'tr' && (o.acc === id || o.accTo === id)); }
+function addDebt(){
+  const name = prompt('Название долга (например, «Долг Ивану»):');
+  if(!name) return;
+  const a = {id: 'a' + Date.now(), name: name.trim(), start: 0, isDebt: true};
+  accs.push(a);
+  save(); render();
+  openDebtTransfer(a.id, true);
+}
+function openDebtTransfer(debtId, take){
+  const real = realAccs();
+  if(!real.length){ alert('Сначала создайте обычный счёт на вкладке «Счета»'); return; }
+  openForm();
+  setType('tr');
+  document.getElementById('fAcc').innerHTML = accOptions(take ? debtId : real[0].id);
+  document.getElementById('fAccTo').innerHTML = accOptions(take ? real[0].id : debtId);
+  document.getElementById('fAccLabel').textContent = take ? 'Со счёта долга' : 'Счёт списания';
 }
 
 /* Категории: управление */
@@ -1360,7 +1423,7 @@ function balChartMonth(){
   const days = [];
   for(let d = new Date(t.getFullYear(), t.getMonth(), 1); d <= last; d.setDate(d.getDate() + 1))
     days.push(ymd(d));
-  return days.map(ds => ({d: ds, bal: accs.reduce((s, a) => s + accBalToDate(a, ds), 0)}));
+  return days.map(ds => ({d: ds, bal: accs.filter(a => !a.isDebt).reduce((s, a) => s + accBalToDate(a, ds), 0)}));
 }
 function balChart(days){
   if(!days.length) return;
@@ -1425,7 +1488,7 @@ function renderReports(){
 
 /* Копилка */
 function eligiblePigs(incomeAcc){
-  return accs.filter(a => a.isPig && a.id !== incomeAcc);
+  return accs.filter(a => a.isPig && !a.isDebt && a.id !== incomeAcc);
 }
 let pendingIn = null, pigPctExpr = '';
 function openPig(inc){
