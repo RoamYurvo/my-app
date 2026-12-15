@@ -1328,7 +1328,7 @@ function periodRange(){
 function donutSVG(data, total, subs){
   if(!total) return '<div class="empty">Нет данных за период</div>';
   const CX = 100, CY = 100, TAU = Math.PI * 2;
-  const R1 = 62, W1 = 14, R2 = 82, W2 = 6;
+  const R1 = 62, W1 = 44, R2 = 82, W2 = 6;
   const gap1 = 0.014 * TAU, gap2 = 0.018 * TAU;
   const pt = (r, a) => [
     CX + r * Math.cos(a - Math.PI / 2),
