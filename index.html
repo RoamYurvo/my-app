@@ -167,10 +167,7 @@ input, select { -webkit-user-select:text; user-select:text; }
 .catopt.sub{ padding-left:32px; font-size:14px; }
 .catopt .dot{ margin-right:8px; flex-shrink:0; }
 .catopt.sel{ color:var(--accent); font-weight:600; }
-
-
 </style>
-
 </head>
 <body>
     <header>
@@ -361,6 +358,38 @@ input, select { -webkit-user-select:text; user-select:text; }
     </div>
   </div>
 
+  <div class="backdrop" id="bdFuel" onclick="if(event.target===this)closeFuel()">
+    <div class="sheet">
+      <h2>Заправка</h2>
+      <label>Дата</label>
+      <input id="fuDate" type="date">
+      <label>Литры</label>
+      <input id="fuLiters" type="text" inputmode="decimal" placeholder="например, 42,5">
+      <label>Сумма</label>
+      <input id="fuAmt" type="text" inputmode="decimal" placeholder="например, 2450">
+      <label>Одометр, км (необязательно)</label>
+      <input id="fuOdo" type="text" inputmode="decimal" placeholder="например, 128400">
+      <label class="chk"><input type="checkbox" id="fuFull" checked> Заправлен полный бак</label>
+      <button class="save" onclick="saveFuel()">Сохранить</button>
+      <button class="close" onclick="closeFuel()">Закрыть</button>
+      <button class="del" id="fuDel" onclick="delFuel()" style="display:none">Удалить заправку</button>
+    </div>
+  </div>
+
+  <div class="backdrop" id="bdRem" onclick="if(event.target===this)closeRem()">
+    <div class="sheet">
+      <h2>Напоминание</h2>
+      <label>Что</label>
+      <input id="reName" type="text" placeholder="ТО, страховка, шины…">
+      <label>Дата следующего</label>
+      <input id="reDate" type="date">
+      <label>Повтор каждые, месяцев (0 — одноразовое)</label>
+      <input id="reEvery" type="text" inputmode="numeric" placeholder="например, 12">
+      <button class="save" onclick="saveRem()">Сохранить</button>
+      <button class="close" onclick="closeRem()">Закрыть</button>
+      <button class="del" id="reDel" onclick="delRem()" style="display:none">Удалить напоминание</button>
+    </div>
+  </div>
 
 <script>
 const CATS_DEF = {
@@ -371,6 +400,8 @@ let ops  = JSON.parse(localStorage.getItem('ops')  || '[]');
 let accs = JSON.parse(localStorage.getItem('accs') || '[]');
 let cats = JSON.parse(localStorage.getItem('cats') || 'null') || JSON.parse(JSON.stringify(CATS_DEF));
  let catColors = JSON.parse(localStorage.getItem('catColors') || '{}');
+let fuelLog = JSON.parse(localStorage.getItem('fuelLog') || '[]');
+let carRem = JSON.parse(localStorage.getItem('carRem') || '[]');
 /* Калькулятор суммы */
 let calcExpr = '';
 const OPS = '+−×÷';
@@ -428,6 +459,8 @@ function save(){
   localStorage.setItem('accs', JSON.stringify(accs));
   localStorage.setItem('cats', JSON.stringify(cats));
   localStorage.setItem('catColors', JSON.stringify(catColors));
+  localStorage.setItem('fuelLog', JSON.stringify(fuelLog));
+  localStorage.setItem('carRem', JSON.stringify(carRem));
 }
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const fmt = n => Math.round(n).toLocaleString('ru-RU') + ' ₽';
@@ -1201,6 +1234,7 @@ function openDebtTransfer(debtId, take){
   document.getElementById('fAccTo').innerHTML = accOptions(take ? real[0].id : debtId);
   document.getElementById('fAccLabel').textContent = take ? 'Со счёта долга' : 'Счёт списания';
 }
+
 /* Машина: страница расходов на автомобиль */
 const CAR_CAT = 'Машина';
 function carOps(){
@@ -1246,13 +1280,50 @@ function renderCar(){
       </div>
     </div>`;
   }).join('');
+  const fs = fuelStats();
+  const fills = [...fuelLog].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
   document.getElementById('scr-car').innerHTML =
     `<div class="card" style="background:var(--accent-grad)">
       <h3 style="color:var(--accent)">Расходы на машину</h3>
       <div class="fcnum" data-anim="car-month" data-val="${monthSum}">${fmt(monthSum)}</div>
-      <div class="fcsub">${mk.length ? 'среднее ' + fmt(avg) + ' в месяц · всего ' + fmt(all.reduce((s, o) => s + o.amt, 0)) : 'трат пока не было'}</div>
+      <div class="fcsub">${mk.length ? 'среднее ' + fmt(avg) + ' в месяц · всего ' + fmt(all.reduce((s, o) => s + o.amt, 0)) : 'трат пока не было'}${fs.odo ? ' · пробег ' + Math.round(fs.odo).toLocaleString('ru-RU') + ' км' : ''}</div>
     </div>` +
-    `<button class="btn" onclick="openCarForm()">＋ Записать трату</button>` +
+    `<div style="display:flex;gap:8px;margin-bottom:12px">
+      <button class="btn" style="margin:0;flex:1;justify-content:center" onclick="openCarForm()">＋ Трата</button>
+      <button class="btn" style="margin:0;flex:1;justify-content:center" onclick="openFuel()">⛽ Заправка</button>
+    </div>` +
+    `<div class="card"><h3>Топливо</h3>` +
+    (fs.cons
+      ? `<div class="fcnum">${fs.cons.toFixed(1)}</div>
+         <div class="fcsub">л/100 км · цена километра ${fmt(fs.perKm)}</div>`
+      : '<div class="hint" style="margin:0">Добавьте две заправки с одометром — посчитаю расход и цену километра. «＋ Трата» записывает деньги, «⛽ Заправка» — литры и пробег</div>') +
+    fills.slice(0, 5).map(f =>
+      `<div class="row" onclick="openFuel(${f.id})">
+        <div class="row-main">
+          <div class="row-top"><div>${dayLabel(f.date)}${f.odo ? ' · ' + Math.round(f.odo).toLocaleString('ru-RU') + ' км' : ''}</div></div>
+          <div class="cat">${String(f.liters).replace('.', ',')} л · ${fmt(f.amt / f.liters)}/л</div>
+        </div>
+        <div class="amt minus">−${fmt(f.amt)}</div>
+      </div>`).join('') +
+    `</div>` +
+    `<div class="card"><h3>Напоминания</h3>` +
+    (carRem.length
+      ? carRem.map(r => {
+          const dd = Math.ceil((new Date(r.date + 'T12:00:00') - new Date()) / 86400000);
+          const col = dd < 0 ? 'var(--red)' : (dd <= 14 ? 'var(--yellow)' : 'var(--muted)');
+          const when = dd < 0
+            ? `просрочено на ${-dd} ${plural(-dd, ['день', 'дня', 'дней'])}`
+            : (dd === 0 ? 'сегодня' : `через ${dd} ${plural(dd, ['день', 'дня', 'дней'])}`);
+          return `<div class="pigrow" onclick="openRem('${r.id}')">
+            <div class="pigtop"><div>${esc(r.name)}</div><div class="amt" style="font-size:13px;color:${col}">${when}</div></div>
+            <div class="pigsub">${r.date}${r.every > 0 ? ' · каждые ' + r.every + ' мес.' : ''}</div>
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <button class="btn" style="margin:0;flex:1;justify-content:center;padding:10px;font-size:14px" onclick="event.stopPropagation();remDone('${r.id}')">✓ Выполнено</button>
+            </div>
+          </div>`;
+        }).join('')
+      : '<div class="hint" style="margin:0">ТО, страховка, шины — всё, что важно не проспать</div>') +
+    `<button class="btn" style="margin:10px 0 0" onclick="openRem()">＋ Напоминание</button></div>` +
     `<div class="card"><h3>По подкатегориям, текущий месяц</h3>` +
     (total
       ? rows.map(d => `<div class="catline"><div><span class="dot" style="background:${d.color}"></span>${esc(d.label)}</div>
@@ -1273,6 +1344,106 @@ function renderCar(){
       : '');
   runNumAnims();
 }
+/* Топливо: расход и цена километра (метод полного бака) */
+function fuelStats(){
+  const fl = fuelLog.filter(f => f.odo).sort((a, b) => a.odo - b.odo);
+  let kmSum = 0, lSum = 0, aSum = 0;
+  for(let i = 1; i < fl.length; i++){
+    const km = fl[i].odo - fl[i - 1].odo;
+    if(km <= 0) continue;
+    kmSum += km;
+    aSum += fl[i].amt;
+    if(fl[i].full !== false) lSum += fl[i].liters;
+  }
+  return {
+    cons: kmSum > 0 && lSum > 0 ? lSum / kmSum * 100 : null,
+    perKm: kmSum > 0 ? aSum / kmSum : null,
+    odo: fl.length ? fl[fl.length - 1].odo : null
+  };
+}
+let editFuId = null;
+function openFuel(id){
+  editFuId = (id === undefined) ? null : id;
+  const f = editFuId !== null ? fuelLog.find(x => x.id === editFuId) : null;
+  document.getElementById('fuDate').value = f ? f.date : TODAY();
+  document.getElementById('fuLiters').value = f ? String(f.liters).replace('.', ',') : '';
+  document.getElementById('fuAmt').value = f ? String(f.amt).replace('.', ',') : '';
+  document.getElementById('fuOdo').value = f && f.odo ? String(f.odo) : '';
+  document.getElementById('fuFull').checked = f ? f.full !== false : true;
+  document.getElementById('fuDel').style.display = f ? 'block' : 'none';
+  document.getElementById('bdFuel').classList.add('show');
+}
+function closeFuel(){ closeSheet('bdFuel'); editFuId = null; }
+function saveFuel(){
+  const liters = parseFloat(document.getElementById('fuLiters').value.replace(',', '.'));
+  const amt = parseFloat(document.getElementById('fuAmt').value.replace(',', '.'));
+  const odoV = parseFloat(document.getElementById('fuOdo').value.replace(',', '.'));
+  const date = document.getElementById('fuDate').value || TODAY();
+  if(isNaN(liters) || liters <= 0){ alert('Введите литры'); return; }
+  if(isNaN(amt) || amt <= 0){ alert('Введите сумму'); return; }
+  const data = {date, liters, amt, odo: isNaN(odoV) ? null : odoV, full: document.getElementById('fuFull').checked};
+  if(editFuId !== null){
+    const i = fuelLog.findIndex(x => x.id === editFuId);
+    fuelLog[i] = {id: editFuId, ...data};
+  } else fuelLog.push({id: Date.now(), ...data});
+  save(); closeFuel(); renderCar();
+}
+function delFuel(){
+  fuelLog = fuelLog.filter(x => x.id !== editFuId);
+  save(); closeFuel(); renderCar();
+}
+/* Напоминания по машине */
+function shiftMonths(iso, n){
+  const d = new Date(iso + 'T12:00:00');
+  const day = d.getDate();
+  d.setMonth(d.getMonth() + n);
+  if(d.getDate() < day) d.setDate(0);
+  return ymd(d);
+}
+let editRemId = null;
+function openRem(id){
+  editRemId = (id === undefined) ? null : id;
+  const r = editRemId !== null ? carRem.find(x => x.id === editRemId) : null;
+  document.getElementById('reName').value = r ? r.name : '';
+  document.getElementById('reDate').value = r ? r.date : '';
+  document.getElementById('reEvery').value = r && r.every ? String(r.every) : '';
+  document.getElementById('reDel').style.display = r ? 'block' : 'none';
+  document.getElementById('bdRem').classList.add('show');
+}
+function closeRem(){ closeSheet('bdRem'); editRemId = null; }
+function saveRem(){
+  const name = document.getElementById('reName').value.trim();
+  const date = document.getElementById('reDate').value;
+  const every = parseInt(document.getElementById('reEvery').value, 10) || 0;
+  if(!name){ alert('Введите название'); return; }
+  if(!date){ alert('Укажите дату'); return; }
+  const data = {name, date, every};
+  if(editRemId !== null){
+    const i = carRem.findIndex(x => x.id === editRemId);
+    carRem[i] = {id: editRemId, ...data};
+  } else carRem.push({id: Date.now(), ...data});
+  save(); closeRem(); renderCar();
+}
+function delRem(){
+  carRem = carRem.filter(x => x.id !== editRemId);
+  save(); closeRem(); renderCar();
+}
+function remDone(id){
+  const r = carRem.find(x => x.id === id);
+  if(!r) return;
+  if(r.every > 0){
+    r.date = shiftMonths(r.date, r.every);
+    save(); renderCar();
+  } else if(confirm('Напоминание одноразовое. Удалить его?')){
+    carRem = carRem.filter(x => x.id !== id);
+    save(); renderCar();
+  }
+}
+/* Склонение: plural(5, ['день','дня','дней']) → 'дней' */
+const plural = (n, forms) => {
+  const a = Math.abs(n) % 100, b = a % 10;
+  return a > 10 && a < 20 ? forms[2] : (b === 1 ? forms[0] : (b >= 2 && b <= 4 ? forms[1] : forms[2]));
+};
 
 /* Категории: управление */
 let catType = 'out';
@@ -1891,7 +2062,8 @@ function makeBackup() {
     app: 'budget', ver: 2, date: ymd(new Date()),
     ops, accs,
     cats: JSON.parse(localStorage.getItem('cats') || 'null') || CATS_DEF,
-    catColors
+    catColors,
+    fuelLog, carRem
   };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
@@ -1926,6 +2098,8 @@ function restoreBackup(input) {
         accs = data.accs;
         if (data.cats) cats = data.cats;
         if (data.catColors && typeof data.catColors === 'object') catColors = data.catColors;
+        if (data.fuelLog) fuelLog = data.fuelLog;
+        if (data.carRem) carRem = data.carRem;
         save();
         render();
         alert('Готово: данные восстановлены из копии.');
