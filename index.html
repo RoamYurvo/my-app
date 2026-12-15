@@ -206,6 +206,7 @@ input, select { -webkit-user-select:text; user-select:text; }
     <div class="card"><h3>Баланс по дням</h3><div id="barsBox"></div></div>
   </div>
   <div id="scr-an" class="screen"></div>
+  <div id="scr-car" class="screen"></div>
   <div id="scr-acc" class="screen"></div>
   <div id="scr-set" class="screen"></div>
 
@@ -213,6 +214,7 @@ input, select { -webkit-user-select:text; user-select:text; }
     <button id="tab-ops" class="active" onclick="show('ops')"><span class="ic">≡</span>Операции</button>
     <button id="tab-rep" onclick="show('rep')"><span class="ic">◔</span>Отчёты</button>
     <button id="tab-an" onclick="show('an')"><span class="ic">◷</span>Аналитика</button>
+    <button id="tab-car" onclick="show('car')"><span class="ic">🚗</span>Машина</button>
     <button id="tab-acc" onclick="show('acc')"><span class="ic">▤</span>Счета</button>
   </nav>
 
@@ -494,6 +496,7 @@ function show(tab){
   document.getElementById('fsearch').style.display = onOps ? 'flex' : 'none';
   if(tab === 'rep') renderReports();
   if(tab === 'an') renderAnalytics();
+  if(tab === 'car') renderCar();
 
 }
 
@@ -1197,6 +1200,78 @@ function openDebtTransfer(debtId, take){
   document.getElementById('fAcc').innerHTML = accOptions(take ? debtId : real[0].id);
   document.getElementById('fAccTo').innerHTML = accOptions(take ? real[0].id : debtId);
   document.getElementById('fAccLabel').textContent = take ? 'Со счёта долга' : 'Счёт списания';
+}
+/* Машина: страница расходов на автомобиль */
+const CAR_CAT = 'Машина';
+function carOps(){
+  return ops.filter(o => o.type === 'out' && isPast(o.date) &&
+    (o.cat === CAR_CAT || (o.cat || '').startsWith(CAR_CAT + ' / ')));
+}
+function ensureCarCat(){
+  if(!cats.out.includes(CAR_CAT)){ cats.out.push(CAR_CAT); save(); }
+}
+function openCarForm(){
+  if(!accs.length){ alert('Сначала создайте счёт на вкладке «Счета»'); return; }
+  ensureCarCat();
+  openForm();
+  setType('out');
+  setCat(CAR_CAT);
+}
+function renderCar(){
+  const all = carOps();
+  const m = TODAY().slice(0, 7);
+  const monthSum = all.filter(o => o.date.startsWith(m)).reduce((s, o) => s + o.amt, 0);
+  const byMonth = {};
+  all.forEach(o => { const k = o.date.slice(0, 7); byMonth[k] = (byMonth[k] || 0) + o.amt; });
+  const mk = Object.keys(byMonth).sort();
+  const last6 = mk.slice(-6);
+  const avg = mk.length ? Math.round(mk.reduce((s, k) => s + byMonth[k], 0) / mk.length) : 0;
+  const byCat = {};
+  all.filter(o => o.date.startsWith(m)).forEach(o => {
+    const k = (o.cat || CAR_CAT).split(' / ')[1] || 'Прочее';
+    byCat[k] = (byCat[k] || 0) + o.amt;
+  });
+  const rows = Object.entries(byCat)
+    .map(([label, val]) => ({label, val, color: catColor(CAR_CAT + ' / ' + label)}))
+    .sort((a, b) => b.val - a.val);
+  const total = rows.reduce((s, d) => s + d.val, 0);
+  const mx = Math.max(...last6.map(k => byMonth[k]), 1);
+  const monthRows = last6.slice().reverse().map(k => {
+    const label = new Date(k + '-01T12:00:00').toLocaleDateString('ru-RU', {month: 'long', year: '2-digit'});
+    return `<div class="catline">
+      <div>${label}</div>
+      <div style="display:flex;align-items:center;gap:8px;min-width:130px">
+        <div class="pbar" style="margin:0;flex:1"><div class="pfill" style="width:${(byMonth[k] / mx * 100).toFixed(0)}%"></div></div>
+        <b style="font-size:13px">${fmt(byMonth[k])}</b>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('scr-car').innerHTML =
+    `<div class="card" style="background:var(--accent-grad)">
+      <h3 style="color:var(--accent)">Расходы на машину</h3>
+      <div class="fcnum" data-anim="car-month" data-val="${monthSum}">${fmt(monthSum)}</div>
+      <div class="fcsub">${mk.length ? 'среднее ' + fmt(avg) + ' в месяц · всего ' + fmt(all.reduce((s, o) => s + o.amt, 0)) : 'трат пока не было'}</div>
+    </div>` +
+    `<button class="btn" onclick="openCarForm()">＋ Записать трату</button>` +
+    `<div class="card"><h3>По подкатегориям, текущий месяц</h3>` +
+    (total
+      ? rows.map(d => `<div class="catline"><div><span class="dot" style="background:${d.color}"></span>${esc(d.label)}</div>
+          <div><b>${fmt(d.val)}</b><span class="pct">${Math.round(d.val / total * 100)}%</span></div></div>`).join('')
+      : '<div class="empty">В этом месяце трат не было</div>') + `</div>` +
+    `<div class="card"><h3>По месяцам</h3>` +
+    (last6.length ? monthRows : '<div class="empty">Истории пока нет</div>') + `</div>` +
+    (all.length
+      ? `<div class="card"><h3>Последние траты</h3>` +
+        all.slice().sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id).slice(0, 8).map(o =>
+          `<div class="row" onclick="openForm(${o.id})">
+            <div class="row-main">
+              <div class="row-top"><span class="dot" style="background:${catColor(o.cat)}"></span><div>${esc(o.cat)}</div></div>
+              <div class="cat">${dayLabel(o.date)}${o.note ? ' · ' + esc(o.note) : ''}</div>
+            </div>
+            <div class="amt minus">−${fmt(o.amt)}</div>
+          </div>`).join('') + `</div>`
+      : '');
+  runNumAnims();
 }
 
 /* Категории: управление */
