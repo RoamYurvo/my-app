@@ -1247,10 +1247,9 @@ function saveCatEdit(){
         o.cat = newPrefix + o.cat.slice(prefix.length);
     });
   }
-  if(old !== nn){
-    delete catColors[old];
-    catColors[nn] = ceColor;
-  }
+  catColors[nn] = ceColor;
+  if(old !== nn) delete catColors[old];
+
   save(); closeCatEdit(); renderCats(); render();
 }
 
@@ -1398,7 +1397,7 @@ function renderReports(){
   animNum('rOut', document.getElementById('rOut'), tOut);
   const diff = tIn - tOut;
   const rd = document.getElementById('rDiff');
-  rd.textContent = (diff >= 0 ? '+' : '−') + fmt(Math.abs(diff));
+  animNum('rDiff', rd, diff, fmtS);
   rd.style.color = diff >= 0 ? '#34c759' : '#ff453a';
 
   const data = inP.filter(o => o.type === repType);
