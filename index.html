@@ -1328,33 +1328,44 @@ function periodRange(){
 function donutSVG(data, total, subs){
   if(!total) return '<div class="empty">Нет данных за период</div>';
   const CX = 100, CY = 100, TAU = Math.PI * 2;
-  const R1 = 56, W1 = 28, R2 = 84, W2 = 9;
-  const arc = (r, a0, a1) => {
-    const x0 = CX + r * Math.cos(a0 - Math.PI / 2), y0 = CY + r * Math.sin(a0 - Math.PI / 2);
-    const x1 = CX + r * Math.cos(a1 - Math.PI / 2), y1 = CY + r * Math.sin(a1 - Math.PI / 2);
-    return `M${x0.toFixed(2)},${y0.toFixed(2)} A${r},${r} 0 ${(a1 - a0) > Math.PI ? 1 : 0} 1 ${x1.toFixed(2)},${y1.toFixed(2)}`;
+  const R1 = 60, W1 = 24, R2 = 80, W2 = 9;
+  const gap1 = 0.014 * TAU, gap2 = 0.018 * TAU;
+  const pt = (r, a) => [
+    CX + r * Math.cos(a - Math.PI / 2),
+    CY + r * Math.sin(a - Math.PI / 2)
+  ];
+  const seg = (r, w, gap, a0, a1, color, op) => {
+    const span = a1 - a0;
+    const cap = (w / 2) / r;
+    let ww = w, c = cap;
+    if(span < 2 * cap + gap){ /* сегмент мал — сужаем, чтобы концы влезли в свой угол */
+      ww = Math.max(3.5, r * Math.max(span - gap, 0));
+      c = (ww / 2) / r;
+    }
+    const b0 = a0 + gap / 2 + c, b1 = a1 - gap / 2 - c;
+    if(b1 > b0 + 0.004){
+      const p0 = pt(r, b0), p1 = pt(r, b1);
+      const large = (b1 - b0) > Math.PI ? 1 : 0;
+      return `<path d="M${p0[0].toFixed(2)},${p0[1].toFixed(2)} A${r},${r} 0 ${large} 1 ${p1[0].toFixed(2)},${p1[1].toFixed(2)}" fill="none" stroke="${color}" stroke-width="${ww.toFixed(1)}" stroke-linecap="round"${op < 1 ? ` stroke-opacity="${op}"` : ''}/>`;
+    }
+    const pm = pt(r, (a0 + a1) / 2);
+    return `<circle cx="${pm[0].toFixed(2)}" cy="${pm[1].toFixed(2)}" r="${(ww / 2).toFixed(2)}" fill="${color}"${op < 1 ? ` fill-opacity="${op}"` : ''}/>`;
   };
-  const gap1 = 0.016 * TAU, cap1 = (W1 / 2) / R1;
-  const gap2 = 0.02 * TAU,  cap2 = (W2 / 2) / R2;
   const byParent = {};
   (subs || []).forEach(s => { (byParent[s.p] = byParent[s.p] || []).push(s); });
   let off = 0, svg = `<svg viewBox="0 0 200 200" class="donut">`;
   data.forEach(d => {
     const span = d.val / total * TAU;
     const kids = byParent[d.label];
-    const pale = kids && kids.length ? 0.45 : 1; /* у категории с подкатегориями внутреннее кольцо светлее */
-    const a0 = off + cap1 + gap1 / 2, a1 = off + span - cap1 - gap1 / 2;
-    if(a1 - a0 > 0.012)
-      svg += `<path d="${arc(R1, a0, a1)}" fill="none" stroke="${d.color}" stroke-width="${W1}" stroke-linecap="round" stroke-opacity="${pale}"/>`;
+    const op = kids && kids.length ? 0.45 : 1;
+    svg += seg(R1, W1, gap1, off, off + span, d.color, op);
     if(kids && kids.length){
-      const s0 = off + (cap1 + gap1) + 0.008 * TAU, s1 = off + span - (cap1 + gap1) - 0.008 * TAU;
+      const s0 = off + gap1 / 2 + 0.008, s1 = off + span - gap1 / 2 - 0.008;
       let soff = s0;
       kids.forEach(k => {
         const kspan = k.val / d.val * (s1 - s0);
-        const b0 = soff + cap2 + gap2 / 2, b1 = soff + kspan - cap2 - gap2 / 2;
+        svg += seg(R2, W2, gap2, soff, soff + kspan, k.color, 1);
         soff += kspan;
-        if(b1 - b0 > 0.004)
-          svg += `<path d="${arc(R2, b0, b1)}" fill="none" stroke="${k.color}" stroke-width="${W2}" stroke-linecap="round"/>`;
       });
     }
     off += span;
@@ -1436,6 +1447,21 @@ function renderReports(){
     .map(([label, val]) => ({label, val, color: catColor(label)}))
     .sort((a, b) => b.val - a.val);
   const total = arr.reduce((s, d) => s + d.val, 0);
+  const subAgg = {};
+  data.forEach(o => {
+    if(!o.cat || o.cat.indexOf(' / ') < 0) return;
+    const p = o.cat.split(' / ')[0];
+    (subAgg[p] = subAgg[p] || {})[o.cat] = (subAgg[p][o.cat] || 0) + o.amt;
+  });
+  const subs = [];
+  arr.forEach(d => {
+    const m = subAgg[d.label];
+    if(!m) return;
+    Object.keys(m).sort((a, b) => m[b] - m[a])
+      .forEach(c => subs.push({p: d.label, val: m[c], color: catColor(c)}));
+  });
+  document.getElementById('donutBox').innerHTML = donutSVG(arr, total, subs);
+
   const subAgg = {};
   data.forEach(o => {
     if(!o.cat || o.cat.indexOf(' / ') < 0) return;
