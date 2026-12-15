@@ -625,7 +625,7 @@ function renderInflation(){
   box.innerHTML = rows.map(r => {
     const col = r.pct > 0 ? 'var(--red)' : (r.pct < 0 ? 'var(--green)' : 'var(--muted)');
     const arrow = r.pct > 0 ? '↑' : (r.pct < 0 ? '↓' : '·');
-    const freq = r.a.nNow === r.a.nOld ? r.a.nOld + ' покупок' : r.a.nOld + ' → ' + r.a.nNow;
+    const freq = r.a.nowN === r.a.oldN ? r.a.oldN + ' покупок' : r.a.oldN + ' → ' + r.a.nowN;
     return `<div class="catline">
       <div><span class="dot" style="background:${catColor(r.k)}"></span>${esc(r.k)}
         <div style="font-size:11px;color:var(--muted);margin-left:18px">${fmt(r.avgOld)} → ${fmt(r.avgNow)} · ${freq}</div>
@@ -923,7 +923,7 @@ function openForm(id){
   kpRender();
   document.getElementById('fAcc').innerHTML = accOptions(o ? o.acc : accs[0].id);
   document.getElementById('fAccTo').innerHTML = accOptions(o && o.accTo ? o.accTo : (accs[1] ? accs[1].id : accs[0].id));
-  setCat(o && o.cat ? o.cat : (cats[opType === 'in' ? 'in' : 'out'][0] || ''));
+  setCat(o && o.cat ? o.cat : '');
   document.getElementById('fDate').value = o ? o.date : TODAY();
   document.getElementById('fNote').value = o ? (o.note || '') : '';
   document.getElementById('bd').classList.add('show');
@@ -933,6 +933,7 @@ function closeForm(){ closeSheet('bd'); }
 function saveOp(){
   const amt = amtValue();
   if(!amt || amt <= 0){ alert('Введите сумму'); return; }
+  if(opType !== 'tr' && !curCat){ alert('Выберите категорию'); return; }
   const acc  = document.getElementById('fAcc').value;
   const accTo = document.getElementById('fAccTo').value;
   if(opType === 'tr' && acc === accTo){ alert('Счёты списания и зачисления должны различаться'); return; }
