@@ -1462,21 +1462,6 @@ function renderReports(){
   });
   document.getElementById('donutBox').innerHTML = donutSVG(arr, total, subs);
 
-  const subAgg = {};
-  data.forEach(o => {
-    if(!o.cat || o.cat.indexOf(' / ') < 0) return;
-    const p = o.cat.split(' / ')[0];
-    (subAgg[p] = subAgg[p] || {})[o.cat] = (subAgg[p][o.cat] || 0) + o.amt;
-  });
-  const subs = [];
-  arr.forEach(d => {
-    const m = subAgg[d.label];
-    if(!m) return;
-    Object.keys(m).sort((a, b) => m[b] - m[a])
-      .forEach(c => subs.push({p: d.label, val: m[c], color: catColor(c)}));
-  });
-  document.getElementById('donutBox').innerHTML = donutSVG(arr, total, subs);
-
   document.getElementById('catList').innerHTML = total
     ? arr.map(d => `<div class="catline"><div><span class="dot" style="background:${d.color}"></span>${esc(d.label)}</div>
         <div><b>${fmt(d.val)}</b><span class="pct">${Math.round(d.val / total * 100)}%</span></div></div>`).join('')
