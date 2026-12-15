@@ -491,6 +491,9 @@ function show(tab){
   const onOps = tab === 'ops';
   document.getElementById('fab').style.display = onOps ? 'flex' : 'none';
   document.getElementById('fsearch').style.display = onOps ? 'flex' : 'none';
+  if(tab === 'rep') renderReports();
+  if(tab === 'an') renderAnalytics();
+
 }
 
 function closeSheet(id){
@@ -1416,7 +1419,6 @@ function renderReports(){
         <div><b>${fmt(d.val)}</b><span class="pct">${Math.round(d.val / total * 100)}%</span></div></div>`).join('')
     : '';
   balChart(balChartMonth());
-  renderAnalytics();
 }
 
 
