@@ -408,10 +408,13 @@ function kpRender(){
   const hasOp = /[+\-−×÷]/.test(calcExpr);
   const r = kpCalc(calcExpr);
   const pretty = t => t.split(/([+\-−×÷])/).map(x => /[+\-−×÷]/.test(x) ? x : grp(x)).join('');
-  if(!calcExpr){ exprLine.textContent = ''; disp.textContent = '0'; }
-  else if(hasOp && r !== null && !/[+\-−×÷]$/.test(calcExpr)){ exprLine.textContent = pretty(calcExpr); disp.textContent = fmt(r); }
-  else { exprLine.textContent = ''; disp.textContent = pretty(calcExpr); }
+  if(!calcExpr){ exprLine.textContent = ''; animNum('fAmt', disp, 0, fmtPlain, 180); }
+  else if(hasOp && r !== null && !/[+\-−×÷]$/.test(calcExpr)){
+    exprLine.textContent = pretty(calcExpr);
+    animNum('fAmt', disp, r, fmt, 200);
+  } else { exprLine.textContent = ''; disp.textContent = pretty(calcExpr); }
 }
+
 
 function amtValue(){
   const r = kpCalc(calcExpr.replace(/[+\-−×÷]$/,''));
@@ -425,6 +428,38 @@ function save(){
 }
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const fmt = n => Math.round(n).toLocaleString('ru-RU') + ' ₽';
+/* Прокрутка цифр: элементы с data-anim и data-val анимируются от прошлого значения */
+const numPrev = {}, numRaf = {};
+const easeOut = p => 1 - Math.pow(1 - p, 3);
+const noMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmtS = n => (n >= 0 ? '+' : '−') + fmt(Math.abs(n));
+const fmtPlain = n => grp(String(n).replace('.', ','));
+function animNum(key, el, val, form, dur){
+  if(!el) return;
+  form = form || fmt;
+  if(numRaf[key]){ cancelAnimationFrame(numRaf[key]); numRaf[key] = null; }
+  const from = numPrev[key];
+  numPrev[key] = val;
+  if(from === undefined || from === val || noMotion || !dur){ el.textContent = form(val); return; }
+  el.textContent = form(from);
+  const t0 = performance.now();
+  const step = now => {
+    const p = Math.min(1, (now - t0) / dur);
+    const v = Math.round((from + (val - from) * easeOut(p)) * 100) / 100;
+    el.textContent = form(v);
+    if(p < 1) numRaf[key] = requestAnimationFrame(step);
+    else { el.textContent = form(val); numRaf[key] = null; }
+  };
+  numRaf[key] = requestAnimationFrame(step);
+}
+function runNumAnims(){
+  document.querySelectorAll('[data-anim]').forEach(el => {
+    const v = parseFloat(el.dataset.val);
+    if(!isNaN(v)) animNum(el.dataset.anim, el, v,
+      el.dataset.form === 'int' ? n => String(Math.round(n)) : undefined, 450);
+  });
+}
+
 function ymd(d){ const p = n => String(n).padStart(2,'0'); return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate()); }
 const TODAY = () => ymd(new Date());
 const isPast = d => d <= TODAY();
@@ -497,7 +532,7 @@ function renderForecast(){
   if(fc && fcPick) fc.value = fcPick;
   const d = (fc && fc.value) || endOfMonth();
   const sum = accs.reduce((s, a) => s + accBalToDate(a, d), 0);
-  document.getElementById('fcVal').textContent = fmt(sum);
+     animNum('fc', document.getElementById('fcVal'), sum);
   const now = accs.reduce((s, a) => s + accBal(a), 0);
   const diff = sum - now;
   const sub = document.getElementById('fcSub');
@@ -520,7 +555,7 @@ function renderAnalytics(){
     const dl = Math.floor(balSum / perDay);
     const until = new Date(Date.now() + dl * 86400000)
       .toLocaleDateString('ru-RU', {day:'numeric', month:'long'});
-    daysHtml = `<div class="fcnum">${dl}</div>
+    daysHtml = `<div class="fcnum" data-anim="days-left" data-val="${dl}" data-form="int">${dl}</div>
       <div class="fcsub">${fmt(perDay)}/день · хватит до ${until}</div>`;
   } else {
     daysHtml = `<div class="fcnum">∞</div>
@@ -760,9 +795,9 @@ function render(){
   const pout = planOps.filter(o => o.type === 'out').reduce((s, o) => s + o.amt, 0);
   document.getElementById('scr-ops').innerHTML =
     `<div class="totals" style="margin-bottom:12px">
-      <div class="in"><span>Доходы, месяц</span><b>${fmt(inSum)}</b></div>
-      <div class="out"><span>Расходы, месяц</span><b>${fmt(outSum)}</b></div>
-      <div><span>Баланс</span><b>${fmt(balSum)}</b></div>
+      <div class="in"><span>Доходы, месяц</span><b data-anim="tot-in" data-val="${inSum}">${fmt(inSum)}</b></div>
+      <div class="out"><span>Расходы, месяц</span><b data-anim="tot-out" data-val="${outSum}">${fmt(outSum)}</b></div>
+      <div><span>Баланс</span><b data-anim="tot-bal" data-val="${balSum}">${fmt(balSum)}</b></div>
     </div>` +
     (planOps.length
       ? `<div class="planhead${plansOpen ? ' open' : ''}" onclick="togglePlans()">
@@ -784,7 +819,7 @@ function render(){
     `<div class="accgrid">` +
     normals.map(a => `<div class="row" onclick="openAcc('${a.id}')">
         <div class="row-main"><div>${esc(a.name)}</div></div>
-        <div class="amt">${fmt(accBal(a))}</div>
+        <div class="amt" data-anim="acc-${a.id}" data-val="${accBal(a)}">${fmt(accBal(a))}</div>
         ${reorderMode ? `<div class="reorder" onclick="event.stopPropagation()">
           <button onclick="moveAcc('${a.id}',-1)">▲</button><button onclick="moveAcc('${a.id}',1)">▼</button>
         </div>` : ''}
@@ -793,8 +828,8 @@ function render(){
     (pigs.length
       ? `<div class="card"><h3>Копилка</h3>` +
         `<div class="pigsum">
-          <div><span>Сумма целей</span><b>${pigGoals ? fmt(pigGoals) : '—'}</b></div>
-          <div><span>Накоплено</span><b>${fmt(pigSaved)}</b></div>
+          <div><span>Сумма целей</span><b data-anim="pig-goals" data-val="${pigGoals}">${pigGoals ? fmt(pigGoals) : '—'}</b></div>
+          <div><span>Накоплено</span><b data-anim="pig-saved" data-val="${pigSaved}">${fmt(pigSaved)}</b></div>
         </div>` +
      pigs.map(a => {
           const bal = accBal(a);
@@ -814,7 +849,7 @@ function render(){
             }
           }
           return `<div class="pigrow" onclick="openAcc('${a.id}')">
-            <div class="pigtop"><div>${esc(a.name)}</div><div class="amt">${fmt(bal)}</div></div>
+            <div class="pigtop"><div>${esc(a.name)}</div><div class="amt" data-anim="pigrow-${a.id}" data-val="${bal}">${fmt(bal)}</div></div>
             ${a.goal > 0
               ? `<div class="pbar"><div class="pfill" style="width:${p.toFixed(1)}%"></div></div>
                  <div class="pigsub">${sub}</div>`
@@ -856,6 +891,7 @@ function render(){
   if(typeof renderBkSeg === 'function') renderBkSeg();
   if(typeof renderSnapList === 'function') renderSnapList();
   if(typeof autoBackup === 'function') autoBackup();
+  runNumAnims();
 }
 
 /* Форма операции */
@@ -1352,8 +1388,8 @@ function renderReports(){
   const inP = ops.filter(o => isPast(o.date) && o.date >= from && o.date <= to && (o.type === 'in' || o.type === 'out'));
   const tIn = inP.filter(o => o.type === 'in').reduce((s, o) => s + o.amt, 0);
   const tOut = inP.filter(o => o.type === 'out').reduce((s, o) => s + o.amt, 0);
-  document.getElementById('rIn').textContent = fmt(tIn);
-  document.getElementById('rOut').textContent = fmt(tOut);
+  animNum('rIn', document.getElementById('rIn'), tIn);
+  animNum('rOut', document.getElementById('rOut'), tOut);
   const diff = tIn - tOut;
   const rd = document.getElementById('rDiff');
   rd.textContent = (diff >= 0 ? '+' : '−') + fmt(Math.abs(diff));
@@ -1420,7 +1456,7 @@ function pigRender(){
   const pct = parseFloat(pigPctExpr.replace(',', '.')) || 0;
   const amt = pendingIn ? Math.round(pendingIn.amt * pct) / 100 : 0;
   document.getElementById('pigPctDisp').textContent = pigPctExpr ? pigPctExpr + '%' : '0%';
-  document.getElementById('pigAmtDisp').textContent = fmt(amt);
+  animNum('pigAmt', document.getElementById('pigAmtDisp'), amt, fmt, 200);
   const pigs = pendingIn ? eligiblePigs(pendingIn.acc) : [];
   const box = document.getElementById('pigBreak');
   if(!pigs.length){ box.innerHTML = '<div class="empty">Счетов копилки нет</div>'; return; }
@@ -1721,7 +1757,7 @@ function makeBackup() {
 function wipeAll(){
   if(!confirm('Стереть ВСЕ данные?\nСчета, операции, категории, копилки и планы будут удалены безвозвратно.')) return;
   if(!confirm('Резервная копия скачана?\nЕсли нет — нажмите «Отмена», скачайте и возвращайтесь.')) return;
-  try{ downloadBackup(); }catch(e){} // имя функции резервной копии из настроек — если она называется иначе, подставьте её
+    try{ makeBackup(); }catch(e){} // имя функции резервной копии из настроек — если она называется иначе, подставьте её
   localStorage.clear();               // чистим хранилище подчистую
   accs = []; ops = [];
   cats = {in: [], out: []};
