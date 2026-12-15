@@ -110,7 +110,7 @@ body { margin:0; font-family:'Onest',-apple-system,sans-serif; background:var(--
   .rep div { flex:1; background:var(--card); border-radius:14px; padding:10px 12px; }
   .rep span { font-size:12px; color:var(--muted); }
   .rep b { display:block; font-size:16px; margin-top:2px; }
-  .donut { width:220px; display:block; margin:6px auto; }
+  .donut { width:180px; display:block; margin:6px auto; }
  .amtdisp{ text-align:center; margin:4px 0 10px; }
 .amtdisp .exprline{ display:block; font-size:14px; color:var(--muted); min-height:18px; }
 .amtdisp b{ font-size:44px; font-weight:700; }
@@ -1325,56 +1325,19 @@ function periodRange(){
   const to = document.getElementById('cTo').value || TODAY();
   return [f <= to ? f : to, f <= to ? to : f];
 }
-function donutSVG(data, total, subs){
+function donutSVG(data, total){
   if(!total) return '<div class="empty">Нет данных за период</div>';
-  const CX = 100, CY = 100, TAU = Math.PI * 2;
-  const R1 = 62, W1 = 44, R2 = 82, W2 = 6;
-  const gap1 = 0.014 * TAU, gap2 = 0.018 * TAU;
-  const pt = (r, a) => [
-    CX + r * Math.cos(a - Math.PI / 2),
-    CY + r * Math.sin(a - Math.PI / 2)
-  ];
-  const seg = (r, w, gap, a0, a1, color, op) => {
-    const span = a1 - a0;
-    const cap = (w / 2) / r;
-    let ww = w, c = cap;
-    if(span < 2 * cap + gap){ /* сегмент мал — сужаем, чтобы концы влезли в свой угол */
-      ww = Math.max(3.5, r * Math.max(span - gap, 0));
-      c = (ww / 2) / r;
-    }
-    const b0 = a0 + gap / 2 + c, b1 = a1 - gap / 2 - c;
-    if(b1 > b0 + 0.004){
-      const p0 = pt(r, b0), p1 = pt(r, b1);
-      const large = (b1 - b0) > Math.PI ? 1 : 0;
-      return `<path d="M${p0[0].toFixed(2)},${p0[1].toFixed(2)} A${r},${r} 0 ${large} 1 ${p1[0].toFixed(2)},${p1[1].toFixed(2)}" fill="none" stroke="${color}" stroke-width="${ww.toFixed(1)}" stroke-linecap="round"${op < 1 ? ` stroke-opacity="${op}"` : ''}/>`;
-    }
-    const pm = pt(r, (a0 + a1) / 2);
-    return `<circle cx="${pm[0].toFixed(2)}" cy="${pm[1].toFixed(2)}" r="${(ww / 2).toFixed(2)}" fill="${color}"${op < 1 ? ` fill-opacity="${op}"` : ''}/>`;
-  };
-  const byParent = {};
-  (subs || []).forEach(s => { (byParent[s.p] = byParent[s.p] || []).push(s); });
-  let off = 0, svg = `<svg viewBox="0 0 200 200" class="donut">`;
+  const R = 70, C = 2 * Math.PI * R;
+  let off = 0, svg = `<svg viewBox="0 0 200 200" class="donut"><circle cx="100" cy="100" r="${R}" fill="none" style="stroke:var(--card2)" stroke-width="26"/>`;
   data.forEach(d => {
-    const span = d.val / total * TAU;
-    const kids = byParent[d.label];
-    const op = kids && kids.length ? 0.45 : 1;
-    svg += seg(R1, W1, gap1, off, off + span, d.color, op);
-    if(kids && kids.length){
-      const s0 = off + gap1 / 2 + 0.008, s1 = off + span - gap1 / 2 - 0.008;
-      let soff = s0;
-      kids.forEach(k => {
-        const kspan = k.val / d.val * (s1 - s0);
-        svg += seg(R2, W2, gap2, soff, soff + kspan, k.color, 1);
-        soff += kspan;
-      });
-    }
-    off += span;
+    const len = d.val / total * C;
+    svg += `<circle cx="100" cy="100" r="${R}" fill="none" stroke="${d.color}" stroke-width="26" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}" transform="rotate(-90 100 100)"/>`;
+    off += len;
   });
-  svg += `<text x="100" y="93" text-anchor="middle" style="fill:var(--muted)" font-size="11">Итого</text>` +
+  svg += `<text x="100" y="93" text-anchor="middle" style="fill:var(--muted)" font-size="11">${repType === 'out' ? 'Расходы' : 'Доходы'}</text>` +
          `<text x="100" y="115" text-anchor="middle" style="fill:var(--text)" font-size="15" font-weight="600">${fmt(total)}</text></svg>`;
   return svg;
 }
-
 function smoothPath(pts){
   if(pts.length < 2) return '';
   if(pts.length === 2) return `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)} L${pts[1][0].toFixed(1)},${pts[1][1].toFixed(1)}`;
@@ -1447,21 +1410,7 @@ function renderReports(){
     .map(([label, val]) => ({label, val, color: catColor(label)}))
     .sort((a, b) => b.val - a.val);
   const total = arr.reduce((s, d) => s + d.val, 0);
-  const subAgg = {};
-  data.forEach(o => {
-    if(!o.cat || o.cat.indexOf(' / ') < 0) return;
-    const p = o.cat.split(' / ')[0];
-    (subAgg[p] = subAgg[p] || {})[o.cat] = (subAgg[p][o.cat] || 0) + o.amt;
-  });
-  const subs = [];
-  arr.forEach(d => {
-    const m = subAgg[d.label];
-    if(!m) return;
-    Object.keys(m).sort((a, b) => m[b] - m[a])
-      .forEach(c => subs.push({p: d.label, val: m[c], color: catColor(c)}));
-  });
-  document.getElementById('donutBox').innerHTML = donutSVG(arr, total, subs);
-
+  document.getElementById('donutBox').innerHTML = donutSVG(arr, total);
   document.getElementById('catList').innerHTML = total
     ? arr.map(d => `<div class="catline"><div><span class="dot" style="background:${d.color}"></span>${esc(d.label)}</div>
         <div><b>${fmt(d.val)}</b><span class="pct">${Math.round(d.val / total * 100)}%</span></div></div>`).join('')
