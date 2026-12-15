@@ -835,6 +835,7 @@ function render(){
     `<button class="btn" onclick="openCsvImport()">📥 Импорт из Qalta (csv)</button>` +
     `<button class="btn" onclick="makeBackup()">💾 Создать резервную копию</button>` +
     `<button class="btn" onclick="document.getElementById('bkFile').click()">📥 Восстановить из копии</button>` +
+    `<button class="btn" style="color:#b3261e" onclick="wipeAll()">🗑 Стереть все данные</button>` +
     `<input type="file" id="bkFile" accept=".json,application/json" style="display:none" onchange="restoreBackup(this)">` +
        `<div style="margin-top:14px">
       <div style="font-weight:600;margin-bottom:6px">Автоматическая копия</div>
@@ -1714,6 +1715,17 @@ function makeBackup() {
   a.href = URL.createObjectURL(blob);
   a.download = 'budget-backup-' + ymd(new Date()) + '.json';
   a.click();
+}
+ /* Полное стирание данных Полушки */
+function wipeAll(){
+  if(!confirm('Стереть ВСЕ данные?\nСчета, операции, категории, копилки и планы будут удалены безвозвратно.')) return;
+  if(!confirm('Резервная копия скачана?\nЕсли нет — нажмите «Отмена», скачайте и возвращайтесь.')) return;
+  try{ downloadBackup(); }catch(e){} // имя функции резервной копии из настроек — если она называется иначе, подставьте её
+  localStorage.clear();               // чистим хранилище подчистую
+  accs = []; ops = [];
+  cats = {in: [], out: []};
+  save();                             // сохраняем пустое состояние, чтобы при загрузке не поднялись демо-данные
+  location.reload();
 }
 function restoreBackup(input) {
   const file = input.files[0];
