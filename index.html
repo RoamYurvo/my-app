@@ -795,6 +795,7 @@ function render(){
   };
   const pastOps = sorted.filter(o => isPast(o.date));
   const planOps = sorted.filter(o => !isPast(o.date));
+  const pin  = planOps.filter(o => o.type === 'in').reduce((s, o) => s + o.amt, 0);
   const pout = planOps.filter(o => o.type === 'out').reduce((s, o) => s + o.amt, 0);
   document.getElementById('scr-ops').innerHTML =
     `<div class="totals" style="margin-bottom:12px">
@@ -805,7 +806,7 @@ function render(){
     (planOps.length
       ? `<div class="planhead${plansOpen ? ' open' : ''}" onclick="togglePlans()">
           <div>📅 Планы · ${planOps.length}</div>
-          <div class="psum">${pout ? '−' + fmt(pout) : ''}</div>
+          <div class="psum">${[pin ? '+' + fmt(pin) : '', pout ? '−' + fmt(pout) : ''].filter(Boolean).join(' · ')}</div>
         </div>` +
         (plansOpen ? groupOf(planOps).map(groupHtml).join('') : '')
       : '') +
