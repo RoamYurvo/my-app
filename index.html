@@ -1060,7 +1060,6 @@ function saveOp(){
   const data = opType === 'tr'
     ? {type: 'tr', amt, acc, accTo, date: document.getElementById('fDate').value || TODAY(), note: document.getElementById('fNote').value.trim()}
     : {type: opType, amt, acc, cat: curCat || (cats[opType === 'in' ? 'in' : 'out'][0] || ''), date: document.getElementById('fDate').value || TODAY(), note: document.getElementById('fNote').value.trim()};
-  if(editId !== null){
   let fuelLinked = null;
   if(editId !== null){
     const i = ops.findIndex(x => x.id === editId);
@@ -1083,6 +1082,7 @@ function saveOp(){
   if(wantPig) openPig(inc);
   else if(opType === 'out' && data.cat === FUEL_CAT && editId === null) openFuel(null, fuelLinked);
 }
+
 function delOp(){
   ops = ops.filter(x => x.id !== editId);
   save(); closeForm(); render();
