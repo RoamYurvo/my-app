@@ -1351,17 +1351,22 @@ function renderCar(){
 /* Топливо: расход и цена километра (метод полного бака) */
 function fuelStats(){
   const fl = fuelLog.filter(f => f.odo).sort((a, b) => a.odo - b.odo);
-  let kmSum = 0, lSum = 0, aSum = 0, pendingL = 0;
-  for(let i = 1; i < fl.length; i++){
-    const km = fl[i].odo - fl[i - 1].odo;
-    if(km <= 0) continue;
-    aSum += fl[i].amt;
-    if(fl[i].full !== false){
-      kmSum += km;
-      lSum += pendingL + fl[i].liters;
-      pendingL = 0;
+  let kmSum = 0, lSum = 0, aSum = 0, pendingL = 0, pendingA = 0, lastFullOdo = null;
+  for(const f of fl){
+    if(f.full !== false){
+      if(lastFullOdo !== null){
+        const km = f.odo - lastFullOdo;
+        if(km > 0){
+          kmSum += km;
+          lSum += pendingL + f.liters;
+          aSum += pendingA + f.amt;
+        }
+      }
+      pendingL = 0; pendingA = 0;
+      lastFullOdo = f.odo;
     } else {
-      pendingL += fl[i].liters;
+      pendingL += f.liters;
+      pendingA += f.amt;
     }
   }
   return {
