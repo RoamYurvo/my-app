@@ -1272,6 +1272,11 @@ function ensureCarCat(){
   if(ch) save();
 }
 function ensureFuelCat(){ ensureCarCat(); }
+ function carOps(){
+  return ops.filter(o => o.type === 'out' && isPast(o.date) &&
+    (o.cat === CAR_CAT || (o.cat || '').startsWith(CAR_CAT + ' / ')));
+}
+
 function openCarForm(){
   if(!accs.length){ alert('Сначала создайте счёт на вкладке «Счета»'); return; }
   ensureCarCat();
