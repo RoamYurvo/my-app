@@ -2346,6 +2346,8 @@ bindHoldDelete('pigBackBtn', pkBack);
 })();
 
 ensureCarCat();
+ document.querySelectorAll('input[type="text"], input[inputmode]')
+  .forEach(i => { i.setAttribute('autocomplete', 'off'); i.setAttribute('autocorrect', 'off'); });
 render();
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>
