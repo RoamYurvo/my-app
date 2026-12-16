@@ -865,14 +865,18 @@ function render(){
       activeDebts.map(a => {
         const bal = accBal(a);
         const owe = Math.max(0, -bal);
-        const taken = ops.filter(o => o.type === 'tr' && o.acc === a.id).reduce((s, o) => s + o.amt, 0);
-        const ret = ops.filter(o => o.type === 'tr' && o.accTo === a.id).reduce((s, o) => s + o.amt, 0);
+const taken = ops.filter(o => o.type === 'tr' && o.acc === a.id && isPast(o.date)).reduce((s, o) => s + o.amt, 0);
+const ret = ops.filter(o => o.type === 'tr' && o.accTo === a.id && isPast(o.date)).reduce((s, o) => s + o.amt, 0);
+const plannedRet = ops.filter(o => o.type === 'tr' && o.accTo === a.id && !isPast(o.date)).reduce((s, o) => s + o.amt, 0);
+const plannedDate = plannedRet
+  ? ops.filter(o => o.type === 'tr' && o.accTo === a.id && !isPast(o.date)).map(o => o.date).sort()[0]
+  : null;
         const prog = taken > 0 ? (ret / taken * 100).toFixed(1) : 0;
         return `<div class="pigrow" onclick="openAcc('${a.id}')">
           <div class="pigtop"><div>${esc(a.name)}</div><div class="amt">${fmt(owe)}</div></div>
           ${taken > 0
             ? `<div class="pbar"><div class="pfill" style="width:${prog}%"></div></div>
-               <div class="pigsub">вернули ${fmt(ret)} из ${fmt(taken)}</div>`
+               <div class="pigsub">вернули ${fmt(ret)} из ${fmt(taken)}${plannedRet > 0 ? ` · ещё ${fmt(plannedRet)} запланировано на ${dayLabel(plannedDate)}` : ''}</div>`
             : `<div class="pigsub">деньги ещё не получены</div>`}
           <div style="display:flex;gap:8px;margin-top:8px">
             <button class="btn" style="margin:0;flex:1;justify-content:center;padding:10px;font-size:14px" onclick="event.stopPropagation();openDebtTransfer('${a.id}',true)">＋ Взять</button>
@@ -1347,13 +1351,18 @@ function renderCar(){
 /* Топливо: расход и цена километра (метод полного бака) */
 function fuelStats(){
   const fl = fuelLog.filter(f => f.odo).sort((a, b) => a.odo - b.odo);
-  let kmSum = 0, lSum = 0, aSum = 0;
+  let kmSum = 0, lSum = 0, aSum = 0, pendingL = 0;
   for(let i = 1; i < fl.length; i++){
     const km = fl[i].odo - fl[i - 1].odo;
     if(km <= 0) continue;
-    kmSum += km;
     aSum += fl[i].amt;
-    if(fl[i].full !== false) lSum += fl[i].liters;
+    if(fl[i].full !== false){
+      kmSum += km;
+      lSum += pendingL + fl[i].liters;
+      pendingL = 0;
+    } else {
+      pendingL += fl[i].liters;
+    }
   }
   return {
     cons: kmSum > 0 && lSum > 0 ? lSum / kmSum * 100 : null,
