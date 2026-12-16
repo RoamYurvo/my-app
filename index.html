@@ -529,7 +529,7 @@ function show(tab){
   document.getElementById('fsearch').style.display = onOps ? 'flex' : 'none';
   if(tab === 'rep') renderReports();
   if(tab === 'an') renderAnalytics();
-  if(tab === 'car') renderCar();
+  if(tab === 'car'){ fuelAllOpen = false; renderCar(); }
 
 }
 
@@ -1301,14 +1301,19 @@ function renderCar(){
       ? `<div class="fcnum">${fs.cons.toFixed(1)}</div>
          <div class="fcsub">л/100 км · цена километра ${fmt(fs.perKm)}</div>`
       : '<div class="hint" style="margin:0">Добавьте две заправки с одометром — посчитаю расход и цену километра. «＋ Трата» записывает деньги, «⛽ Заправка» — литры и пробег</div>') +
-    fills.slice(0, 5).map(f =>
-      `<div class="row" onclick="openFuel(${f.id})">
-        <div class="row-main">
-          <div class="row-top"><div>${dayLabel(f.date)}${f.odo ? ' · ' + Math.round(f.odo).toLocaleString('ru-RU') + ' км' : ''}</div></div>
-          <div class="cat">${String(f.liters).replace('.', ',')} л · ${fmt(f.amt / f.liters)}/л</div>
-        </div>
-        <div class="amt minus">−${fmt(f.amt)}</div>
-      </div>`).join('') +
+fills.slice(0, fuelAllOpen ? fills.length : 3).map(f =>
+  `<div class="row" onclick="openFuel(${f.id})">
+    <div class="row-main">
+      <div class="row-top"><div>${dayLabel(f.date)}${f.odo ? ' · ' + Math.round(f.odo).toLocaleString('ru-RU') + ' км' : ''}</div></div>
+      <div class="cat">${String(f.liters).replace('.', ',')} л · ${fmt(f.amt / f.liters)}/л${f.full === false ? ' · долив' : ''}</div>
+    </div>
+    <div class="amt minus">−${fmt(f.amt)}</div>
+  </div>`).join('') +
+(fills.length > 3
+  ? `<div class="planhead${fuelAllOpen ? ' open' : ''}" onclick="toggleFuelList()">
+      <div>${fuelAllOpen ? 'Свернуть заправки' : '▼ Ещё заправки · ' + (fills.length - 3)}</div>
+    </div>`
+  : '') +
     `</div>` +
     `<div class="card"><h3>Напоминания</h3>` +
     (carRem.length
@@ -1376,6 +1381,11 @@ function fuelStats(){
   };
 }
 let editFuId = null;
+ let fuelAllOpen = false;
+function toggleFuelList(){
+  fuelAllOpen = !fuelAllOpen;
+  renderCar();
+}
 function openFuel(id){
   editFuId = (id === undefined) ? null : id;
   const f = editFuId !== null ? fuelLog.find(x => x.id === editFuId) : null;
