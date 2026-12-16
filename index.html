@@ -361,6 +361,8 @@ input, select { -webkit-user-select:text; user-select:text; }
   <div class="backdrop" id="bdFuel" onclick="if(event.target===this)closeFuel()">
     <div class="sheet">
       <h2>Заправка</h2>
+      <label>Со счёта</label>
+      <select id="fuAcc"></select>
       <label>Дата</label>
       <input id="fuDate" type="date">
       <label>Литры</label>
@@ -1030,6 +1032,7 @@ function accOptions(selId, list){
 }
 function openForm(id){
   if(!accs.length){ alert('Сначала создайте счёт на вкладке «Счета»'); return; }
+  ensureFuelCat();
   editId = (id === undefined) ? null : id;
   const o = editId !== null ? ops.find(x => x.id === editId) : null;
   document.getElementById('fTitle').textContent = o ? 'Редактировать' : 'Новая операция';
@@ -1058,15 +1061,27 @@ function saveOp(){
     ? {type: 'tr', amt, acc, accTo, date: document.getElementById('fDate').value || TODAY(), note: document.getElementById('fNote').value.trim()}
     : {type: opType, amt, acc, cat: curCat || (cats[opType === 'in' ? 'in' : 'out'][0] || ''), date: document.getElementById('fDate').value || TODAY(), note: document.getElementById('fNote').value.trim()};
   if(editId !== null){
+  let fuelLinked = null;
+  if(editId !== null){
     const i = ops.findIndex(x => x.id === editId);
     ops[i] = {id: editId, ...data};
-  } else ops.push({id: Date.now(), ...data});
+    const fl = fuelLog.find(x => x.opId === editId);
+    if(fl){
+      fl.amt = amt; fl.date = data.date;
+      if(data.cat !== FUEL_CAT && confirm('Категория больше не топливная. Удалить связанную запись заправки?'))
+        fuelLog = fuelLog.filter(x => x.id !== fl.id);
+    }
+  } else {
+    fuelLinked = Date.now();
+    ops.push({id: fuelLinked, ...data});
+  }
   save();
   const wantPig = opType === 'in' && editId === null &&
     document.getElementById('fPig').checked && eligiblePigs(acc).length > 0;
   const inc = {acc, amt, date: data.date};
   closeForm(); render();
   if(wantPig) openPig(inc);
+  else if(opType === 'out' && data.cat === FUEL_CAT && editId === null) openFuel(null, fuelLinked);
 }
 function delOp(){
   ops = ops.filter(x => x.id !== editId);
@@ -1241,13 +1256,14 @@ function openDebtTransfer(debtId, take){
 
 /* Машина: страница расходов на автомобиль */
 const CAR_CAT = 'Машина';
-function carOps(){
-  return ops.filter(o => o.type === 'out' && isPast(o.date) &&
-    (o.cat === CAR_CAT || (o.cat || '').startsWith(CAR_CAT + ' / ')));
-}
+const FUEL_CAT = 'Машина / Бензин';
 function ensureCarCat(){
-  if(!cats.out.includes(CAR_CAT)){ cats.out.push(CAR_CAT); save(); }
+  let ch = false;
+  if(!cats.out.includes(CAR_CAT)){ cats.out.push(CAR_CAT); ch = true; }
+  if(!cats.out.includes(FUEL_CAT)){ cats.out.push(FUEL_CAT); ch = true; }
+  if(ch) save();
 }
+function ensureFuelCat(){ ensureCarCat(); }
 function openCarForm(){
   if(!accs.length){ alert('Сначала создайте счёт на вкладке «Счета»'); return; }
   ensureCarCat();
@@ -1386,18 +1402,33 @@ function toggleFuelList(){
   fuelAllOpen = !fuelAllOpen;
   renderCar();
 }
-function openFuel(id){
+let pendingFuelOpId = null;
+function openFuel(id, prefillOpId){
   editFuId = (id === undefined) ? null : id;
+  pendingFuelOpId = prefillOpId || null;
   const f = editFuId !== null ? fuelLog.find(x => x.id === editFuId) : null;
-  document.getElementById('fuDate').value = f ? f.date : TODAY();
+  const linkedOp = f && f.opId ? ops.find(o => o.id === f.opId) : null;
+  const prefOp = !f && pendingFuelOpId ? ops.find(o => o.id === pendingFuelOpId) : null;
+  document.getElementById('fuDate').value = f ? f.date : (prefOp ? prefOp.date : TODAY());
   document.getElementById('fuLiters').value = f ? String(f.liters).replace('.', ',') : '';
-  document.getElementById('fuAmt').value = f ? String(f.amt).replace('.', ',') : '';
+  document.getElementById('fuAmt').value = f ? String(f.amt).replace('.', ',') : (prefOp ? String(prefOp.amt).replace('.', ',') : '');
   document.getElementById('fuOdo').value = f && f.odo ? String(f.odo) : '';
   document.getElementById('fuFull').checked = f ? f.full !== false : true;
+  document.getElementById('fuAcc').innerHTML =
+    accOptions(linkedOp ? linkedOp.acc : (prefOp ? prefOp.acc : (realAccs()[0] || {}).id), realAccs());
   document.getElementById('fuDel').style.display = f ? 'block' : 'none';
   document.getElementById('bdFuel').classList.add('show');
 }
 function closeFuel(){ closeSheet('bdFuel'); editFuId = null; }
+function createFuelOp(data, accId){
+  const acc = accId || (realAccs()[0] || {}).id;
+  if(!acc) return null;
+  const op = {id: Date.now(), type: 'out', amt: data.amt, acc,
+    cat: FUEL_CAT, date: data.date,
+    note: 'Заправка ' + String(data.liters).replace('.', ',') + ' л'};
+  ops.push(op);
+  return op.id;
+}
 function saveFuel(){
   const liters = parseFloat(document.getElementById('fuLiters').value.replace(',', '.'));
   const amt = parseFloat(document.getElementById('fuAmt').value.replace(',', '.'));
@@ -1408,13 +1439,24 @@ function saveFuel(){
   const data = {date, liters, amt, odo: isNaN(odoV) ? null : odoV, full: document.getElementById('fuFull').checked};
   if(editFuId !== null){
     const i = fuelLog.findIndex(x => x.id === editFuId);
-    fuelLog[i] = {id: editFuId, ...data};
-  } else fuelLog.push({id: Date.now(), ...data});
-  save(); closeFuel(); renderCar();
+    fuelLog[i] = {id: editFuId, opId: fuelLog[i].opId, ...data};
+    const linked = ops.find(o => o.id === fuelLog[i].opId);
+    if(linked){ linked.amt = amt; linked.date = date; }
+    else fuelLog[i].opId = createFuelOp(data, document.getElementById('fuAcc').value);
+  } else if(pendingFuelOpId){
+    fuelLog.push({id: Date.now(), opId: pendingFuelOpId, ...data});
+  } else {
+    fuelLog.push({id: Date.now(), opId: createFuelOp(data, document.getElementById('fuAcc').value), ...data});
+  }
+  pendingFuelOpId = null;
+  save(); closeFuel(); render(); renderCar();
 }
 function delFuel(){
+  const f = fuelLog.find(x => x.id === editFuId);
+  if(f && f.opId && confirm('Удалить также связанную операцию на ' + fmt(f.amt) + '?'))
+    ops = ops.filter(o => o.id !== f.opId);
   fuelLog = fuelLog.filter(x => x.id !== editFuId);
-  save(); closeFuel(); renderCar();
+  save(); closeFuel(); render(); renderCar();
 }
 /* Напоминания по машине */
 function shiftMonths(iso, n){
