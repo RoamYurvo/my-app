@@ -1270,7 +1270,7 @@ function openDebtTransfer(debtId, take){
 /* Машина: страница расходов на автомобиль */
 const CAR_CAT = 'Машина';
 const FUEL_CAT = 'Машина / Бензин';
-const CAR_SUBS = ['Бензин', 'Обслуживание', 'Налоги', 'Страховка', 'Мойка', 'Штрафы'];
+const CAR_SUBS = ['Бензин', 'Обслуживание', 'Налоги', 'Страховка', 'Мойка', 'Штраф'];
 function ensureCarCat(){
   let ch = false;
   if(!cats.out.includes(CAR_CAT)){ cats.out.push(CAR_CAT); ch = true; }
@@ -1278,13 +1278,20 @@ function ensureCarCat(){
     const full = CAR_CAT + ' / ' + s;
     if(!cats.out.includes(full)){ cats.out.push(full); ch = true; }
   });
+  /* дубль «Машина / Штрафы» переносим в ваш «Машина / Штраф» */
+  if(cats.out.includes('Машина / Штрафы')){
+    if(!cats.out.includes('Машина / Штраф')) cats.out.push('Машина / Штраф');
+    cats.out = cats.out.filter(c => c !== 'Машина / Штрафы');
+    ops.forEach(o => { if(o.cat === 'Машина / Штрафы') o.cat = 'Машина / Штраф'; });
+    ch = true;
+  }
   if(ch) save();
 }
 
 function ensureFuelCat(){ ensureCarCat(); }
- function carOps(){
+function carOps(){
   return ops.filter(o => o.type === 'out' && isPast(o.date) &&
-    (o.cat === CAR_CAT || (o.cat || '').startsWith(CAR_CAT + ' / ')));
+    (o.cat === CAR_CAT || (o.cat || '').startsWith(CAR_CAT + ' / ') || o.cat === 'Автокредит'));
 }
 
 function openCarForm(){
@@ -1316,7 +1323,7 @@ if(creditAccs.length){
   const avg = mk.length ? Math.round(mk.reduce((s, k) => s + byMonth[k], 0) / mk.length) : 0;
   const byCat = {};
   all.filter(o => o.date.startsWith(m)).forEach(o => {
-    const k = (o.cat || CAR_CAT).split(' / ')[1] || 'Прочее';
+    const k = o.cat === 'Автокредит' ? 'Автокредит' : ((o.cat || CAR_CAT).split(' / ')[1] || 'Прочее');
     byCat[k] = (byCat[k] || 0) + o.amt;
   });
   const rows = Object.entries(byCat)
