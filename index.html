@@ -1092,9 +1092,14 @@ function saveOp(){
 }
 
 function delOp(){
+  const fl = fuelLog.find(x => x.opId === editId);
+  if(fl && confirm('Удалить также запись заправки из журнала топлива?'))
+    fuelLog = fuelLog.filter(x => x.id !== fl.id);
   ops = ops.filter(x => x.id !== editId);
   save(); closeForm(); render();
+  if(fl) renderCar();
 }
+
 function quickAddCat(){
   const inp = document.getElementById('fCatSearch');
   const def = inp ? inp.value.trim() : '';
