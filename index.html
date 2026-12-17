@@ -712,7 +712,7 @@ function renderPayday(){
     (pNet < 0 ? `<div class="catline"><div>Запланировано до зарплаты</div><b>−${fmt(-pNet)}</b></div>` : '') +
     (bEnd < 0 || minB < 0
       ? `<div class="hint" style="margin-top:6px">Разрыв ${dayLabel(firstNeg)}: сдвиньте операцию за этот день на дату после зарплаты — прогноз пересчитается</div>` : '') +
-    `<div class="hint" style="margin:6px 0 0">День зарплаты: ${getPayday()} · <span style="text-decoration:underline;cursor:pointer" onclick="setPayday()">изменить</span></div>`;
+    `<div class="hint" style="margin:6px 0 0">День зарплаты: ${getPaydays()} · <span style="text-decoration:underline;cursor:pointer" onclick="setPayday()">изменить</span></div>`;
 }
 
 function renderAnalytics(){
