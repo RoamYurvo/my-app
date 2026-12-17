@@ -668,17 +668,42 @@ function spendRate(){
     .reduce((s, o) => s + o.amt, 0);
   return out30 / 30;
 }
+/* Темп для прогноза: сначала пробуем аналогичный отрезок прошлого цикла
+   (те же дни до зарплаты), иначе — среднее за 30 дней */
+function cycleRate(days, pd){
+  const ids = accs.filter(a => !a.isDebt && !a.isPig).map(a => a.id);
+  const outIn = (from, to) =>
+    ops.filter(o => o.type === 'out' && isPast(o.date) && o.date >= from && o.date <= to && ids.includes(o.acc))
+      .reduce((s, o) => s + o.amt, 0);
+  const pds = getPaydays();
+  if(pds){
+    const cands = [];
+    for(let m = 0; m < 4; m++){
+      const base = new Date();
+      base.setDate(1); base.setMonth(base.getMonth() - m);
+      pds.forEach(p => {
+        const dim = new Date(base.getFullYear(), base.getMonth() + 1, 0).getDate();
+        const e = prevWorkday(new Date(base.getFullYear(), base.getMonth(), Math.min(p, dim)));
+        if(ymd(e) <= TODAY()) cands.push(ymd(e));
+      });
+    }
+    const uniq = [...new Set(cands)].sort().reverse();
+    if(uniq.length >= 2){
+      const prevPay = uniq[0];
+      const from = ymd(new Date(new Date(prevPay + 'T12:00:00').getTime() - days * 86400000));
+      const to = ymd(new Date(new Date(prevPay + 'T12:00:00').getTime() - 86400000));
+      const s = outIn(from, to);
+      if(s > 0) return s / days;
+    }
+  }
+  return spendRate();
+}
 function renderPayday(){
   const box = document.getElementById('payBody');
   if(!box) return;
   if(!getPaydays()){
-  box.innerHTML =
-    `<div class="fcnum" style="color:${col}">${bEnd >= 0 && minB >= 0 ? fmt(bEnd) : '−' + fmt(-Math.min(bEnd, minB))}</div>` +
-    `<div class="fcsub">до зарплаты ${plural(days, ['день', 'дня', 'дней'])} · ${sub}</div>` +
-    (pNet < 0 ? `<div class="catline"><div>Запланировано до зарплаты</div><b>−${fmt(-pNet)}</b></div>` : '') +
-    (bEnd < 0 || minB < 0
-      ? `<div class="hint" style="margin-top:6px">Разрыв ${dayLabel(firstNeg)}: сдвиньте операцию за этот день на дату после зарплаты — прогноз пересчитается</div>` : '') +
-    `<div class="hint" style="margin:6px 0 0">Дни зарплаты: ${getPaydays().join(' и ')} · <span style="text-decoration:underline;cursor:pointer" onclick="setPayday()">изменить</span></div>`;
+    box.innerHTML = '<button class="btn" style="margin:0" onclick="setPayday()">Указать день зарплаты</button>' +
+      '<div class="hint" style="margin-top:6px">Если в «Зарплате» уже есть хотя бы две прошедшие операции — подхвачу дни автоматически</div>';
     return;
   }
   const pd = nextPayday();
@@ -686,7 +711,7 @@ function renderPayday(){
   const avail = availableNow();
   const byDay = planEffect();
   const pNet = Object.values(byDay).reduce((s, v) => s + v, 0);
-  const rate = spendRate();
+  const rate = cycleRate(days, pd);
   let b = avail, minB = avail, firstNeg = null;
   const d0 = new Date(TODAY() + 'T12:00:00');
   for(let i = 1; i <= days; i++){
@@ -697,6 +722,7 @@ function renderPayday(){
   }
   const bEnd = avail + pNet - rate * days;
   const safeRate = Math.max(0, Math.floor((avail + pNet) / days));
+  const planOpAtBreak = firstNeg && Object.keys(byDay).some(ds => ds <= firstNeg && byDay[ds] < 0);
   let col, sub;
   if(bEnd >= 0 && minB >= 0){
     const tight = bEnd < 2 * rate;
@@ -704,15 +730,20 @@ function renderPayday(){
     sub = 'к зарплате останется ~' + fmt(bEnd) + ' · свободно ~' + fmt(rate) + '/день';
   } else {
     col = 'var(--red)';
-    sub = 'деньги кончатся ' + dayLabel(firstNeg) + ' · безопасный темп ~' + fmt(safeRate) + '/день';
+    sub = 'при таком темпе к зарплате не хватит ~' + fmt(-bEnd) +
+      ' · безопасный темп ~' + fmt(safeRate) + '/день';
   }
   box.innerHTML =
     `<div class="fcnum" style="color:${col}">${bEnd >= 0 && minB >= 0 ? fmt(bEnd) : '−' + fmt(-Math.min(bEnd, minB))}</div>` +
-    `<div class="fcsub">${sub}</div>` +
+    `<div class="fcsub">до зарплаты ${plural(days, ['день', 'дня', 'дней'])} · ${sub}</div>` +
+    `<div class="catline"><div>Обычный темп</div><b>~${fmt(rate)}/день</b></div>` +
     (pNet < 0 ? `<div class="catline"><div>Запланировано до зарплаты</div><b>−${fmt(-pNet)}</b></div>` : '') +
-    (bEnd < 0 || minB < 0
-      ? `<div class="hint" style="margin-top:6px">Разрыв ${dayLabel(firstNeg)}: сдвиньте операцию за этот день на дату после зарплаты — прогноз пересчитается</div>` : '') +
-    `<div class="hint" style="margin:6px 0 0">День зарплаты: ${getPaydays()} · <span style="text-decoration:underline;cursor:pointer" onclick="setPayday()">изменить</span></div>`;
+    ((bEnd < 0 || minB < 0)
+      ? (planOpAtBreak
+          ? `<div class="hint" style="margin-top:6px">Разрыв ${dayLabel(firstNeg)}: сдвиньте операцию за этот день на дату после зарплаты — прогноз пересчитается</div>`
+          : `<div class="hint" style="margin-top:6px">Разрыв ${dayLabel(firstNeg)} — не из-за планов: темп выше доступного. Варианты: тратить ближе к ${fmt(safeRate)}/день или отложить часть трат на следующий цикл</div>`)
+      : '') +
+    `<div class="hint" style="margin:6px 0 0">Дни зарплаты: ${getPaydays().join(' и ')} · <span style="text-decoration:underline;cursor:pointer" onclick="setPayday()">изменить</span></div>`;
 }
 
 function renderAnalytics(){
