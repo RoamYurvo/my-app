@@ -670,6 +670,9 @@ function spendRate(){
 }
 /* Темп для прогноза: сначала пробуем аналогичный отрезок прошлого цикла
    (те же дни до зарплаты), иначе — среднее за 30 дней */
+/* Темп для прогноза: сначала пробуем аналогичный отрезок прошлого цикла
+   (те же дни до зарплаты), иначе — среднее за 30 дней */
+let rateWin = null;
 function cycleRate(days, pd){
   const ids = accs.filter(a => !a.isDebt && !a.isPig).map(a => a.id);
   const outIn = (from, to) =>
@@ -693,26 +696,22 @@ function cycleRate(days, pd){
       const from = ymd(new Date(new Date(prevPay + 'T12:00:00').getTime() - days * 86400000));
       const to = ymd(new Date(new Date(prevPay + 'T12:00:00').getTime() - 86400000));
       const s = outIn(from, to);
-      if(s > 0) return s / days;
+      if(s > 0){ rateWin = from + ' — ' + to; return s / days; }
     }
   }
+  rateWin = null;
   return spendRate();
+}
+function togglePayCalc(){
+  const el = document.getElementById('payCalc');
+  if(el) el.style.display = el.style.display === 'none' ? 'block' : 'none';
 }
 function renderPayday(){
   const box = document.getElementById('payBody');
   if(!box) return;
   if(!getPaydays()){
-  const parts =
-    `<div class="catline"><div>Доступно сейчас</div><b>${fmt(avail)}</b></div>` +
-    `<div class="catline"><div>План до зарплаты</div><b>${pNet >= 0 ? '+' : '−'}${fmt(Math.abs(pNet))}</b></div>` +
-    `<div class="catline"><div>Темп × ${days} дн. (история 2–13 дек. аналог.)</div><b>−${fmt(rate * days)}</b></div>` +
-    `<div class="catline"><div>Итог к зарплате</div><b>${fmt(bEnd)}</b></div>`;
-  box.innerHTML =
-    `<div class="fcnum" style="color:${col}">${bEnd >= 0 && minB >= 0 ? fmt(bEnd) : '−' + fmt(-Math.min(bEnd, minB))}</div>` +
-    `<div class="fcsub">до зарплаты ${plural(days, ['день', 'дня', 'дней'])} · ${sub}</div>` +
-    `<div class="planhead" onclick="this.nextElementSibling.classList.toggle('open')" style="cursor:pointer"><div>🧮 Как посчитано</div></div><div style="display:none">${parts}</div>` +
-    (pNet < 0 ? `<div class="catline"><div>Запланировано до зарплаты</div><b>−${fmt(-pNet)}</b></div>` : '') +
-    /* ...остальное как было... */
+    box.innerHTML = '<button class="btn" style="margin:0" onclick="setPayday()">Указать день зарплаты</button>' +
+      '<div class="hint" style="margin-top:6px">Если в «Зарплате» уже есть хотя бы две прошедшие операции — подхвачу дни автоматически</div>';
     return;
   }
   const pd = nextPayday();
@@ -742,10 +741,16 @@ function renderPayday(){
     sub = 'при таком темпе к зарплате не хватит ~' + fmt(-bEnd) +
       ' · безопасный темп ~' + fmt(safeRate) + '/день';
   }
+  const parts =
+    `<div class="catline"><div>Доступно сейчас</div><b>${fmt(avail)}</b></div>` +
+    `<div class="catline"><div>План до зарплаты</div><b>${pNet >= 0 ? '+' : '−'}${fmt(Math.abs(pNet))}</b></div>` +
+    `<div class="catline"><div>Темп × ${days} дн.${rateWin ? ' · окно ' + rateWin : ''}</div><b>−${fmt(rate * days)}</b></div>` +
+    `<div class="catline"><div>Итог к зарплате</div><b>${fmt(bEnd)}</b></div>`;
   box.innerHTML =
     `<div class="fcnum" style="color:${col}">${bEnd >= 0 && minB >= 0 ? fmt(bEnd) : '−' + fmt(-Math.min(bEnd, minB))}</div>` +
     `<div class="fcsub">до зарплаты ${plural(days, ['день', 'дня', 'дней'])} · ${sub}</div>` +
-    `<div class="catline"><div>Обычный темп</div><b>~${fmt(rate)}/день</b></div>` +
+    `<div class="planhead" onclick="togglePayCalc()"><div>🧮 Как посчитано</div></div>` +
+    `<div id="payCalc" style="display:none">${parts}</div>` +
     (pNet < 0 ? `<div class="catline"><div>Запланировано до зарплаты</div><b>−${fmt(-pNet)}</b></div>` : '') +
     ((bEnd < 0 || minB < 0)
       ? (planOpAtBreak
