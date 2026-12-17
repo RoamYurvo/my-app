@@ -598,36 +598,41 @@ function setFcDate(v){ fcPick = v; renderForecast(); }
 function availableNow(){
   return accs.filter(a => !a.isDebt && !a.isPig).reduce((s, a) => s + accBal(a), 0);
 }
-function getPayday(){
-  let v = localStorage.getItem('payday');
-  if(v) return parseInt(v, 10);
+function getPaydays(){
+  const v = localStorage.getItem('payday');
+  if(v){
+    const pds = v.split(',').map(x => parseInt(x, 10)).filter(n => n >= 1 && n <= 31);
+    return pds.length ? [...new Set(pds)].sort((a, b) => a - b) : null;
+  }
+  /* автоопределение: у «Зарплаты» ищем до двух самых частых дней месяца */
   const sal = ops.filter(o => o.type === 'in' && isPast(o.date) && (o.cat || '') === 'Зарплата');
-  if(sal.length >= 2){
-    const cnt = {};
-    sal.forEach(o => { const d = parseInt(o.date.slice(8, 10), 10); cnt[d] = (cnt[d] || 0) + 1; });
-    const best = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
-    localStorage.setItem('payday', best[0]);
-    return parseInt(best[0], 10);
+  const cnt = {};
+  sal.forEach(o => { const d = parseInt(o.date.slice(8, 10), 10); cnt[d] = (cnt[d] || 0) + 1; });
+  const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]).filter(e => e[1] >= 2).slice(0, 2);
+  if(top.length){
+    const pds = top.map(e => parseInt(e[0], 10)).sort((a, b) => a - b);
+    localStorage.setItem('payday', pds.join(','));
+    return pds;
   }
   return null;
 }
 function setPayday(){
-  const v = prompt('День зарплаты — число месяца (1–31):', localStorage.getItem('payday') || '');
+  const v = prompt('Дни зарплаты через запятую — число месяца (1–31).\nНапример: 10, 25', localStorage.getItem('payday') || '');
   if(v === null) return;
-  const n = parseInt(v, 10);
-  if(isNaN(n) || n < 1 || n > 31){ alert('Введите число от 1 до 31'); return; }
-  localStorage.setItem('payday', String(n));
+  const pds = [...new Set(v.split(/[,\s]+/).map(x => parseInt(x, 10)).filter(n => n >= 1 && n <= 31))].sort((a, b) => a - b);
+  if(!pds.length){ alert('Введите хотя бы одно число от 1 до 31'); return; }
+  localStorage.setItem('payday', pds.join(','));
   renderPayday();
 }
 function nextPayday(){
-  const pd = getPayday();
-  if(!pd) return null;
+  const pds = getPaydays();
+  if(!pds) return null;
   const t = new Date();
-  const dim = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate();
-  const dThis = new Date(t.getFullYear(), t.getMonth(), Math.min(pd, dim));
-  if(ymd(dThis) > TODAY()) return ymd(dThis);
-  const nDim = new Date(t.getFullYear(), t.getMonth() + 2, 0).getDate();
-  return ymd(new Date(t.getFullYear(), t.getMonth() + 1, Math.min(pd, nDim)));
+  for(let i = 0; i <= 62; i++){
+    const d = new Date(t.getFullYear(), t.getMonth(), t.getDate() + i);
+    if(pds.includes(d.getDate()) && ymd(d) > TODAY()) return ymd(d);
+  }
+  return null;
 }
 
 function planEffect(){
@@ -660,9 +665,14 @@ function spendRate(){
 function renderPayday(){
   const box = document.getElementById('payBody');
   if(!box) return;
-  if(!getPayday()){
-    box.innerHTML = '<button class="btn" style="margin:0" onclick="setPayday()">Указать день зарплаты</button>' +
-      '<div class="hint" style="margin-top:6px">Если в «Зарплате» уже есть хотя бы две прошедшие операции — подхвачу день автоматически</div>';
+  if(!getPaydays()){
+  box.innerHTML =
+    `<div class="fcnum" style="color:${col}">${bEnd >= 0 && minB >= 0 ? fmt(bEnd) : '−' + fmt(-Math.min(bEnd, minB))}</div>` +
+    `<div class="fcsub">до зарплаты ${plural(days, ['день', 'дня', 'дней'])} · ${sub}</div>` +
+    (pNet < 0 ? `<div class="catline"><div>Запланировано до зарплаты</div><b>−${fmt(-pNet)}</b></div>` : '') +
+    (bEnd < 0 || minB < 0
+      ? `<div class="hint" style="margin-top:6px">Разрыв ${dayLabel(firstNeg)}: сдвиньте операцию за этот день на дату после зарплаты — прогноз пересчитается</div>` : '') +
+    `<div class="hint" style="margin:6px 0 0">Дни зарплаты: ${getPaydays().join(' и ')} · <span style="text-decoration:underline;cursor:pointer" onclick="setPayday()">изменить</span></div>`;
     return;
   }
   const pd = nextPayday();
