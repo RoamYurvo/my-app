@@ -337,13 +337,6 @@ label { color:#6d7278; text-transform:uppercase; font-size:11px; letter-spacing:
 }
 #tip.below::after { top:100%;  border-top-color:#3c4048; }
 #tip.above::after { bottom:100%; border-bottom-color:#3c4048; }
-/* Чипы подсказок: плавающий слой — раскладку не двигают */
-.sheet { position:relative; }
-#amtHints {
-  position:absolute; left:16px; right:16px; z-index:15;
-  pointer-events:none;
-}
-#amtHints .hintchip { pointer-events:auto; }
 
 </style>
 </head>
@@ -664,9 +657,57 @@ function renderAmtHints(){
   const box = document.getElementById('amtHints');
   if(!box) return;
   box.innerHTML = '';
-  const disp = document.querySelector('#bd .amtdisp');
-  if(disp) box.style.top = (disp.offsetTop + disp.offsetHeight + 10) + 'px';
   hintShown = null;
+  if(editId !== null || opType === 'tr' || hintUsed || curCat || accTouched) return;
+  if(!/^\d+(,\d*)?$/.test(calcExpr)) return;
+  const amt = Number(calcExpr.replace(',', '.'));
+  if(!amt) return;
+  const from = ymd(new Date(Date.now() - HINT_WIN * 86400000));
+  const ids = realAccs().map(a => a.id);
+  const exact = {}, fuzzy = {};
+  ops.forEach(o => {
+    if(o.type !== opType || o.cat === 'Adjustment' || o.date < from || !ids.includes(o.acc)) return;
+    const k = o.cat + '|' + o.acc;
+    if(o.amt === amt){ (exact[k] = exact[k] || {cat: o.cat, acc: o.acc, n: 0, typ: amt}); exact[k].n++; }
+    if(Math.abs(o.amt - amt) <= amt * 0.25){
+      const f = (fuzzy[k] = fuzzy[k] || {cat: o.cat, acc: o.acc, n: 0, amts: []});
+      f.n++; f.amts.push(o.amt);
+    }
+  });
+  let picked = Object.values(exact).filter(x => x.n >= HINT_MIN && !hintMuted(x.cat + '|' + x.acc))
+    .sort((a, b) => b.n - a.n).slice(0, 2);
+  const isFuzzy = picked.length === 0;
+  if(isFuzzy){
+    const cand = Object.values(fuzzy).filter(x => x.n >= HINT_MIN_FUZZ && !hintMuted(x.cat + '|' + x.acc))
+      .sort((a, b) => b.n - a.n).slice(0, 2);
+    cand.forEach(x => { x.amts.sort((p, q) => p - q); x.typ = x.amts[Math.floor(x.amts.length / 2)]; });
+    picked = cand;
+  }
+  if(picked.length) hintShown = picked[0].cat + '|' + picked[0].acc;
+  picked.forEach(x => {
+    const k = x.cat + '|' + x.acc;
+    const col = catColor(x.cat);
+    const el = document.createElement('div');
+    el.className = 'hintchip' + (isFuzzy ? ' fuzzy' : '');
+    const dot = document.createElement('span'); dot.className = 'hdot'; dot.style.background = col;
+    const nm = document.createElement('span'); nm.className = 'hname';
+    nm.textContent = x.cat + ' · ' + accName(x.acc);
+    const st = document.createElement('span'); st.className = 'hstat';
+    st.textContent = (isFuzzy ? 'обычно ~' + fmt(x.typ) : fmt(amt) + ' ₽') + ' · ' + plural(x.n, ['раз', 'раза', 'раз']);
+    const xx = document.createElement('span'); xx.className = 'hx'; xx.textContent = '✕';
+    xx.onclick = ev => { ev.stopPropagation(); hintMuteNow(k); el.remove(); };
+    el.onclick = () => {
+      hintUsed = true;
+      setCat(x.cat);
+      const sel = document.getElementById('fAcc');
+      if(sel) sel.value = x.acc;
+      updatePigChk();
+      renderAmtHints();
+    };
+    el.appendChild(dot); el.appendChild(nm); el.appendChild(st); el.appendChild(xx);
+    box.appendChild(el);
+  });
+}
 function save(){
   localStorage.setItem('ops', JSON.stringify(ops));
   localStorage.setItem('accs', JSON.stringify(accs));
