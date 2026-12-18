@@ -321,6 +321,30 @@ label { color:#6d7278; text-transform:uppercase; font-size:11px; letter-spacing:
 .hintchip .hname { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .hintchip .hstat { font-size:12px; color:#5b7cab; white-space:nowrap; }
 .hintchip .hx { padding:2px 8px; color:#7a8aa3; font-size:15px; }
+/* Всплывающая подсказка — отдельный слой, раскладку не двигает */
+#tip {
+  position:fixed; display:none; z-index:9999;
+  max-width:70%; padding:7px 12px;
+  font-size:13px; line-height:1.35; color:#fff; text-align:center;
+  background:linear-gradient(#4a4f58, #3c4048);
+  border:1px solid rgba(255,255,255,.25); border-radius:8px;
+  box-shadow:0 2px 8px rgba(0,0,0,.5);
+  pointer-events:none;
+}
+#tip::after {
+  content:''; position:absolute; left:50%; margin-left:-6px;
+  border:6px solid transparent;
+}
+#tip.below::after { top:100%;  border-top-color:#3c4048; }
+#tip.above::after { bottom:100%; border-bottom-color:#3c4048; }
+/* Чипы подсказок: плавающий слой — раскладку не двигают */
+.sheet { position:relative; }
+#amtHints {
+  position:absolute; left:16px; right:16px; z-index:15;
+  pointer-events:none;
+}
+#amtHints .hintchip { pointer-events:auto; }
+
 </style>
 </head>
 <body>
@@ -640,57 +664,9 @@ function renderAmtHints(){
   const box = document.getElementById('amtHints');
   if(!box) return;
   box.innerHTML = '';
+  const disp = document.querySelector('#bd .amtdisp');
+  if(disp) box.style.top = (disp.offsetTop + disp.offsetHeight + 10) + 'px';
   hintShown = null;
-  if(editId !== null || opType === 'tr' || hintUsed || curCat || accTouched) return;
-  if(!/^\d+(,\d*)?$/.test(calcExpr)) return;
-  const amt = Number(calcExpr.replace(',', '.'));
-  if(!amt) return;
-  const from = ymd(new Date(Date.now() - HINT_WIN * 86400000));
-  const ids = realAccs().map(a => a.id);
-  const exact = {}, fuzzy = {};
-  ops.forEach(o => {
-    if(o.type !== opType || o.cat === 'Adjustment' || o.date < from || !ids.includes(o.acc)) return;
-    const k = o.cat + '|' + o.acc;
-    if(o.amt === amt){ (exact[k] = exact[k] || {cat: o.cat, acc: o.acc, n: 0, typ: amt}); exact[k].n++; }
-    if(Math.abs(o.amt - amt) <= amt * 0.25){
-      const f = (fuzzy[k] = fuzzy[k] || {cat: o.cat, acc: o.acc, n: 0, amts: []});
-      f.n++; f.amts.push(o.amt);
-    }
-  });
-  let picked = Object.values(exact).filter(x => x.n >= HINT_MIN && !hintMuted(x.cat + '|' + x.acc))
-    .sort((a, b) => b.n - a.n).slice(0, 2);
-  const isFuzzy = picked.length === 0;
-  if(isFuzzy){
-    const cand = Object.values(fuzzy).filter(x => x.n >= HINT_MIN_FUZZ && !hintMuted(x.cat + '|' + x.acc))
-      .sort((a, b) => b.n - a.n).slice(0, 2);
-    cand.forEach(x => { x.amts.sort((p, q) => p - q); x.typ = x.amts[Math.floor(x.amts.length / 2)]; });
-    picked = cand;
-  }
-  if(picked.length) hintShown = picked[0].cat + '|' + picked[0].acc;
-  picked.forEach(x => {
-    const k = x.cat + '|' + x.acc;
-    const col = catColor(x.cat);
-    const el = document.createElement('div');
-    el.className = 'hintchip' + (isFuzzy ? ' fuzzy' : '');
-    const dot = document.createElement('span'); dot.className = 'hdot'; dot.style.background = col;
-    const nm = document.createElement('span'); nm.className = 'hname';
-    nm.textContent = x.cat + ' · ' + accName(x.acc);
-    const st = document.createElement('span'); st.className = 'hstat';
-    st.textContent = (isFuzzy ? 'обычно ~' + fmt(x.typ) : fmt(amt) + ' ₽') + ' · ' + plural(x.n, ['раз', 'раза', 'раз']);
-    const xx = document.createElement('span'); xx.className = 'hx'; xx.textContent = '✕';
-    xx.onclick = ev => { ev.stopPropagation(); hintMuteNow(k); el.remove(); };
-    el.onclick = () => {
-      hintUsed = true;
-      setCat(x.cat);
-      const sel = document.getElementById('fAcc');
-      if(sel) sel.value = x.acc;
-      updatePigChk();
-      renderAmtHints();
-    };
-    el.appendChild(dot); el.appendChild(nm); el.appendChild(st); el.appendChild(xx);
-    box.appendChild(el);
-  });
-}
 function save(){
   localStorage.setItem('ops', JSON.stringify(ops));
   localStorage.setItem('accs', JSON.stringify(accs));
@@ -2738,6 +2714,32 @@ ensureCarCat();
   .forEach(i => { i.setAttribute('autocomplete', 'off'); i.setAttribute('autocorrect', 'off'); });
 render();
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+// Плавающая подсказка: элемент должен иметь атрибут data-tip="текст"
+(function(){
+  var tip=document.createElement('div'); tip.id='tip'; document.body.appendChild(tip);
+  var hideT=null;
+
+  function show(el){
+    clearTimeout(hideT);
+    tip.textContent=el.getAttribute('data-tip')||'';
+    if(!tip.textContent) return;
+    tip.style.display='block';
+    var r=el.getBoundingClientRect(),
+        tw=tip.offsetWidth, th=tip.offsetHeight,
+        x=Math.min(Math.max(r.left+r.width/2-tw/2, 6), window.innerWidth-tw-6),
+        below=r.bottom+th+16 < window.innerHeight;
+    tip.className=below?'below':'above';
+    tip.style.left=x+'px';
+    tip.style.top=(below? r.bottom+10 : r.top-th-10)+'px';
+    hideT=setTimeout(hide, 2500);
+  }
+  function hide(){ tip.style.display='none'; }
+
+  document.addEventListener('touchstart', function(e){
+    var el=e.target.closest('[data-tip]');
+    if(el){ show(el); } else { hide(); }
+  }, {passive:true});
+})();
 </script>
 </body>
 </html>
