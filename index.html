@@ -985,62 +985,7 @@ function renderPayday(){
     '<div id="payCalc" style="display:none">' + parts + '</div>' +
     '<div class="hint" style="margin:6px 0 0">Дни зарплаты: ' + getPaydays().join(' и ') + ' · <span style="text-decoration:underline;cursor:pointer" onclick="setPayday()">изменить</span></div>';
 }
-function renderPayday(){
-  const box = document.getElementById('payBody');
-  if(!box) return;
-  if(!getPaydays()){
-  const parts =
-    `<div class="catline"><div>Доступно сейчас</div><b>${fmt(avail)}</b></div>` +
-    `<div class="catline"><div>План до зарплаты</div><b>${pNet >= 0 ? '+' : '−'}${fmt(Math.abs(pNet))}</b></div>` +
-    `<div class="catline"><div>Темп × ${days} дн. (история 2–13 дек. аналог.)</div><b>−${fmt(rate * days)}</b></div>` +
-    `<div class="catline"><div>Итог к зарплате</div><b>${fmt(bEnd)}</b></div>`;
-  box.innerHTML =
-    `<div class="fcnum" style="color:${col}">${bEnd >= 0 && minB >= 0 ? fmt(bEnd) : '−' + fmt(-Math.min(bEnd, minB))}</div>` +
-    `<div class="fcsub">до зарплаты ${plural(days, ['день', 'дня', 'дней'])} · ${sub}</div>` +
-    `<div class="planhead" onclick="this.nextElementSibling.classList.toggle('open')" style="cursor:pointer"><div>🧮 Как посчитано</div></div><div style="display:none">${parts}</div>` +
-    (pNet < 0 ? `<div class="catline"><div>Запланировано до зарплаты</div><b>−${fmt(-pNet)}</b></div>` : '') +
-    /* ...остальное как было... */
-    return;
-  }
-  const pd = nextPayday();
-  const days = Math.round((new Date(pd + 'T12:00:00') - new Date(TODAY() + 'T12:00:00')) / 86400000);
-  const avail = availableNow();
-  const byDay = planEffect();
-  const pNet = Object.values(byDay).reduce((s, v) => s + v, 0);
-  const rate = cycleRate(days, pd);
-  let b = avail, minB = avail, firstNeg = null;
-  const d0 = new Date(TODAY() + 'T12:00:00');
-  for(let i = 1; i <= days; i++){
-    const d = new Date(d0); d.setDate(d0.getDate() + i);
-    b += (byDay[ymd(d)] || 0) - rate;
-    if(b < minB) minB = b;
-    if(b < 0 && firstNeg === null) firstNeg = ymd(d);
-  }
-  const bEnd = avail + pNet - rate * days;
-  const safeRate = Math.max(0, Math.floor((avail + pNet) / days));
-  const planOpAtBreak = firstNeg && Object.keys(byDay).some(ds => ds <= firstNeg && byDay[ds] < 0);
-  let col, sub;
-  if(bEnd >= 0 && minB >= 0){
-    const tight = bEnd < 2 * rate;
-    col = tight ? 'var(--yellow)' : 'var(--green)';
-    sub = 'к зарплате останется ~' + fmt(bEnd) + ' · свободно ~' + fmt(rate) + '/день';
-  } else {
-    col = 'var(--red)';
-    sub = 'при таком темпе к зарплате не хватит ~' + fmt(-bEnd) +
-      ' · безопасный темп ~' + fmt(safeRate) + '/день';
-  }
-  box.innerHTML =
-    `<div class="fcnum" style="color:${col}">${bEnd >= 0 && minB >= 0 ? fmt(bEnd) : '−' + fmt(-Math.min(bEnd, minB))}</div>` +
-    `<div class="fcsub">до зарплаты ${plural(days, ['день', 'дня', 'дней'])} · ${sub}</div>` +
-    `<div class="catline"><div>Обычный темп</div><b>~${fmt(rate)}/день</b></div>` +
-    (pNet < 0 ? `<div class="catline"><div>Запланировано до зарплаты</div><b>−${fmt(-pNet)}</b></div>` : '') +
-    ((bEnd < 0 || minB < 0)
-      ? (planOpAtBreak
-          ? `<div class="hint" style="margin-top:6px">Разрыв ${dayLabel(firstNeg)}: сдвиньте операцию за этот день на дату после зарплаты — прогноз пересчитается</div>`
-          : `<div class="hint" style="margin-top:6px">Разрыв ${dayLabel(firstNeg)} — не из-за планов: темп выше доступного. Варианты: тратить ближе к ${fmt(safeRate)}/день или отложить часть трат на следующий цикл</div>`)
-      : '') +
-    `<div class="hint" style="margin:6px 0 0">Дни зарплаты: ${getPaydays().join(' и ')} · <span style="text-decoration:underline;cursor:pointer" onclick="setPayday()">изменить</span></div>`;
-}
+
 
 function renderAnalytics(){
   document.getElementById('scr-an').innerHTML =
