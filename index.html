@@ -167,6 +167,16 @@ input, select { -webkit-user-select:text; user-select:text; }
 .catopt.sub{ padding-left:32px; font-size:14px; }
 .catopt .dot{ margin-right:8px; flex-shrink:0; }
 .catopt.sel{ color:var(--accent); font-weight:600; }
+ .amthints{ display:none; margin:2px 0 8px; }
+ .hintchip{ display:flex; align-items:center; gap:10px; background:var(--card2); border-radius:14px; padding:10px 12px; margin-bottom:6px; border:1px solid rgba(76,139,245,.4); animation:fadeIn .25s ease; cursor:pointer; }
+ .hintchip .hcmain{ flex:1; min-width:0; }
+ .hintchip .hcmain b{ display:block; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+ .hintchip .hcmain span{ font-size:12px; color:var(--muted); }
+ .hintchip button{ background:none; border:none; color:var(--muted); font-size:15px; padding:6px 4px; flex-shrink:0; }
+ .hintchip:active{ background:var(--accent); }
+ .hintchip:active .hcmain b{ color:#fff; }
+ .hintchip.band{ border-style:dashed; }
+
 </style>
 </head>
 <body>
@@ -230,6 +240,7 @@ input, select { -webkit-user-select:text; user-select:text; }
         <button id="seg-tr" onclick="setType('tr')">Перевод</button>
       </div>
       <div class="amtdisp"><span class="exprline" id="fAmtExpr"></span><b id="fAmtDisp">0</b></div>
+      <div id="amtHints" class="amthints"></div>
       <label id="fAccLabel">Счёт</label>
       <select id="fAcc" onchange="updatePigChk()"></select>
       <div id="toRow" style="display:none">
@@ -449,8 +460,95 @@ function kpRender(){
     exprLine.textContent = pretty(calcExpr);
     animNum('fAmt', disp, r, fmt, 200);
   } else { exprLine.textContent = ''; disp.textContent = pretty(calcExpr); }
+  renderAmtHint();
 }
 
+
+/* Подсказки по сумме: частые связки (тип + категория + счёт) за 60 дней */
+const escHtml = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let hintList = [], hintKey = null, hintUsed = false;
+function hintQuietMap(){ return JSON.parse(localStorage.getItem('hintQuiet') || '{}'); }
+function amtHints(amt){
+  const from = ymd(new Date(Date.now() - 60 * 86400000));
+  const g = {};
+  ops.forEach(o => {
+    if(o.type !== opType || o.type === 'tr') return;
+    if(!isPast(o.date) || o.date < from) return;
+    if(o.cat === 'Adjustment') return;
+    if(Math.abs(o.amt - amt) > 0.005) return;
+    const k = o.cat + '|' + o.acc;
+    if(!g[k]) g[k] = {type: o.type, cat: o.cat, acc: o.acc, n: 0};
+    g[k].n++;
+  });
+  return Object.values(g).sort((a,b) => b.n - a.n);
+}
+function amtHintsBand(amt){
+  const from = ymd(new Date(Date.now() - 60 * 86400000));
+  const tol = Math.max(amt * 0.25, 30);
+  const g = {};
+  ops.forEach(o => {
+    if(o.type !== opType || o.type === 'tr') return;
+    if(!isPast(o.date) || o.date < from) return;
+    if(o.cat === 'Adjustment') return;
+    if(o.amt <= 0 || Math.abs(o.amt - amt) > tol) return;
+    const k = o.cat + '|' + o.acc;
+    if(!g[k]) g[k] = {type: o.type, cat: o.cat, acc: o.acc, n: 0, s: 0};
+    g[k].n++; g[k].s += o.amt;
+  });
+  return Object.values(g).filter(x => x.n >= 3).map(x => ({type: x.type, cat: x.cat, acc: x.acc, n: x.n, avg: x.s / x.n})).sort((a,b) => b.n - a.n);
+}
+function renderAmtHint(){
+  const box = document.getElementById('amtHints');
+  if(!box) return;
+  if(editId !== null || opType === 'tr'){ box.style.display = 'none'; box.innerHTML = ''; hintKey = null; return; }
+  const hasOp = /[+\-−×÷]/.test(calcExpr);
+  const amt = hasOp ? 0 : amtValue();
+  if(!amt || amt <= 0){ box.style.display = 'none'; box.innerHTML = ''; hintKey = null; return; }
+  let list = amtHints(amt);
+  let band = false;
+  if(!list.length){ list = amtHintsBand(amt); band = true; }
+  const quiet = hintQuietMap();
+  const now = Date.now();
+  list = list.filter(x => {
+    if(x.cat === curCat) return false;
+    const k = opType + '|' + x.cat + '|' + x.acc + '|' + (band ? '~' + Math.round(x.avg) : amt);
+    const q = quiet[k];
+    return !(q && q.n >= 2 && now - q.t < 30 * 86400000);
+  });
+  if(!list.length){ box.style.display = 'none'; box.innerHTML = ''; hintKey = null; return; }
+  list = list.slice(0, 2);
+  const key = opType + '|' + curCat + '|' + document.getElementById('fAcc').value + '|' + list.map(x => x.cat + '|' + x.acc).join('#') + '|' + (band ? '~' : '') + amt;
+  if(key === hintKey) return;
+  hintKey = key; hintUsed = false; hintList = list;
+  box.innerHTML = list.map((x, i) =>
+    `<div class="hintchip${band ? ' band' : ''}" onclick="useAmtHint(${i})">` +
+      `<span class="dot" style="background:${catColor(x.cat)}"></span>` +
+      `<div class="hcmain"><b>${escHtml(x.cat)}</b><span>${escHtml(accName(x.acc))} · ${band ? 'обычно ~' + fmt(x.avg) : fmt(amt) + ' · ' + x.n + ' раз за 2 мес'}</span></div>` +
+      `<button onclick="event.stopPropagation(); quietAmtHint(${i})">✕</button>` +
+    `</div>`).join('');
+  box.style.display = 'block';
+}
+function useAmtHint(i){
+  const x = hintList[i];
+  if(!x) return;
+  hintUsed = true;
+  if(opType !== x.type) setType(x.type);
+  document.getElementById('fAcc').value = x.acc;
+  setCat(x.cat);
+  updatePigChk();
+  document.getElementById('amtHints').style.display = 'none';
+  hintKey = null;
+}
+function quietAmtHint(i){
+  const x = hintList[i];
+  if(!x) return;
+  const k = opType + '|' + x.cat + '|' + x.acc + '|' + (x.avg !== undefined ? '~' + Math.round(x.avg) : amtValue());
+  const q = hintQuietMap();
+  const e = q[k] || {n: 0, t: 0};
+  q[k] = {n: e.n + 1, t: Date.now()};
+  localStorage.setItem('hintQuiet', JSON.stringify(q));
+  renderAmtHint();
+}
 
 function amtValue(){
   const r = kpCalc(calcExpr.replace(/[+\-−×÷]$/,''));
@@ -670,11 +768,8 @@ function spendRate(){
 }
 /* Темп для прогноза: сначала пробуем аналогичный отрезок прошлого цикла
    (те же дни до зарплаты), иначе — среднее за 30 дней */
-/* Темп для прогноза: сначала пробуем аналогичный отрезок прошлого цикла
-   (те же дни до зарплаты), иначе — среднее за 30 дней */
-let rateWin = null;
-/* Ежедневный темп: только «мелкие» категории — средний чек ≤ DAILY_MAX.
-   Крупные траты (кредит, ипотека, коммуналка) живут в планах и темпом не считаются. */
+/* Ежедневный темп: только «мелкие» категории — средний чек <= DAILY_MAX.
+   Крупные траты (кредит, ипотека, бензин) живут в планах и темпом не считаются. */
 const DAILY_MAX = 1500;
 function dailyRate(days){
   const ids = accs.filter(a => !a.isDebt && !a.isPig).map(a => a.id);
@@ -686,16 +781,12 @@ function dailyRate(days){
     if(!byCat[k]) byCat[k] = {s: 0, n: 0};
     byCat[k].s += o.amt; byCat[k].n++;
   });
-  const cats = [];
+  const keep = [];
   let sum = 0;
   Object.keys(byCat).forEach(k => {
-    if(byCat[k].s / byCat[k].n <= DAILY_MAX){ sum += byCat[k].s; cats.push(k); }
+    if(byCat[k].s / byCat[k].n <= DAILY_MAX){ sum += byCat[k].s; keep.push(k); }
   });
-  return {rate: sum / days, cats};
-}
-function togglePayCalc(){
-  const el = document.getElementById('payCalc');
-  if(el) el.style.display = el.style.display === 'none' ? 'block' : 'none';
+  return {rate: sum / days, cats: keep};
 }
 function renderPayday(){
   const box = document.getElementById('payBody');
@@ -712,8 +803,6 @@ function renderPayday(){
   const pNet = Object.values(byDay).reduce((s, v) => s + v, 0);
   const dr = dailyRate(30);
   const rate = dr.rate;
-
-  /* траектории: только план и план + темп */
   let b = avail, minB = avail, firstNeg = null;
   let b2 = avail, minB2 = avail, firstNeg2 = null;
   const bPlan = avail + pNet;
@@ -729,7 +818,6 @@ function renderPayday(){
   const withOk = bEnd >= 0 && minB2 >= 0;
   const col = planOk ? (withOk ? 'var(--green)' : 'var(--yellow)') : 'var(--red)';
   const planOpAtBreak = !planOk && firstNeg && Object.keys(byDay).some(ds => ds <= firstNeg && byDay[ds] < 0);
-
   const withTxt = withOk
     ? fmt(bEnd) + ' к зарплате'
     : 'не хватит ~' + fmt(-Math.min(bEnd, minB2)) + (firstNeg2 ? ' · разрыв ' + dayLabel(firstNeg2) : '');
@@ -752,7 +840,7 @@ function renderPayday(){
     `<div class="catline"><div>Строго по плану</div><b>${planOk ? fmt(bPlan) : '−' + fmt(-minB)}</b></div>` +
     `<div class="catline"><div>Ежедневный темп × ${days} дн.</div><b>−${fmt(rate * days)}</b></div>` +
     `<div class="catline"><div>С обычными тратами</div><b>${withOk ? fmt(bEnd) : '−' + fmt(-Math.min(bEnd, minB2))}</b></div>` +
-    `<div class="hint">Темп — среднее за 30 дней по категориям с чеком до ${fmt(DAILY_MAX)} (${dr.cats.length} шт.): ${esc(dr.cats.slice(0, 6).join(', '))}${dr.cats.length > 6 ? ' и др.' : ''}</div>`;
+    `<div class="hint">Темп — среднее за 30 дней по категориям с чеком до ${fmt(DAILY_MAX)} (${dr.cats.length} шт.): ${escHtml(dr.cats.slice(0, 6).join(', '))}${dr.cats.length > 6 ? ' и др.' : ''}</div>`;
   box.innerHTML =
     `<div class="fcnum" style="color:${col}">${num}</div>` +
     `<div class="fcsub">до зарплаты ${plural(days, ['день', 'дня', 'дней'])} · ${sub}</div>` +
@@ -1209,6 +1297,8 @@ function openForm(id){
   setCat(o && o.cat ? o.cat : '');
   document.getElementById('fDate').value = o ? o.date : TODAY();
   document.getElementById('fNote').value = o ? (o.note || '') : '';
+  hintKey = null; hintUsed = false;
+  document.getElementById('amtHints').style.display = 'none';
   document.getElementById('bd').classList.add('show');
   updatePigChk();
 }
@@ -1216,6 +1306,13 @@ function closeForm(){ closeSheet('bd'); }
 function saveOp(){
   const amt = amtValue();
   if(!amt || amt <= 0){ alert('Введите сумму'); return; }
+  if(hintKey && !hintUsed){
+    const q = hintQuietMap();
+    const e = q[hintKey] || {n: 0, t: 0};
+    q[hintKey] = {n: e.n + 1, t: Date.now()};
+    localStorage.setItem('hintQuiet', JSON.stringify(q));
+  }
+  hintKey = null;
   if(opType !== 'tr' && !curCat){ alert('Выберите категорию'); return; }
   const acc  = document.getElementById('fAcc').value;
   const accTo = document.getElementById('fAccTo').value;
