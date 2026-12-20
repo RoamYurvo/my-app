@@ -337,15 +337,11 @@ label { color:#6d7278; text-transform:uppercase; font-size:11px; letter-spacing:
 }
 #tip.below::after { top:100%;  border-top-color:#3c4048; }
 #tip.above::after { bottom:100%; border-bottom-color:#3c4048; }
- ::view-transition-old(root), ::view-transition-new(root){animation-duration:.28s;animation-timing-function:ease}
-:root[data-vt="fwd"] ::view-transition-old(root){animation-name:vt-out-l}
-:root[data-vt="fwd"] ::view-transition-new(root){animation-name:vt-in-r}
-:root[data-vt="back"] ::view-transition-old(root){animation-name:vt-out-r}
-:root[data-vt="back"] ::view-transition-new(root){animation-name:vt-in-l}
-@keyframes vt-in-r{from{opacity:0;transform:translateX(48px)}to{opacity:1;transform:none}}
-@keyframes vt-out-l{from{opacity:1;transform:none}to{opacity:0;transform:translateX(-48px)}}
-@keyframes vt-in-l{from{opacity:0;transform:translateX(-48px)}to{opacity:1;transform:none}}
-@keyframes vt-out-r{from{opacity:1;transform:none}to{opacity:0;transform:translateX(48px)}}
+ ::view-transition-old(root), ::view-transition-new(root){animation-duration:.25s;animation-timing-function:ease}
+::view-transition-old(root){animation-name:vt-out}
+::view-transition-new(root){animation-name:vt-in}
+@keyframes vt-out{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-6px)}}
+@keyframes vt-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
 </style>
 </head>
@@ -411,8 +407,16 @@ label { color:#6d7278; text-transform:uppercase; font-size:11px; letter-spacing:
       </div>
       <div class="amtdisp"><span class="exprline" id="fAmtExpr"></span><b id="fAmtDisp">0</b></div>
       <div id="amtHints"></div>
-      <label id="fAccLabel">Счёт</label>
-      <select id="fAcc" onchange="updatePigChk()"></select>
+      <div style="display:flex;gap:10px;align-items:flex-end">
+        <div style="flex:1">
+          <label id="fAccLabel" style="margin-top:0">Счёт</label>
+          <select id="fAcc" onchange="updatePigChk()"></select>
+        </div>
+        <div style="flex:1">
+          <label style="margin-top:0">Дата</label>
+          <input id="fDate" type="date">
+        </div>
+      </div>
       <div id="toRow" style="display:none">
         <label>На счёт</label>
         <select id="fAccTo"></select>
@@ -431,8 +435,7 @@ label { color:#6d7278; text-transform:uppercase; font-size:11px; letter-spacing:
         </div>
       </div>
 
-      <label>Дата</label>
-      <input id="fDate" type="date">
+
       <label>Заметка</label>
       <input id="fNote" type="text" placeholder="необязательно">
       <label class="chk" id="pigChkRow" style="display:none"><input type="checkbox" id="fPig"> Перевести часть в копилку</label>
@@ -848,36 +851,28 @@ function catColor(name){
   return COLORS[h % COLORS.length];
 }
 
-const VT_TABS = ['ops','rep','an','car','acc','set'];
-let curTab = 'ops';
 function show(tab){
-  const dir = VT_TABS.indexOf(tab) >= VT_TABS.indexOf(curTab) ? 'fwd' : 'back';
-  vt(() => {
-
-    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
-    document.getElementById('scr-' + tab).classList.add('active');
-    const tb = document.getElementById('tab-' + tab);
-    if(tb) tb.classList.add('active');
-    document.getElementById('gearBtn').classList.toggle('on', tab === 'set');
-    const onOps = tab === 'ops';
-    document.getElementById('fab').style.display = onOps ? 'flex' : 'none';
-    document.getElementById('fsearch').style.display = onOps ? 'flex' : 'none';
-    if(tab === 'rep') renderReports();
-    if(tab === 'an') renderAnalytics();
-  if(tab === 'car'){
-    fuelAllOpen = false;
-    try{ renderCar(); }
-    catch(e){
-      document.getElementById('scr-car').innerHTML =
-        '<div class="card"><h3>Ошибка страницы</h3><div class="hint">' + esc(e.message) + '</div></div>';
-    }
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('scr-' + tab).classList.add('active');
+  const tb = document.getElementById('tab-' + tab);
+  if(tb) tb.classList.add('active');
+  document.getElementById('gearBtn').classList.toggle('on', tab === 'set');
+  const onOps = tab === 'ops';
+  document.getElementById('fab').style.display = onOps ? 'flex' : 'none';
+  document.getElementById('fsearch').style.display = onOps ? 'flex' : 'none';
+  if(tab === 'rep') renderReports();
+  if(tab === 'an') renderAnalytics();
+if(tab === 'car'){
+  fuelAllOpen = false;
+  try{ renderCar(); }
+  catch(e){
+    document.getElementById('scr-car').innerHTML =
+      '<div class="card"><h3>Ошибка страницы</h3><div class="hint">' + esc(e.message) + '</div></div>';
   }
+}
 
 
-
-  curTab = tab;
-  }, dir);
 }
 
 function closeSheet(id){
@@ -3041,57 +3036,6 @@ function renderMetWx(){
     box.innerHTML = html;
   });
 }
-
-/* ===== Переходы и свайп-удаление ===== */
-function vt(fn, dir){
-  if(!document.startViewTransition){ fn(); return; }
-  document.documentElement.dataset.vt = dir || 'fwd';
-  document.startViewTransition(fn);
-}
-const swState = {el:null, x0:0, y0:0, dx:0, locked:false, done:false};
-document.addEventListener('touchstart', e => {
-  const t = e.target.closest('[onclick^="openForm("]');
-  swState.el = t; swState.locked = false; swState.done = false;
-  if(t){ swState.x0 = e.touches[0].clientX; swState.y0 = e.touches[0].clientY; swState.dx = 0; }
-}, {passive:true});
-document.addEventListener('touchmove', e => {
-  if(!swState.el) return;
-  const dx = e.touches[0].clientX - swState.x0;
-  const dy = e.touches[0].clientY - swState.y0;
-  if(!swState.locked){
-    if(Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.5) swState.locked = true;
-    else if(Math.abs(dy) > 10){ swState.el = null; return; }
-    else return;
-  }
-  if(e.cancelable) e.preventDefault();
-  swState.dx = Math.max(-150, Math.min(0, dx));
-  const el = swState.el;
-  el.style.transition = 'none';
-  el.style.transform = 'translateX(' + swState.dx + 'px)';
-  const k = Math.min(1, -swState.dx / 90);
-  el.style.background = 'rgba(235,64,52,' + (k * 0.15).toFixed(3) + ')';
-}, {passive:false});
-document.addEventListener('touchend', () => {
-  const el = swState.el;
-  swState.el = null;
-  if(!el || !swState.locked) return;
-  swState.done = true;
-  setTimeout(() => swState.done = false, 400);
-  const id = (el.getAttribute('onclick').match(/openForm\((\d+)\)/) || [])[1];
-  if(swState.dx < -90 && id){
-    el.style.transition = 'transform .18s ease, opacity .18s ease';
-    el.style.transform = 'translateX(-110%)';
-    el.style.opacity = '0';
-    setTimeout(() => { editId = +id; delOp(); }, 160);
-  } else {
-    el.style.transition = 'transform .2s ease, background .2s ease';
-    el.style.transform = '';
-    el.style.background = '';
-  }
-});
-document.addEventListener('click', e => {
-  if(swState.done){ e.stopPropagation(); e.preventDefault(); }
-}, true);
 
 /* ================= Барометр (Open-Meteo) ================= */
 const HPA2MM = 0.750062;
