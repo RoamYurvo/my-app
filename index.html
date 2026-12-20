@@ -519,6 +519,41 @@ label { color:#6d7278; text-transform:uppercase; font-size:11px; letter-spacing:
       <button class="close" onclick="closePig()">Пропустить</button>
     </div>
   </div>
+   <div class="backdrop" id="bdMet" onclick="if(event.target===this)closeMet()">
+    <div class="sheet">
+      <h2 id="mTitle">Счётчик</h2>
+      <label>Название</label>
+      <input id="mName" type="text" placeholder="Газ, Электричество, Вода">
+      <label>Единица</label>
+      <select id="mUnit">
+        <option>м³</option><option>кВт·ч</option><option>л</option><option>кг</option><option>шт</option>
+      </select>
+      <label>Тариф, ₽ за единицу</label>
+      <input id="mTariff" type="text" inputmode="decimal" placeholder="например, 7,54">
+      <div id="mLogBox" style="margin-top:12px"></div>
+      <button class="btn" onclick="openMetR()">＋ Показание</button>
+      <button class="save" onclick="saveMet()">Сохранить</button>
+      <button class="close" onclick="closeMet()">Закрыть</button>
+      <button class="del" id="mDel" onclick="delMet()" style="display:none">Удалить счётчик</button>
+    </div>
+  </div>
+  <div class="backdrop" id="bdMetR" onclick="if(event.target===this)closeMetR()">
+    <div class="sheet">
+      <h2 id="mrTitle">Показание</h2>
+      <label>Дата</label>
+      <input id="mrDate" type="date">
+      <label id="mrValLabel">Показание</label>
+      <input id="mrVal" type="text" inputmode="decimal" placeholder="например, 12345,6">
+      <label>Температура на улице, °C (необязательно)</label>
+      <input id="mrTemp" type="text" inputmode="decimal" placeholder="подтянется из Open-Meteo">
+      <label>Давление, мм рт. ст. (необязательно)</label>
+      <input id="mrPress" type="text" inputmode="decimal" placeholder="подтянется из Open-Meteo">
+      <div class="hint" id="mrHint"></div>
+      <button class="save" onclick="saveMetR()">Сохранить</button>
+      <button class="close" onclick="closeMetR()">Закрыть</button>
+      <button class="del" id="mrDel" onclick="delMetR()" style="display:none">Удалить показание</button>
+    </div>
+  </div>
    <div class="backdrop" id="bdCsv" onclick="if(event.target===this)closeCsvImport()">
     <div class="sheet">
       <h2>Импорт из Qalta</h2>
@@ -603,6 +638,7 @@ let cats = JSON.parse(localStorage.getItem('cats') || 'null') || JSON.parse(JSON
 let fuelLog = JSON.parse(localStorage.getItem('fuelLog') || '[]');
 let carRem = JSON.parse(localStorage.getItem('carRem') || '[]');
 let servLog = JSON.parse(localStorage.getItem('servLog') || '[]');
+let meters = JSON.parse(localStorage.getItem('meters') || '[]');
 /* Калькулятор суммы */
 let calcExpr = '';
 const OPS = '+−×÷';
@@ -743,6 +779,7 @@ function save(){
   localStorage.setItem('fuelLog', JSON.stringify(fuelLog));
   localStorage.setItem('carRem', JSON.stringify(carRem));
   localStorage.setItem('servLog', JSON.stringify(servLog));
+  localStorage.setItem('meters', JSON.stringify(meters));
 }
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const fmt = n => Math.round(n).toLocaleString('ru-RU') + ' ₽';
@@ -1389,6 +1426,8 @@ const plannedDate = plannedRet
     `<button class="btn" onclick="document.getElementById('bkFile').click()">📥 Восстановить из копии</button>` +
     `<button class="btn" style="color:#b3261e" onclick="wipeAll()">🗑 Стереть все данные</button>` +
     `<input type="file" id="bkFile" accept=".json,application/json" style="display:none" onchange="restoreBackup(this)">` +
+    `<div id="metBox"></div>` +
+    `<div id="wxBox"></div>` +
        `<div style="margin-top:14px">
       <div style="font-weight:600;margin-bottom:6px">Автоматическая копия</div>
       <div class="seg">
@@ -1405,6 +1444,8 @@ const plannedDate = plannedRet
     `<div class="empty">Полушка · данные хранятся только на устройстве</div>`;
 
   renderReports();
+  renderMeters();
+  renderWx();
   if(typeof renderBkSeg === 'function') renderBkSeg();
   if(typeof renderSnapList === 'function') renderSnapList();
   if(typeof autoBackup === 'function') autoBackup();
@@ -2706,7 +2747,227 @@ function doCsvImport(){
     (posted ? ', запланированных проведено: ' + posted : '') +
     (skipped ? ', пропущено дублей: ' + skipped : ''));
 }
+/* ================= Счётчики ================= */
+let editMetId = null, editMetRId = null;
+function metFmt(x){
+  return Math.abs(x) >= 1000 ? x.toLocaleString('ru-RU') : String(Math.round(x * 100) / 100).replace('.', ',');
+}
+function metStats(m){
+  const log = (m.log || []).slice().sort((a, b) => a.d.localeCompare(b.d));
+  const last = log.length ? log[log.length - 1] : null;
+  const prev = log.length > 1 ? log[log.length - 2] : null;
+  let cons = null, cost = 0;
+  if(last && prev && last.v >= prev.v){
+    cons = last.v - prev.v;
+    cost = cons * (parseFloat(m.tariff) || 0);
+  }
+  return {last: last ? last.v : null, lastD: last ? last.d : null, cons, cost};
+}
+function metLogHtml(m){
+  const log = (m.log || []).slice().sort((a, b) => b.d.localeCompare(a.d));
+  if(!log.length) return '<div class="hint">Показаний пока нет</div>';
+  const asc = log.slice().reverse();
+  return log.map((r, i) => {
+    const prev = i < log.length - 1 ? asc[i + 1] : null;
+    let sub = '';
+    if(prev && r.v >= prev.v){
+      const c = r.v - prev.v;
+      sub = ' + ' + metFmt(c) + ' ' + m.unit + (m.tariff ? ' ≈ ' + fmt(c * (parseFloat(m.tariff) || 0)) : '');
+    }
+    return `<div class="catrow" onclick="openMetR(${r.id})">
+      <div>${dayLabel(r.d)}${r.t != null && r.t !== '' ? ' · ' + String(r.t).replace('.', ',') + '°' : ''}${r.p != null && r.p !== '' ? ' · ' + String(r.p).replace('.', ',') + ' мм' : ''}</div>
+      <div style="text-align:right"><b>${metFmt(r.v)}</b>${sub ? '<div class="cat" style="margin:0">' + esc(sub) + '</div>' : ''}</div>
+    </div>`;
+  }).join('');
+}
+function renderMeters(){
+  const box = document.getElementById('metBox');
+  if(!box) return;
+  if(!meters.length){
+    box.innerHTML = `<div class="card"><h3>Счётчики</h3>
+      <div class="hint" style="margin:0">Газ, вода, электричество — снимайте показания, Полушка считает расход и деньги за период</div>
+      <button class="btn" style="margin:10px 0 0" onclick="openMet()">＋ Счётчик</button></div>`;
+    return;
+  }
+  box.innerHTML = `<div class="card"><h3>Счётчики</h3>` +
+    meters.map(m => {
+      const st = metStats(m);
+      return `<div class="row" onclick="openMet('${m.id}')">
+        <div class="row-main">
+          <div class="row-top"><div>${esc(m.name)}</div></div>
+          <div class="cat">${st.last !== null ? metFmt(st.last) + ' ' + esc(m.unit) + ' на ' + dayLabel(st.lastD) : 'показаний нет'}</div>
+        </div>
+        <div class="amt">${st.cost > 0 ? '~' + fmt(st.cost) : '—'}</div>
+      </div>`;
+    }).join('') +
+    `<button class="btn" style="margin:10px 0 0" onclick="openMet()">＋ Счётчик</button></div>`;
+}
+function openMet(id){
+  editMetId = (id === undefined) ? null : id;
+  const m = editMetId !== null ? meters.find(x => x.id === editMetId) : null;
+  document.getElementById('mTitle').textContent = m ? 'Счётчик: ' + m.name : 'Новый счётчик';
+  document.getElementById('mName').value = m ? m.name : '';
+  if(m) document.getElementById('mUnit').value = m.unit;
+  document.getElementById('mTariff').value = m && m.tariff ? String(m.tariff).replace('.', ',') : '';
+  document.getElementById('mDel').style.display = m ? 'block' : 'none';
+  document.getElementById('mLogBox').innerHTML = m ? metLogHtml(m) : '';
+  document.getElementById('bdMet').classList.add('show');
+}
+function closeMet(){ closeSheet('bdMet'); editMetId = null; }
+function saveMet(){
+  const name = document.getElementById('mName').value.trim();
+  if(!name){ alert('Введите название'); return; }
+  const unit = document.getElementById('mUnit').value;
+  const tariff = parseFloat(document.getElementById('mTariff').value.replace(',', '.')) || 0;
+  if(editMetId !== null){
+    const m = meters.find(x => x.id === editMetId);
+    m.name = name; m.unit = unit; m.tariff = tariff;
+  } else {
+    meters.push({id: 'm' + Date.now(), name, unit, tariff, log: []});
+  }
+  save(); closeMet(); render();
+}
+function delMet(){
+  const m = meters.find(x => x.id === editMetId);
+  if(!m) return;
+  if(!confirm('Удалить счётчик «' + m.name + '» и все его показания?')) return;
+  meters = meters.filter(x => x.id !== editMetId);
+  save(); closeMet(); render();
+}
+function openMetR(id){
+  editMetRId = (id === undefined) ? null : id;
+  const m = meters.find(x => x.id === editMetId);
+  if(!m) return;
+  const r = editMetRId !== null ? (m.log || []).find(x => x.id === editMetRId) : null;
+  document.getElementById('mrTitle').textContent = 'Показание: ' + m.name;
+  document.getElementById('mrValLabel').textContent = 'Показание, ' + m.unit;
+  document.getElementById('mrDate').value = r ? r.d : TODAY();
+  document.getElementById('mrVal').value = r ? String(r.v).replace('.', ',') : '';
+  document.getElementById('mrTemp').value = r && r.t != null ? String(r.t).replace('.', ',') : '';
+  document.getElementById('mrPress').value = r && r.p != null ? String(r.p).replace('.', ',') : '';
+  const last = metStats(m).last;
+  document.getElementById('mrHint').textContent = (!r && last !== null) ? 'Предыдущее: ' + metFmt(last) + ' ' + m.unit : '';
+  document.getElementById('mrDel').style.display = r ? 'block' : 'none';
+  document.getElementById('bdMetR').classList.add('show');
+  if(!r){
+    const fill = w => {
+      if(!w || editMetRId !== null) return;
+      const tI = document.getElementById('mrTemp'), pI = document.getElementById('mrPress');
+      if(tI && tI.value === '') tI.value = String(w.t).replace('.', ',');
+      if(pI && pI.value === '') pI.value = String(w.p).replace('.', ',');
+      const h = document.getElementById('mrHint');
+      if(h && !h.textContent) h.textContent = 'Погода подтянута из Open-Meteo';
+    };
+    if(wxCoords()) fetchWeather(fill);
+    else wxEnsureCoords(() => { if(wxCoords()) fetchWeather(fill); });
+  }
+}
+function closeMetR(){ closeSheet('bdMetR'); editMetRId = null; }
+function saveMetR(){
+  const m = meters.find(x => x.id === editMetId);
+  if(!m) return;
+  const val = parseFloat(document.getElementById('mrVal').value.replace(',', '.'));
+  if(isNaN(val)){ alert('Введите показание'); return; }
+  const date = document.getElementById('mrDate').value || TODAY();
+  const tV = document.getElementById('mrTemp').value.replace(',', '.');
+  const pV = document.getElementById('mrPress').value.replace(',', '.');
+  const t = tV === '' ? null : parseFloat(tV);
+  const p = pV === '' ? null : parseFloat(pV);
+  if(editMetRId !== null){
+    const r = (m.log || []).find(x => x.id === editMetRId);
+    r.d = date; r.v = val; r.t = t; r.p = p;
+  } else {
+    if(!m.log) m.log = [];
+    const asc = m.log.slice().sort((a, b) => a.d.localeCompare(b.d));
+    const lastR = asc.length ? asc[asc.length - 1] : null;
+    if(m.log.some(x => x.d === date) && !confirm('На эту дату уже есть показание. Добавить второе?')) return;
+    if(lastR && date >= lastR.d && val < lastR.v &&
+       !confirm('Показание меньше предыдущего (' + metFmt(lastR.v) + '). Точно так?')) return;
+    m.log.push({id: Date.now(), d: date, v: val, t, p});
+  }
+  save(); closeMetR(); render(); openMet(editMetId);
+}
+function delMetR(){
+  const m = meters.find(x => x.id === editMetId);
+  if(!m) return;
+  if(!confirm('Удалить это показание?')) return;
+  m.log = (m.log || []).filter(x => x.id !== editMetRId);
+  save(); closeMetR(); render(); openMet(editMetId);
+}
 
+/* ================= Барометр (Open-Meteo) ================= */
+const HPA2MM = 0.750062;
+function wxCoords(){
+  const lat = parseFloat(localStorage.getItem('wxLat'));
+  const lon = parseFloat(localStorage.getItem('wxLon'));
+  return (isNaN(lat) || isNaN(lon)) ? null : {lat, lon};
+}
+function hpaToMm(h){ return Math.round(h * HPA2MM * 10) / 10; }
+function wxLast(){
+  try{ return JSON.parse(localStorage.getItem('wxLast') || 'null'); }catch(e){ return null; }
+}
+function fetchWeather(cb){
+  const c = wxCoords();
+  if(!c){ cb(null); return; }
+  fetch('https://api.open-meteo.com/v1/forecast?latitude=' + c.lat + '&longitude=' + c.lon +
+        '&current=temperature_2m,pressure_msl&timezone=auto')
+    .then(r => r.json())
+    .then(j => {
+      if(!j || !j.current){ cb(null); return; }
+      const w = {t: Math.round(j.current.temperature_2m * 10) / 10,
+                 p: hpaToMm(j.current.pressure_msl), ts: Date.now()};
+      localStorage.setItem('wxLast', JSON.stringify(w));
+      cb(w);
+    })
+    .catch(() => cb(null));
+}
+function wxEnsureCoords(cb){
+  if(wxCoords()){ cb(); return; }
+  if(!navigator.geolocation){ askWxCoords(cb); return; }
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      localStorage.setItem('wxLat', pos.coords.latitude.toFixed(4));
+      localStorage.setItem('wxLon', pos.coords.longitude.toFixed(4));
+      cb();
+    },
+    () => askWxCoords(cb),
+    {timeout: 8000}
+  );
+}
+function askWxCoords(cb){
+  const c = wxCoords();
+  const v = prompt('Не удалось определить координаты.\nВведите вручную: широта, долгота (через запятую, с точками).\nНапример: 53.35, 83.70', c ? c.lat + ', ' + c.lon : '');
+  if(v === null){ if(cb) cb(); return; }
+  const parts = v.split(',');
+  const lat = parseFloat(parts[0]), lon = parseFloat(parts[1]);
+  if(isNaN(lat) || isNaN(lon)){ alert('Не понял координаты — проверьте формат'); if(cb) cb(); return; }
+  localStorage.setItem('wxLat', String(lat));
+  localStorage.setItem('wxLon', String(lon));
+  if(cb) cb();
+}
+function renderWx(){
+  const box = document.getElementById('wxBox');
+  if(!box) return;
+  const w = wxLast();
+  let inner;
+  if(w){
+    const mins = Math.round((Date.now() - w.ts) / 60000);
+    const age = mins < 60 ? mins + ' мин назад' : Math.round(mins / 60) + ' ч назад';
+    inner = `<div class="catline"><span>Температура</span><b>${String(w.t).replace('.', ',')}°C</b></div>
+      <div class="catline"><span>Давление</span><b>${String(w.p).replace('.', ',')} мм рт. ст.</b></div>
+      <div class="hint">Open-Meteo · ${age}</div>`;
+  } else {
+    inner = `<div class="hint" style="margin:0">Погода ещё не запрашивалась</div>`;
+  }
+  box.innerHTML = `<div class="card"><h3>Барометр</h3>${inner}
+    <button class="btn" style="margin:10px 0 0" onclick="wxRefresh()">↻ Обновить</button></div>`;
+}
+function wxRefresh(){
+  wxEnsureCoords(() => fetchWeather(w => {
+    if(!w) alert('Не удалось получить погоду — проверьте интернет');
+    renderWx();
+  }));
+}
 /* Резервная копия */
 function makeBackup() {
   const data = {
@@ -2714,7 +2975,7 @@ function makeBackup() {
     ops, accs,
     cats: JSON.parse(localStorage.getItem('cats') || 'null') || CATS_DEF,
     catColors,
-    fuelLog, carRem, servLog
+    fuelLog, carRem, servLog, meters
   };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
@@ -2751,6 +3012,7 @@ function restoreBackup(input) {
         if (data.catColors && typeof data.catColors === 'object') catColors = data.catColors;
         if (data.fuelLog) fuelLog = data.fuelLog;
         if (data.carRem) carRem = data.carRem;
+        if (data.meters) meters = data.meters;
         save();
         render();
         alert('Готово: данные восстановлены из копии.');
