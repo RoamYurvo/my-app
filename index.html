@@ -337,6 +337,11 @@ label { color:#6d7278; text-transform:uppercase; font-size:11px; letter-spacing:
 }
 #tip.below::after { top:100%;  border-top-color:#3c4048; }
 #tip.above::after { bottom:100%; border-bottom-color:#3c4048; }
+ ::view-transition-old(root), ::view-transition-new(root){animation-duration:.25s;animation-timing-function:ease}
+::view-transition-old(root){animation-name:vt-out}
+::view-transition-new(root){animation-name:vt-in}
+@keyframes vt-out{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-6px)}}
+@keyframes vt-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
 </style>
 </head>
