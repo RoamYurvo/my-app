@@ -2836,9 +2836,21 @@ function delMet(){
 }
 function openMetR(id){
   editMetRId = (id === undefined) ? null : id;
+  /* новый счётчик ещё не сохранён — сохраняем его до показания */
+  if(editMetId === null){
+    const name = document.getElementById('mName').value.trim();
+    if(!name){ alert('Сначала введите название счётчика'); return; }
+    const unit = document.getElementById('mUnit').value;
+    const tariff = parseFloat(document.getElementById('mTariff').value.replace(',', '.')) || 0;
+    const nm = {id: 'm' + Date.now(), name, unit, tariff, log: []};
+    meters.push(nm);
+    editMetId = nm.id;
+    save();
+  }
   const m = meters.find(x => x.id === editMetId);
   if(!m) return;
   const r = editMetRId !== null ? (m.log || []).find(x => x.id === editMetRId) : null;
+  document.getElementById('mTitle').textContent = 'Счётчик: ' + m.name;
   document.getElementById('mrTitle').textContent = 'Показание: ' + m.name;
   document.getElementById('mrValLabel').textContent = 'Показание, ' + m.unit;
   document.getElementById('mrDate').value = r ? r.d : TODAY();
