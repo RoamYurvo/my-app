@@ -100,7 +100,7 @@ body { margin:0; font-family:'Onest',-apple-system,sans-serif; background:var(--
   .pseg button.on { background:var(--accent); color:#fff; }
   .custom { display:none; gap:8px; margin-bottom:10px; }
   .custom.show { display:flex; }
-  .custom input { flex:1; }
+  .custom input { flex:1; min-width:0; }
   .card { background:var(--card); border-radius:14px; padding:14px; margin-bottom:12px; }
   .card h3 { margin:0 0 10px; font-size:14px; color:var(--muted); font-weight:500; }
   .card svg.bars { width:100%; height:auto; display:block; }
@@ -121,6 +121,13 @@ body { margin:0; font-family:'Onest',-apple-system,sans-serif; background:var(--
 .keypad button:active{ background:var(--accent); color:#fff; }
 .fcnum{ font-size:32px; font-weight:700; text-align:center; margin-top:8px; }
 .fcsub{ text-align:center; font-size:13px; color:var(--muted); margin-top:4px; }
+ #fDate {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  -webkit-appearance: none;
+  appearance: none;
+}
  #fcDate {
   -webkit-appearance: none;
   appearance: none;
@@ -408,11 +415,11 @@ label { color:#6d7278; text-transform:uppercase; font-size:11px; letter-spacing:
       <div class="amtdisp"><span class="exprline" id="fAmtExpr"></span><b id="fAmtDisp">0</b></div>
       <div id="amtHints"></div>
       <div style="display:flex;gap:10px;align-items:flex-end">
-        <div style="flex:1">
+        <div style="flex:1;min-width:0">
           <label id="fAccLabel" style="margin-top:0">Счёт</label>
           <select id="fAcc" onchange="updatePigChk()"></select>
         </div>
-        <div style="flex:1">
+        <div style="flex:1;min-width:0">
           <label style="margin-top:0">Дата</label>
           <input id="fDate" type="date">
         </div>
