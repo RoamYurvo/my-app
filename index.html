@@ -530,12 +530,12 @@ label { color:#6d7278; text-transform:uppercase; font-size:11px; letter-spacing:
       </select>
       <label>Тариф, ₽ за единицу</label>
       <input id="mTariff" type="text" inputmode="decimal" placeholder="например, 7,54">
-      <div id="mLogBox" style="margin-top:12px"></div>
       <button class="btn" onclick="openMetR()">＋ Показание</button>
       <button class="save" onclick="saveMet()">Сохранить</button>
       <button class="close" onclick="closeMet()">Закрыть</button>
       <button class="del" id="mDel" onclick="delMet()" style="display:none">Удалить счётчик</button>
-    </div>
+      <div id="mLogBox" style="margin-top:12px;max-height:40vh;overflow-y:auto;-webkit-overflow-scrolling:touch;border-top:1px solid var(--card2);padding-top:8px"></div>
+      </div>
   </div>
   <div class="backdrop" id="bdMetR" onclick="if(event.target===this)closeMetR()">
     <div class="sheet">
