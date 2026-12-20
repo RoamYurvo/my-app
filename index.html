@@ -947,14 +947,16 @@ function renderForecast(){
   const fc = document.getElementById('fcDate');
   if(fc && fcPick) fc.value = fcPick;
   const d = (fc && fc.value) || endOfMonth();
-  const sum = accs.filter(a => !a.isDebt).reduce((s, a) => s + accBalToDate(a, d), 0);
+  const sum = accs.filter(a => !a.isDebt && !a.isPig).reduce((s, a) => s + accBalToDate(a, d), 0);
  animNum('fc', document.getElementById('fcVal'), sum);
-  const now = accs.filter(a => !a.isDebt).reduce((s, a) => s + accBal(a), 0);
+  const now = accs.filter(a => !a.isDebt && !a.isPig).reduce((s, a) => s + accBal(a), 0);
   const diff = sum - now;
+  const pigSum = accs.filter(a => a.isPig && !a.isDebt).reduce((s, a) => s + accBal(a), 0);
   const sub = document.getElementById('fcSub');
   if(d < TODAY()) sub.textContent = 'Дата в прошлом — исторический баланс';
   else if(diff === 0) sub.textContent = 'Изменений с сегодня нет';
   else sub.textContent = (diff > 0 ? '+' : '−') + fmt(Math.abs(diff)) + ' к текущему балансу';
+  if(pigSum > 0) sub.textContent += ' · копилка ' + fmt(pigSum) + ' не входит';
 }
 /* Страница аналитики */
 let fcPick = null;
