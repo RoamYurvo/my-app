@@ -1524,20 +1524,26 @@ function saveOp(){
   if(wantPig) openPig(inc);
   else if(opType === 'out' && data.cat === FUEL_CAT && editId === null) openFuel(null, fuelLinked);
 }
-
 function delOp(){
   const fl = fuelLog.find(x => x.opId === editId);
   if(fl && confirm('Удалить также запись заправки из журнала топлива?'))
     fuelLog = fuelLog.filter(x => x.id !== fl.id);
   const sv = servLog.find(x => x.opId === editId);
-  if(sv && confirm('Удалить также запись об обслуживании из истории?'))
-    servLog = servLog.filter(x => x.id !== sv.id);
+  if(sv){
+    if(confirm('Удалить также запись об обслуживании из истории?\nОК — удалить запись, Отмена — оставить запись с суммами')){
+      servLog = servLog.filter(x => x.id !== sv.id);
+    } else {
+      /* запись остаётся: суммы работ и запчастей хранятся в самой записи,
+         отрываем её только от удалённой операции */
+      sv.opId = null;
+      save();
+    }
+  }
   ops = ops.filter(x => x.id !== editId);
   save(); closeForm(); render();
  if(document.getElementById('scr-an').classList.contains('active')) renderAnalytics();
   if(fl || sv) renderCar();
 }
-
 function quickAddCat(){
   const inp = document.getElementById('fCatSearch');
   const def = inp ? inp.value.trim() : '';
@@ -2060,6 +2066,7 @@ function saveServ(){
   if(editSvId !== null){
     const i = servLog.findIndex(x => x.id === editSvId);
     let opId = servLog[i].opId || null;
+    if(opId && !ops.find(o => o.id === opId)) opId = null;
     if(wantOp){
       const acc = document.getElementById('svAcc').value;
       if(opId){
