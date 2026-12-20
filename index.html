@@ -548,6 +548,8 @@ label { color:#6d7278; text-transform:uppercase; font-size:11px; letter-spacing:
       <input id="mrTemp" type="text" inputmode="decimal" placeholder="подтянется из Open-Meteo">
       <label>Давление, мм рт. ст. (необязательно)</label>
       <input id="mrPress" type="text" inputmode="decimal" placeholder="подтянется из Open-Meteo">
+      <label>Тариф на эту дату, ₽ за единицу</label>
+      <input id="mrTariff" type="text" inputmode="decimal" placeholder="подставится текущий тариф">
       <div class="hint" id="mrHint"></div>
       <button class="save" onclick="saveMetR()">Сохранить</button>
       <button class="close" onclick="closeMetR()">Закрыть</button>
@@ -2759,7 +2761,8 @@ function metStats(m){
   let cons = null, cost = 0;
   if(last && prev && last.v >= prev.v){
     cons = last.v - prev.v;
-    cost = cons * (parseFloat(m.tariff) || 0);
+    const tar = (last.tr != null && last.tr !== '') ? last.tr : (parseFloat(m.tariff) || 0);
+    cost = cons * tar;
   }
   return {last: last ? last.v : null, lastD: last ? last.d : null, cons, cost};
 }
@@ -2767,12 +2770,15 @@ function metLogHtml(m){
   const log = (m.log || []).slice().sort((a, b) => b.d.localeCompare(a.d));
   if(!log.length) return '<div class="hint">Показаний пока нет</div>';
   const asc = log.slice().reverse();
+  const curTar = parseFloat(m.tariff) || 0;
   return log.map((r, i) => {
     const prev = i < log.length - 1 ? asc[i + 1] : null;
     let sub = '';
     if(prev && r.v >= prev.v){
       const c = r.v - prev.v;
-      sub = ' + ' + metFmt(c) + ' ' + m.unit + (m.tariff ? ' ≈ ' + fmt(c * (parseFloat(m.tariff) || 0)) : '');
+      const tar = (r.tr != null && r.tr !== '') ? r.tr : curTar;
+      sub = ' + ' + metFmt(c) + ' ' + m.unit + (tar ? ' ≈ ' + fmt(c * tar) : '');
+      if(tar && tar !== curTar) sub += ' · по ' + String(tar).replace('.', ',') + ' ₽';
     }
     return `<div class="catrow" onclick="openMetR(${r.id})">
       <div>${dayLabel(r.d)}${r.t != null && r.t !== '' ? ' · ' + String(r.t).replace('.', ',') + '°' : ''}${r.p != null && r.p !== '' ? ' · ' + String(r.p).replace('.', ',') + ' мм' : ''}</div>
@@ -2857,6 +2863,9 @@ function openMetR(id){
   document.getElementById('mrVal').value = r ? String(r.v).replace('.', ',') : '';
   document.getElementById('mrTemp').value = r && r.t != null ? String(r.t).replace('.', ',') : '';
   document.getElementById('mrPress').value = r && r.p != null ? String(r.p).replace('.', ',') : '';
+  document.getElementById('mrTariff').value = r
+    ? (r.tr != null && r.tr !== '' ? String(r.tr).replace('.', ',') : (m.tariff ? String(m.tariff).replace('.', ',') : ''))
+    : (m.tariff ? String(m.tariff).replace('.', ',') : '');
   const last = metStats(m).last;
   document.getElementById('mrHint').textContent = (!r && last !== null) ? 'Предыдущее: ' + metFmt(last) + ' ' + m.unit : '';
   document.getElementById('mrDel').style.display = r ? 'block' : 'none';
@@ -2885,9 +2894,11 @@ function saveMetR(){
   const pV = document.getElementById('mrPress').value.replace(',', '.');
   const t = tV === '' ? null : parseFloat(tV);
   const p = pV === '' ? null : parseFloat(pV);
+  const trV = document.getElementById('mrTariff').value.replace(',', '.');
+  const tr = trV === '' ? (parseFloat(m.tariff) || 0) : parseFloat(trV);
   if(editMetRId !== null){
     const r = (m.log || []).find(x => x.id === editMetRId);
-    r.d = date; r.v = val; r.t = t; r.p = p;
+    r.d = date; r.v = val; r.t = t; r.p = p; r.tr = tr;
   } else {
     if(!m.log) m.log = [];
     const asc = m.log.slice().sort((a, b) => a.d.localeCompare(b.d));
@@ -2895,7 +2906,7 @@ function saveMetR(){
     if(m.log.some(x => x.d === date) && !confirm('На эту дату уже есть показание. Добавить второе?')) return;
     if(lastR && date >= lastR.d && val < lastR.v &&
        !confirm('Показание меньше предыдущего (' + metFmt(lastR.v) + '). Точно так?')) return;
-    m.log.push({id: Date.now(), d: date, v: val, t, p});
+    m.log.push({id: Date.now(), d: date, v: val, t, p, tr});
   }
   save(); closeMetR(); render(); openMet(editMetId);
 }
