@@ -565,6 +565,32 @@ label { color:#6d7278; text-transform:uppercase; font-size:11px; letter-spacing:
     </div>
   </div>
 
+  <div class="backdrop" id="bdServ" onclick="if(event.target===this)closeServ()">
+    <div class="sheet">
+      <h2>Обслуживание</h2>
+      <label>Дата</label>
+      <input id="svDate" type="date">
+      <label>Пробег, км (необязательно)</label>
+      <input id="svOdo" type="text" inputmode="decimal" placeholder="подставлю из последней заправки">
+      <label>Выполненные работы</label>
+      <input id="svWorks" type="text" placeholder="например, замена масла и фильтра">
+      <label>Стоимость работ</label>
+      <input id="svWCost" type="text" inputmode="decimal" placeholder="например, 1500">
+      <label>Запчасти (детали)</label>
+      <input id="svParts" type="text" placeholder="например, масло 5W-30, фильтр">
+      <label>Стоимость запчастей</label>
+      <input id="svPCost" type="text" inputmode="decimal" placeholder="например, 3200">
+      <label class="chk"><input type="checkbox" id="svMakeOp" onchange="document.getElementById('svAccRow').style.display = this.checked ? 'block' : 'none'"> Создать операцию списания</label>
+      <div id="svAccRow" style="display:none">
+        <label>Счёт списания</label>
+        <select id="svAcc"></select>
+      </div>
+      <button class="save" onclick="saveServ()">Сохранить</button>
+      <button class="close" onclick="closeServ()">Закрыть</button>
+      <button class="del" id="svDel" onclick="delServ()" style="display:none">Удалить запись</button>
+    </div>
+  </div>
+
 <script>
 const CATS_DEF = {
   out: ['Продукты','Кафе и рестораны','Транспорт','Жильё','Здоровье','Одежда','Развлечения','Связь','Другое'],
@@ -576,6 +602,7 @@ let cats = JSON.parse(localStorage.getItem('cats') || 'null') || JSON.parse(JSON
  let catColors = JSON.parse(localStorage.getItem('catColors') || '{}');
 let fuelLog = JSON.parse(localStorage.getItem('fuelLog') || '[]');
 let carRem = JSON.parse(localStorage.getItem('carRem') || '[]');
+let servLog = JSON.parse(localStorage.getItem('servLog') || '[]');
 /* Калькулятор суммы */
 let calcExpr = '';
 const OPS = '+−×÷';
@@ -715,6 +742,7 @@ function save(){
   localStorage.setItem('catColors', JSON.stringify(catColors));
   localStorage.setItem('fuelLog', JSON.stringify(fuelLog));
   localStorage.setItem('carRem', JSON.stringify(carRem));
+  localStorage.setItem('servLog', JSON.stringify(servLog));
 }
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const fmt = n => Math.round(n).toLocaleString('ru-RU') + ' ₽';
@@ -1501,10 +1529,13 @@ function delOp(){
   const fl = fuelLog.find(x => x.opId === editId);
   if(fl && confirm('Удалить также запись заправки из журнала топлива?'))
     fuelLog = fuelLog.filter(x => x.id !== fl.id);
+  const sv = servLog.find(x => x.opId === editId);
+  if(sv && confirm('Удалить также запись об обслуживании из истории?'))
+    servLog = servLog.filter(x => x.id !== sv.id);
   ops = ops.filter(x => x.id !== editId);
   save(); closeForm(); render();
  if(document.getElementById('scr-an').classList.contains('active')) renderAnalytics();
-  if(fl) renderCar();
+  if(fl || sv) renderCar();
 }
 
 function quickAddCat(){
@@ -1749,6 +1780,7 @@ if(creditAccs.length){
   }).join('');
   const fs = fuelStats();
   const fills = [...fuelLog].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+  const servs = [...servLog].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
   document.getElementById('scr-car').innerHTML =
     `<div class="card" style="background:var(--accent-grad)">
       <h3 style="color:var(--accent)">Расходы на машину</h3>
@@ -1797,6 +1829,23 @@ fills.slice(0, fuelAllOpen ? fills.length : 3).map(f =>
         }).join('')
       : '<div class="hint" style="margin:0">ТО, страховка, шины — всё, что важно не проспать</div>') +
     `<button class="btn" style="margin:10px 0 0" onclick="openRem()">＋ Напоминание</button></div>` +
+    `<div class="card"><h3>История обслуживания</h3>` +
+    (servs.length
+      ? servs.slice(0, servAllOpen ? servs.length : 3).map(s =>
+          `<div class="row" onclick="openServ(${s.id})">
+            <div class="row-main">
+              <div class="row-top"><div>${dayLabel(s.date)}${s.odo ? ' · ' + Math.round(s.odo).toLocaleString('ru-RU') + ' км' : ''}</div></div>
+              <div class="cat">${[s.works ? esc(s.works) : '', s.parts ? 'запчасти: ' + esc(s.parts) : ''].filter(Boolean).join(' · ') || 'обслуживание'}</div>
+            </div>
+            <div class="amt minus">${servTotal(s) > 0 ? '−' + fmt(servTotal(s)) : '—'}</div>
+          </div>`).join('') +
+        (servs.length > 3
+          ? `<div class="planhead${servAllOpen ? ' open' : ''}" onclick="toggleServList()">
+              <div>${servAllOpen ? 'Свернуть записи' : '▼ Ещё записи · ' + (servs.length - 3)}</div>
+            </div>`
+          : '')
+      : '<div class="hint" style="margin:0">Масло, фильтры, ТО — что сделали, при каком пробеге и за сколько. Галочка «Создать операцию» сразу запишет трату</div>') +
+    `<button class="btn" style="margin:10px 0 0" onclick="openServ()">＋ Запись</button></div>` +
     `<div class="card"><h3>По подкатегориям, текущий месяц</h3>` +
     (total
       ? rows.map(d => `<div class="catline"><div><span class="dot" style="background:${d.color}"></span>${esc(d.label)}</div>
@@ -1952,6 +2001,88 @@ function remDone(id){
     carRem = carRem.filter(x => x.id !== id);
     save(); renderCar();
   }
+}
+
+/* История обслуживания */
+let editSvId = null;
+let servAllOpen = false;
+function toggleServList(){
+  servAllOpen = !servAllOpen;
+  renderCar();
+}
+function servTotal(s){ return (s.wCost || 0) + (s.pCost || 0); }
+function servNote(s){
+  let n = 'Обслуживание';
+  if(s.works) n += ': ' + s.works;
+  if(s.parts) n += (s.works ? ' · ' : '') + 'запчасти: ' + s.parts;
+  return n;
+}
+function openServ(id){
+  editSvId = (id === undefined) ? null : id;
+  const s = editSvId !== null ? servLog.find(x => x.id === editSvId) : null;
+  document.getElementById('svDate').value = s ? s.date : TODAY();
+  const lastOdo = fuelStats().odo;
+  document.getElementById('svOdo').value = s && s.odo ? String(s.odo) : (!s && lastOdo ? String(Math.round(lastOdo)) : '');
+  document.getElementById('svWorks').value = s ? (s.works || '') : '';
+  document.getElementById('svWCost').value = s && s.wCost ? String(s.wCost).replace('.', ',') : '';
+  document.getElementById('svParts').value = s ? (s.parts || '') : '';
+  document.getElementById('svPCost').value = s && s.pCost ? String(s.pCost).replace('.', ',') : '';
+  const makeOp = s ? !!s.opId : false;
+  document.getElementById('svMakeOp').checked = makeOp;
+  document.getElementById('svAccRow').style.display = makeOp ? 'block' : 'none';
+  const linkedAcc = s && s.opId ? (ops.find(o => o.id === s.opId) || {}).acc : null;
+  document.getElementById('svAcc').innerHTML = accOptions(linkedAcc || (realAccs()[0] || {}).id, realAccs());
+  document.getElementById('svDel').style.display = s ? 'block' : 'none';
+  document.getElementById('bdServ').classList.add('show');
+}
+function closeServ(){ closeSheet('bdServ'); editSvId = null; }
+function createServOp(data, accId){
+  const acc = accId || (realAccs()[0] || {}).id;
+  if(!acc) return null;
+  const op = {id: Date.now(), type: 'out', amt: servTotal(data), acc,
+    cat: CAR_CAT + ' / Обслуживание', date: data.date, note: servNote(data)};
+  ops.push(op);
+  return op.id;
+}
+function saveServ(){
+  const date = document.getElementById('svDate').value || TODAY();
+  const odoV = parseFloat(document.getElementById('svOdo').value.replace(/\s/g, '').replace(',', '.'));
+  const works = document.getElementById('svWorks').value.trim();
+  const parts = document.getElementById('svParts').value.trim();
+  const wV = parseFloat(document.getElementById('svWCost').value.replace(/\s/g, '').replace(',', '.'));
+  const pV = parseFloat(document.getElementById('svPCost').value.replace(/\s/g, '').replace(',', '.'));
+  const wCost = isNaN(wV) ? 0 : wV;
+  const pCost = isNaN(pV) ? 0 : pV;
+  if(!works && !parts && wCost <= 0 && pCost <= 0){ alert('Заполните хотя бы одно поле — работы, запчасти или суммы'); return; }
+  const wantOp = document.getElementById('svMakeOp').checked;
+  if(wantOp && (wCost + pCost) <= 0){ alert('Для создания операции укажите стоимость работ или запчастей'); return; }
+  const data = {date, odo: isNaN(odoV) ? null : odoV, works, parts, wCost, pCost};
+  if(editSvId !== null){
+    const i = servLog.findIndex(x => x.id === editSvId);
+    let opId = servLog[i].opId || null;
+    if(wantOp){
+      const acc = document.getElementById('svAcc').value;
+      if(opId){
+        const linked = ops.find(o => o.id === opId);
+        if(linked){ linked.amt = servTotal(data); linked.date = date; linked.acc = acc; linked.note = servNote(data); }
+        else opId = createServOp(data, acc);
+      } else opId = createServOp(data, acc);
+    } else if(opId && confirm('У записи есть связанная операция на ' + fmt(servTotal(data)) + '. Удалить её?'))
+      ops = ops.filter(o => o.id !== opId);
+    servLog[i] = {id: editSvId, opId, ...data};
+  } else {
+    let opId = null;
+    if(wantOp) opId = createServOp(data, document.getElementById('svAcc').value);
+    servLog.push({id: opId ? opId + 1 : Date.now(), opId, ...data});
+  }
+  save(); closeServ(); render(); renderCar();
+}
+function delServ(){
+  const s = servLog.find(x => x.id === editSvId);
+  if(s && s.opId && confirm('Удалить также связанную операцию на ' + fmt(servTotal(s)) + '?'))
+    ops = ops.filter(o => o.id !== s.opId);
+  servLog = servLog.filter(x => x.id !== editSvId);
+  save(); closeServ(); render(); renderCar();
 }
 
 const plural = (n, forms) => {
@@ -2576,7 +2707,7 @@ function makeBackup() {
     ops, accs,
     cats: JSON.parse(localStorage.getItem('cats') || 'null') || CATS_DEF,
     catColors,
-    fuelLog, carRem
+    fuelLog, carRem, servLog
   };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
