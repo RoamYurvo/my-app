@@ -2816,10 +2816,9 @@ function metStats(m){
 function metLogHtml(m){
   const log = (m.log || []).slice().sort((a, b) => b.d.localeCompare(a.d));
   if(!log.length) return '<div class="hint">Показаний пока нет</div>';
-  const asc = log.slice().reverse();
   const curTar = parseFloat(m.tariff) || 0;
   return log.map((r, i) => {
-    const prev = i < log.length - 1 ? asc[i + 1] : null;
+    const prev = i < log.length - 1 ? log[i + 1] : null;
     let sub = '';
     if(prev && r.v >= prev.v){
       const c = r.v - prev.v;
