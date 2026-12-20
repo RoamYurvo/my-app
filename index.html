@@ -3031,6 +3031,12 @@ function wxRegress(rows){
   if(sxx < 0.0001) return null;
   return {a: my - (sxy / sxx) * mx, b: sxy / sxx};
 }
+/* Секция «Расход и погода» — спрятана под кнопку */
+let wxOpen = false;
+function wxHead(){
+  return '<div class="planhead' + (wxOpen ? ' open' : '') + '" onclick="toggleWx()">' +
+    '<div>📊 Расход и погода</div><div class="psum">' + (wxOpen ? '▲' : '▼') + '</div></div>';
+}
 function renderMetWx(){
   const box = document.getElementById('mWxBox');
   if(!box) return;
@@ -3038,23 +3044,44 @@ function renderMetWx(){
   if(!m) return;
   const log = (m.log || []).slice().sort((a, b) => a.d.localeCompare(b.d));
   if(log.length < 2){ box.innerHTML = ''; return; }
+  box.innerHTML = wxHead() + '<div id="wxBody"' + (wxOpen ? '' : ' style="display:none"') + '></div>';
+  if(wxOpen) wxRenderBody();
+}
+function toggleWx(){
+  wxOpen = !wxOpen;
+  const box = document.getElementById('mWxBox');
+  const b = document.getElementById('wxBody');
+  if(b) b.style.display = wxOpen ? '' : 'none';
+  if(box){
+    const h = box.querySelector('.planhead');
+    if(h) h.classList.toggle('open', wxOpen);
+  }
+  if(wxOpen) wxRenderBody();
+}
+function wxRenderBody(){
+  const b = document.getElementById('wxBody');
+  if(!b) return;
+  const m = meters.find(x => x.id === editMetId);
+  if(!m) return;
+  const log = (m.log || []).slice().sort((a, b) => a.d.localeCompare(b.d));
+  if(log.length < 2) return;
   const start = wxAddDays(log[0].d, 1);
   let end = log[log.length - 1].d;
   const lim = wxAddDays(TODAY(), -6);
   if(end > lim) end = lim;
-  if(end < start){ box.innerHTML = ''; return; }
-  box.innerHTML = '<div class="hint">Считаю расход по погоде…</div>';
+  if(end < start){ b.innerHTML = ''; return; }
+  b.innerHTML = '<div class="hint">Считаю расход по погоде…</div>';
   wxFetchArchive(start, end, map => {
     if(!map || !Object.keys(map).length){
-      box.innerHTML = '<div class="hint">Архив погоды недоступен — проверьте интернет</div>';
+      b.innerHTML = '<div class="hint">Архив погоды недоступен — проверьте интернет</div>';
       return;
     }
     const rows = wxAnalyze(m, map);
     if(!rows.length){
-      box.innerHTML = '<div class="hint">По погоде пока нечего показать</div>';
+      b.innerHTML = '<div class="hint">По погоде пока нечего показать</div>';
       return;
     }
-    let html = '<div class="cat" style="margin-top:6px"><b>Расход и погода</b></div>';
+    let html = '';
     rows.forEach(r => {
       html += `<div class="catline"><span>${wxShort(r.d0)}–${wxShort(r.d1)}</span><b>${metFmt(r.perDay)} ${esc(m.unit)}/сут · ${String(Math.round(r.t * 10) / 10).replace('.', ',')}°</b></div>`;
     });
@@ -3067,7 +3094,7 @@ function renderMetWx(){
         : 'каждый градус тепла экономит ~' + perDeg;
       html += `<div class="hint" style="margin-top:6px">При 0°C — около ${per0} ${esc(m.unit)} в сутки; ${dir} ${esc(m.unit)} в сутки</div>`;
     }
-    box.innerHTML = html;
+    b.innerHTML = html;
   });
 }
 
