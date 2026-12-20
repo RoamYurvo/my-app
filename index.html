@@ -6,10 +6,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#3c4048">
-<meta name="apple-mobile-web-app-title" content="РџРѕР»СѓС€РєР°">
+<meta name="apple-mobile-web-app-title" content="Полушка">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<title>РџРѕР»СѓС€РєР°</title>
+<title>Полушка</title>
 <style>
  @font-face {
   font-family: 'Onest';
@@ -204,7 +204,7 @@ header h1 { color:#fff; font-weight:700; text-shadow:0 -1px 0 rgba(0,0,0,.6); }
   text-shadow:0 -1px 0 rgba(0,0,0,.4);
 }
 .gear.on { background-image:var(--accent-grad); }
-/* С‚Р°Р±-Р±Р°СЂ: С‚СЏРЅРµРј С‚С‘РјРЅС‹Р№ РіСЂР°РґРёРµРЅС‚ РґРѕ СЃР°РјРѕРіРѕ РЅРёР·Р° СЌРєСЂР°РЅР°, РєРЅРѕРїРєРё РЅРёР¶Рµ */
+/* таб-бар: тянем тёмный градиент до самого низа экрана, кнопки ниже */
 nav {
   background-color:#3c4048;
   background-image:linear-gradient(180deg,#767c86 0%,#585d66 3%,#3d424b 50%,#2f333b 52%,#40454e 100%);
@@ -311,7 +311,7 @@ label { color:#6d7278; text-transform:uppercase; font-size:11px; letter-spacing:
 .pbar { background:#d6dade; border:1px solid #b7bdc5; }
 .pfill { background-color:#2f6fd1; background-image:linear-gradient(180deg,#6fb1f2,#2f6fd1); }
 .dot { box-shadow:0 0 0 1px rgba(0,0,0,.15) inset; }
-/* С‡РёРїС‹ РїРѕРґСЃРєР°Р·РѕРє РІ СЃС‚РёР»Рµ iOS 6 */
+/* чипы подсказок в стиле iOS 6 */
 .hintchip {
   display:flex; align-items:center; gap:8px; padding:9px 12px; border-radius:10px;
   background-color:#d9e6f8; background-image:linear-gradient(180deg,#eaf2fd,#d3e2f7);
@@ -325,7 +325,7 @@ label { color:#6d7278; text-transform:uppercase; font-size:11px; letter-spacing:
 .hintchip .hname { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .hintchip .hstat { font-size:12px; color:#5b7cab; white-space:nowrap; }
 .hintchip .hx { padding:2px 8px; color:#7a8aa3; font-size:15px; }
-/* Р’СЃРїР»С‹РІР°СЋС‰Р°СЏ РїРѕРґСЃРєР°Р·РєР° вЂ” РѕС‚РґРµР»СЊРЅС‹Р№ СЃР»РѕР№, СЂР°СЃРєР»Р°РґРєСѓ РЅРµ РґРІРёРіР°РµС‚ */
+/* Всплывающая подсказка — отдельный слой, раскладку не двигает */
 #tip {
   position:fixed; display:none; z-index:9999;
   max-width:70%; padding:7px 12px;
@@ -356,35 +356,35 @@ html.vt-l::view-transition-old(root){animation-name:vt-out-l}
 <body>
     <header>
     <div class="hrow">
-      <h1>РџРѕР»СѓС€РєР°</h1>
-      <button class="gear" id="gearBtn" onclick="show('set')">вљ™</button>
+      <h1>Полушка</h1>
+      <button class="gear" id="gearBtn" onclick="show('set')">⚙</button>
     </div>
   </header>
 
   <div id="scr-ops" class="screen active"></div>
   <div id="scr-rep" class="screen">
     <div class="seg" style="margin-bottom:10px">
-      <button id="rt-out" class="on" onclick="setRepType('out')">Р Р°СЃС…РѕРґС‹</button>
-      <button id="rt-in" onclick="setRepType('in')">Р”РѕС…РѕРґС‹</button>
+      <button id="rt-out" class="on" onclick="setRepType('out')">Расходы</button>
+      <button id="rt-in" onclick="setRepType('in')">Доходы</button>
     </div>
     <div class="pseg" id="pseg">
-      <button data-p="week" onclick="setPeriod('week')">РќРµРґРµР»СЏ</button>
-      <button data-p="month" class="on" onclick="setPeriod('month')">РњРµСЃСЏС†</button>
-      <button data-p="year" onclick="setPeriod('year')">Р“РѕРґ</button>
-      <button data-p="all" onclick="setPeriod('all')">Р’СЃС‘</button>
-      <button data-p="custom" onclick="setPeriod('custom')">РЎРІРѕР№</button>
+      <button data-p="week" onclick="setPeriod('week')">Неделя</button>
+      <button data-p="month" class="on" onclick="setPeriod('month')">Месяц</button>
+      <button data-p="year" onclick="setPeriod('year')">Год</button>
+      <button data-p="all" onclick="setPeriod('all')">Всё</button>
+      <button data-p="custom" onclick="setPeriod('custom')">Свой</button>
     </div>
     <div class="custom" id="customBox">
       <input type="date" id="cFrom" onchange="setCustom()">
       <input type="date" id="cTo" onchange="setCustom()">
     </div>
     <div class="rep">
-      <div><span>Р”РѕС…РѕРґС‹</span><b class="plus" id="rIn">0 в‚Ѕ</b></div>
-      <div><span>Р Р°СЃС…РѕРґС‹</span><b class="minus" id="rOut">0 в‚Ѕ</b></div>
-      <div><span>Р Р°Р·РЅРёС†Р°</span><b id="rDiff">0 в‚Ѕ</b></div>
+      <div><span>Доходы</span><b class="plus" id="rIn">0 ₽</b></div>
+      <div><span>Расходы</span><b class="minus" id="rOut">0 ₽</b></div>
+      <div><span>Разница</span><b id="rDiff">0 ₽</b></div>
     </div>
-    <div class="card"><h3 id="donutTitle">РЎС‚СЂСѓРєС‚СѓСЂР° СЂР°СЃС…РѕРґРѕРІ</h3><div id="donutBox"></div><div id="catList"></div></div>
-    <div class="card"><h3>Р‘Р°Р»Р°РЅСЃ РїРѕ РґРЅСЏРј</h3><div id="barsBox"></div></div>
+    <div class="card"><h3 id="donutTitle">Структура расходов</h3><div id="donutBox"></div><div id="catList"></div></div>
+    <div class="card"><h3>Баланс по дням</h3><div id="barsBox"></div></div>
   </div>
   <div id="scr-an" class="screen"></div>
   <div id="scr-car" class="screen"></div>
@@ -392,266 +392,266 @@ html.vt-l::view-transition-old(root){animation-name:vt-out-l}
   <div id="scr-set" class="screen"></div>
 
   <nav>
-    <button id="tab-ops" class="active" onclick="show('ops')"><span class="ic">в‰Ў</span>РћРїРµСЂР°С†РёРё</button>
-    <button id="tab-rep" onclick="show('rep')"><span class="ic">в—”</span>РћС‚С‡С‘С‚С‹</button>
-    <button id="tab-an" onclick="show('an')"><span class="ic">в—·</span>РђРЅР°Р»РёС‚РёРєР°</button>
-    <button id="tab-car" onclick="show('car')"><span class="ic">рџљ—</span>РњР°С€РёРЅР°</button>
-    <button id="tab-acc" onclick="show('acc')"><span class="ic">в–¤</span>РЎС‡РµС‚Р°</button>
+    <button id="tab-ops" class="active" onclick="show('ops')"><span class="ic">≡</span>Операции</button>
+    <button id="tab-rep" onclick="show('rep')"><span class="ic">◔</span>Отчёты</button>
+    <button id="tab-an" onclick="show('an')"><span class="ic">◷</span>Аналитика</button>
+    <button id="tab-car" onclick="show('car')"><span class="ic">🚗</span>Машина</button>
+    <button id="tab-acc" onclick="show('acc')"><span class="ic">▤</span>Счета</button>
   </nav>
 
 
-<button class="fsearch" id="fsearch" onclick="openSearch()" aria-label="РџРѕРёСЃРє">
+<button class="fsearch" id="fsearch" onclick="openSearch()" aria-label="Поиск">
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="16.8" y1="16.8" x2="21" y2="21"/></svg>
 </button>
-    <button class="fab" id="fab" onclick="openForm()">пј‹ РћРїРµСЂР°С†РёСЏ</button>
+    <button class="fab" id="fab" onclick="openForm()">＋ Операция</button>
 
   <div class="backdrop" id="bd" onclick="if(event.target===this)closeForm()">
     <div class="sheet">
-      <h2 id="fTitle">РќРѕРІР°СЏ РѕРїРµСЂР°С†РёСЏ</h2>
+      <h2 id="fTitle">Новая операция</h2>
       <div class="seg">
-        <button id="seg-out" class="on" onclick="setType('out')">Р Р°СЃС…РѕРґ</button>
-        <button id="seg-in" onclick="setType('in')">Р”РѕС…РѕРґ</button>
-        <button id="seg-tr" onclick="setType('tr')">РџРµСЂРµРІРѕРґ</button>
+        <button id="seg-out" class="on" onclick="setType('out')">Расход</button>
+        <button id="seg-in" onclick="setType('in')">Доход</button>
+        <button id="seg-tr" onclick="setType('tr')">Перевод</button>
       </div>
       <div class="amtdisp"><span class="exprline" id="fAmtExpr"></span><b id="fAmtDisp">0</b></div>
       <div id="amtHints"></div>
       <div style="display:flex;gap:8px">
         <div style="flex:1;min-width:0">
-          <label id="fAccLabel">РЎС‡С‘С‚</label>
+          <label id="fAccLabel">Счёт</label>
           <select id="fAcc" onchange="updatePigChk()"></select>
         </div>
         <div style="flex:1;min-width:0">
-          <label>Р”Р°С‚Р°</label>
+          <label>Дата</label>
           <input id="fDate" type="date">
         </div>
       </div>
       <div id="toRow" style="display:none">
-        <label>РќР° СЃС‡С‘С‚</label>
+        <label>На счёт</label>
         <select id="fAccTo"></select>
       </div>
       <div id="catRow">
-        <label>РљР°С‚РµРіРѕСЂРёСЏ</label>
+        <label>Категория</label>
         <div style="display:flex;gap:8px">
           <div style="flex:1;position:relative">
-            <input id="fCatSearch" type="text" placeholder="РїРѕРёСЃРє РєР°С‚РµРіРѕСЂРёРё" autocomplete="off"
+            <input id="fCatSearch" type="text" placeholder="поиск категории" autocomplete="off"
               onfocus="renderCatDrop('')"
               oninput="renderCatDrop(this.value)"
               onblur="setTimeout(closeCatDrop, 180)">
             <div id="catDrop" style="display:none;position:absolute;left:0;right:0;top:100%;z-index:20;background:var(--card);border-radius:12px;box-shadow:0 8px 20px rgba(0,0,0,.35);max-height:42vh;overflow:auto;margin-top:4px"></div>
           </div>
-          <button style="width:48px;border-radius:12px;border:none;background:#2a2a3d;color:#fff;font-size:20px" onclick="quickAddCat()">пј‹</button>
+          <button style="width:48px;border-radius:12px;border:none;background:#2a2a3d;color:#fff;font-size:20px" onclick="quickAddCat()">＋</button>
         </div>
       </div>
 
-      <label>Р—Р°РјРµС‚РєР°</label>
-      <input id="fNote" type="text" placeholder="РЅРµРѕР±СЏР·Р°С‚РµР»СЊРЅРѕ">
-      <label class="chk" id="pigChkRow" style="display:none"><input type="checkbox" id="fPig"> РџРµСЂРµРІРµСЃС‚Рё С‡Р°СЃС‚СЊ РІ РєРѕРїРёР»РєСѓ</label>
+      <label>Заметка</label>
+      <input id="fNote" type="text" placeholder="необязательно">
+      <label class="chk" id="pigChkRow" style="display:none"><input type="checkbox" id="fPig"> Перевести часть в копилку</label>
       <div class="keypad">
         <button onclick="kpKey('1')">1</button><button onclick="kpKey('2')">2</button><button onclick="kpKey('3')">3</button><button onclick="kpOp('+')">+</button>
-        <button onclick="kpKey('4')">4</button><button onclick="kpKey('5')">5</button><button onclick="kpKey('6')">6</button><button onclick="kpOp('в€’')">в€’</button>
-        <button onclick="kpKey('7')">7</button><button onclick="kpKey('8')">8</button><button onclick="kpKey('9')">9</button><button onclick="kpOp('Г—')">Г—</button>
-        <button onclick="kpKey(',')">,</button><button onclick="kpKey('0')">0</button><button id="kpBackBtn">вЊ«</button><button onclick="kpOp('Г·')">Г·</button>
+        <button onclick="kpKey('4')">4</button><button onclick="kpKey('5')">5</button><button onclick="kpKey('6')">6</button><button onclick="kpOp('−')">−</button>
+        <button onclick="kpKey('7')">7</button><button onclick="kpKey('8')">8</button><button onclick="kpKey('9')">9</button><button onclick="kpOp('×')">×</button>
+        <button onclick="kpKey(',')">,</button><button onclick="kpKey('0')">0</button><button id="kpBackBtn">⌫</button><button onclick="kpOp('÷')">÷</button>
       </div>
-      <button class="save" onclick="saveOp()">РЎРѕС…СЂР°РЅРёС‚СЊ</button>
-      <button class="close" onclick="closeForm()">Р—Р°РєСЂС‹С‚СЊ</button>
-      <button class="del" id="fDel" onclick="delOp()" style="display:none">РЈРґР°Р»РёС‚СЊ РѕРїРµСЂР°С†РёСЋ</button>
+      <button class="save" onclick="saveOp()">Сохранить</button>
+      <button class="close" onclick="closeForm()">Закрыть</button>
+      <button class="del" id="fDel" onclick="delOp()" style="display:none">Удалить операцию</button>
     </div>
   </div>
 
    <div class="backdrop" id="bdSearch" onclick="if(event.target===this)closeSearch()">
     <div class="sheet">
-      <h2>РџРѕРёСЃРє РѕРїРµСЂР°С†РёР№</h2>
-      <input id="searchInp" type="text" placeholder="РєР°С‚РµРіРѕСЂРёСЏ, Р·Р°РјРµС‚РєР°, СЃС‡С‘С‚, СЃСѓРјРјР°" oninput="renderSearch()">
+      <h2>Поиск операций</h2>
+      <input id="searchInp" type="text" placeholder="категория, заметка, счёт, сумма" oninput="renderSearch()">
       <div id="searchRes" style="margin-top:10px"></div>
-      <button class="close" onclick="closeSearch()">Р—Р°РєСЂС‹С‚СЊ</button>
+      <button class="close" onclick="closeSearch()">Закрыть</button>
     </div>
   </div>
   <div class="backdrop" id="bdCats" onclick="if(event.target===this)closeCats()">
     <div class="sheet">
       <div class="hrow">
-        <h2 style="margin:0">РљР°С‚РµРіРѕСЂРёРё</h2>
-        <button class="gear" style="width:32px;height:32px;border-radius:16px;font-size:15px" onclick="closeCats()">вњ•</button>
+        <h2 style="margin:0">Категории</h2>
+        <button class="gear" style="width:32px;height:32px;border-radius:16px;font-size:15px" onclick="closeCats()">✕</button>
       </div>
-      <input id="catSearch" type="text" placeholder="РїРѕРёСЃРє РєР°С‚РµРіРѕСЂРёРё" style="margin-top:10px" oninput="renderCats()">
+      <input id="catSearch" type="text" placeholder="поиск категории" style="margin-top:10px" oninput="renderCats()">
       <div class="seg" style="margin-top:10px">
-        <button id="ct-out" class="on" onclick="catTab('out')">Р Р°СЃС…РѕРґС‹</button>
-        <button id="ct-in" onclick="catTab('in')">Р”РѕС…РѕРґС‹</button>
+        <button id="ct-out" class="on" onclick="catTab('out')">Расходы</button>
+        <button id="ct-in" onclick="catTab('in')">Доходы</button>
       </div>
       <div id="catListMng"></div>
       <div style="display:flex;gap:8px;margin-top:6px">
-        <input id="newCat" placeholder="РќР°Р·РІР°РЅРёРµ РЅРѕРІРѕР№ РєР°С‚РµРіРѕСЂРёРё">
-        <button class="save" style="width:auto;margin-top:0;padding:12px 18px" onclick="addCatMng()">Р”РѕР±Р°РІРёС‚СЊ</button>
+        <input id="newCat" placeholder="Название новой категории">
+        <button class="save" style="width:auto;margin-top:0;padding:12px 18px" onclick="addCatMng()">Добавить</button>
       </div>
-      <button class="close" id="btnReorderCats" onclick="toggleReorder()">в‡… РР·РјРµРЅРёС‚СЊ РїРѕСЂСЏРґРѕРє</button>
-      <button class="close" onclick="closeCats()">Р“РѕС‚РѕРІРѕ</button>
+      <button class="close" id="btnReorderCats" onclick="toggleReorder()">⇅ Изменить порядок</button>
+      <button class="close" onclick="closeCats()">Готово</button>
     </div>
   </div>
   <div class="backdrop" id="bdCatEdit" onclick="if(event.target===this)closeCatEdit()">
     <div class="sheet">
-      <h2>РљР°С‚РµРіРѕСЂРёСЏ</h2>
-      <label>РќР°Р·РІР°РЅРёРµ</label>
+      <h2>Категория</h2>
+      <label>Название</label>
       <input id="ceName" type="text">
-      <label>Р¦РІРµС‚</label>
+      <label>Цвет</label>
       <div class="palette" id="cePalette"></div>
-      <label>Р РѕРґРёС‚РµР»СЊСЃРєР°СЏ РєР°С‚РµРіРѕСЂРёСЏ</label>
+      <label>Родительская категория</label>
       <select id="ceParent" ></select>
       <div class="hint" id="ceParentHint"></div>
-      <button class="btn" onclick="addSubToCat()">пј‹ Р”РѕР±Р°РІРёС‚СЊ РїРѕРґРєР°С‚РµРіРѕСЂРёСЋ</button>
-      <button class="save" onclick="saveCatEdit()">РЎРѕС…СЂР°РЅРёС‚СЊ</button>
-      <button class="close" onclick="closeCatEdit()">РћС‚РјРµРЅР°</button>
+      <button class="btn" onclick="addSubToCat()">＋ Добавить подкатегорию</button>
+      <button class="save" onclick="saveCatEdit()">Сохранить</button>
+      <button class="close" onclick="closeCatEdit()">Отмена</button>
     </div>
   </div>
   <div class="backdrop" id="bdAcc" onclick="if(event.target===this)closeAccSheet()">
     <div class="sheet">
-      <h2 id="aTitle">РЎС‡С‘С‚</h2>
-      <label>РќР°Р·РІР°РЅРёРµ</label>
+      <h2 id="aTitle">Счёт</h2>
+      <label>Название</label>
       <input id="aName" type="text">
-      <label>Р¤Р°РєС‚РёС‡РµСЃРєРёР№ РѕСЃС‚Р°С‚РѕРє</label>
+      <label>Фактический остаток</label>
       <input id="aBal" type="text" inputmode="decimal">
       <div class="hint" id="aHint"></div>
-      <label class="chk" style="margin-top:14px"><input type="checkbox" id="aPig" onchange="document.getElementById('aPigGoalRow').style.display = this.checked ? 'block' : 'none'; if(this.checked)document.getElementById('aDebt').checked=false"> Р­С‚Рѕ СЃС‡С‘С‚ РєРѕРїРёР»РєРё</label>
+      <label class="chk" style="margin-top:14px"><input type="checkbox" id="aPig" onchange="document.getElementById('aPigGoalRow').style.display = this.checked ? 'block' : 'none'; if(this.checked)document.getElementById('aDebt').checked=false"> Это счёт копилки</label>
       <div id="aPigGoalRow" style="display:none">
-        <label>Р¦РµР»СЊ РЅР°РєРѕРїР»РµРЅРёСЏ</label>
-        <input id="aGoal" type="text" inputmode="decimal" placeholder="РЅР°РїСЂРёРјРµСЂ, 100000">
-        <label>Р”Р°С‚Р° С†РµР»Рё</label>
+        <label>Цель накопления</label>
+        <input id="aGoal" type="text" inputmode="decimal" placeholder="например, 100000">
+        <label>Дата цели</label>
         <input id="aDeadline" type="date">
       </div>
-      <label class="chk" style="margin-top:14px"><input type="checkbox" id="aDebt" onchange="if(this.checked)document.getElementById('aPig').checked=false"> Р­С‚Рѕ РґРѕР»Рі</label>
-      <button class="save" onclick="saveAccSheet()">РЎРѕС…СЂР°РЅРёС‚СЊ</button>
-      <button class="close" onclick="closeAccSheet()">Р—Р°РєСЂС‹С‚СЊ</button>
-      <button class="del" onclick="delAcc()">РЈРґР°Р»РёС‚СЊ СЃС‡С‘С‚</button>
+      <label class="chk" style="margin-top:14px"><input type="checkbox" id="aDebt" onchange="if(this.checked)document.getElementById('aPig').checked=false"> Это долг</label>
+      <button class="save" onclick="saveAccSheet()">Сохранить</button>
+      <button class="close" onclick="closeAccSheet()">Закрыть</button>
+      <button class="del" onclick="delAcc()">Удалить счёт</button>
     </div>
   </div>
 
   <div class="backdrop" id="bdPig" onclick="if(event.target===this)closePig()">
     <div class="sheet">
-      <h2>Р’ РєРѕРїРёР»РєСѓ</h2>
-      <div class="amtdisp"><span class="exprline" id="pigPctDisp">0%</span><b id="pigAmtDisp">0 в‚Ѕ</b></div>
+      <h2>В копилку</h2>
+      <div class="amtdisp"><span class="exprline" id="pigPctDisp">0%</span><b id="pigAmtDisp">0 ₽</b></div>
       <div id="pigBreak"></div>
       <div class="keypad keypad3">
         <button onclick="pkKey('1')">1</button><button onclick="pkKey('2')">2</button><button onclick="pkKey('3')">3</button>
         <button onclick="pkKey('4')">4</button><button onclick="pkKey('5')">5</button><button onclick="pkKey('6')">6</button>
         <button onclick="pkKey('7')">7</button><button onclick="pkKey('8')">8</button><button onclick="pkKey('9')">9</button>
-        <button onclick="pkKey(',')">,</button><button onclick="pkKey('0')">0</button><button id="pigBackBtn">вЊ«</button>
+        <button onclick="pkKey(',')">,</button><button onclick="pkKey('0')">0</button><button id="pigBackBtn">⌫</button>
       </div>
-      <button class="save" onclick="savePig()">РџРµСЂРµРІРµСЃС‚Рё</button>
-      <button class="close" onclick="closePig()">РџСЂРѕРїСѓСЃС‚РёС‚СЊ</button>
+      <button class="save" onclick="savePig()">Перевести</button>
+      <button class="close" onclick="closePig()">Пропустить</button>
     </div>
   </div>
    <div class="backdrop" id="bdMet" onclick="if(event.target===this)closeMet()">
     <div class="sheet">
-      <h2 id="mTitle">РЎС‡С‘С‚С‡РёРє</h2>
-      <label>РќР°Р·РІР°РЅРёРµ</label>
-      <input id="mName" type="text" placeholder="Р“Р°Р·, Р­Р»РµРєС‚СЂРёС‡РµСЃС‚РІРѕ, Р’РѕРґР°">
-      <label>Р•РґРёРЅРёС†Р°</label>
+      <h2 id="mTitle">Счётчик</h2>
+      <label>Название</label>
+      <input id="mName" type="text" placeholder="Газ, Электричество, Вода">
+      <label>Единица</label>
       <select id="mUnit">
-        <option>РјВі</option><option>РєР’С‚В·С‡</option><option>Р»</option><option>РєРі</option><option>С€С‚</option>
+        <option>м³</option><option>кВт·ч</option><option>л</option><option>кг</option><option>шт</option>
       </select>
-      <label>РўР°СЂРёС„, в‚Ѕ Р·Р° РµРґРёРЅРёС†Сѓ</label>
-      <input id="mTariff" type="text" inputmode="decimal" placeholder="РЅР°РїСЂРёРјРµСЂ, 7,54">
+      <label>Тариф, ₽ за единицу</label>
+      <input id="mTariff" type="text" inputmode="decimal" placeholder="например, 7,54">
       <div id="mWxBox" style="margin-top:12px"></div>
-      <button class="btn" onclick="openMetR()">пј‹ РџРѕРєР°Р·Р°РЅРёРµ</button>
-      <button class="save" onclick="saveMet()">РЎРѕС…СЂР°РЅРёС‚СЊ</button>
-      <button class="close" onclick="closeMet()">Р—Р°РєСЂС‹С‚СЊ</button>
-      <button class="del" id="mDel" onclick="delMet()" style="display:none">РЈРґР°Р»РёС‚СЊ СЃС‡С‘С‚С‡РёРє</button>
+      <button class="btn" onclick="openMetR()">＋ Показание</button>
+      <button class="save" onclick="saveMet()">Сохранить</button>
+      <button class="close" onclick="closeMet()">Закрыть</button>
+      <button class="del" id="mDel" onclick="delMet()" style="display:none">Удалить счётчик</button>
       <div id="mLogBox" style="margin-top:12px;max-height:40vh;overflow-y:auto;-webkit-overflow-scrolling:touch;border-top:1px solid var(--card2);padding-top:8px"></div>
       </div>
   </div>
   <div class="backdrop" id="bdMetR" onclick="if(event.target===this)closeMetR()">
     <div class="sheet">
-      <h2 id="mrTitle">РџРѕРєР°Р·Р°РЅРёРµ</h2>
-      <label>Р”Р°С‚Р°</label>
+      <h2 id="mrTitle">Показание</h2>
+      <label>Дата</label>
       <input id="mrDate" type="date">
-      <label id="mrValLabel">РџРѕРєР°Р·Р°РЅРёРµ</label>
-      <input id="mrVal" type="text" inputmode="decimal" placeholder="РЅР°РїСЂРёРјРµСЂ, 12345,6">
-      <label>РўРµРјРїРµСЂР°С‚СѓСЂР° РЅР° СѓР»РёС†Рµ, В°C (РЅРµРѕР±СЏР·Р°С‚РµР»СЊРЅРѕ)</label>
-      <input id="mrTemp" type="text" inputmode="decimal" placeholder="РїРѕРґС‚СЏРЅРµС‚СЃСЏ РёР· Open-Meteo">
-      <label>Р”Р°РІР»РµРЅРёРµ, РјРј СЂС‚. СЃС‚. (РЅРµРѕР±СЏР·Р°С‚РµР»СЊРЅРѕ)</label>
-      <input id="mrPress" type="text" inputmode="decimal" placeholder="РїРѕРґС‚СЏРЅРµС‚СЃСЏ РёР· Open-Meteo">
-      <label>РўР°СЂРёС„ РЅР° СЌС‚Сѓ РґР°С‚Сѓ, в‚Ѕ Р·Р° РµРґРёРЅРёС†Сѓ</label>
-      <input id="mrTariff" type="text" inputmode="decimal" placeholder="РїРѕРґСЃС‚Р°РІРёС‚СЃСЏ С‚РµРєСѓС‰РёР№ С‚Р°СЂРёС„">
+      <label id="mrValLabel">Показание</label>
+      <input id="mrVal" type="text" inputmode="decimal" placeholder="например, 12345,6">
+      <label>Температура на улице, °C (необязательно)</label>
+      <input id="mrTemp" type="text" inputmode="decimal" placeholder="подтянется из Open-Meteo">
+      <label>Давление, мм рт. ст. (необязательно)</label>
+      <input id="mrPress" type="text" inputmode="decimal" placeholder="подтянется из Open-Meteo">
+      <label>Тариф на эту дату, ₽ за единицу</label>
+      <input id="mrTariff" type="text" inputmode="decimal" placeholder="подставится текущий тариф">
       <div class="hint" id="mrHint"></div>
-      <button class="save" onclick="saveMetR()">РЎРѕС…СЂР°РЅРёС‚СЊ</button>
-      <button class="close" onclick="closeMetR()">Р—Р°РєСЂС‹С‚СЊ</button>
-      <button class="del" id="mrDel" onclick="delMetR()" style="display:none">РЈРґР°Р»РёС‚СЊ РїРѕРєР°Р·Р°РЅРёРµ</button>
+      <button class="save" onclick="saveMetR()">Сохранить</button>
+      <button class="close" onclick="closeMetR()">Закрыть</button>
+      <button class="del" id="mrDel" onclick="delMetR()" style="display:none">Удалить показание</button>
     </div>
   </div>
    <div class="backdrop" id="bdCsv" onclick="if(event.target===this)closeCsvImport()">
     <div class="sheet">
-      <h2>РРјРїРѕСЂС‚ РёР· Qalta</h2>
+      <h2>Импорт из Qalta</h2>
       <input type="file" id="csvFile" accept=".csv,text/csv" style="display:none" onchange="csvFilePicked(this)">
-      <button class="btn" onclick="document.getElementById('csvFile').click()">Р’С‹Р±СЂР°С‚СЊ С„Р°Р№Р» .csv</button>
+      <button class="btn" onclick="document.getElementById('csvFile').click()">Выбрать файл .csv</button>
       <div id="csvPreview" style="margin-top:6px"></div>
-      <button class="save" id="csvGo" onclick="doCsvImport()" style="display:none">РРјРїРѕСЂС‚РёСЂРѕРІР°С‚СЊ</button>
-      <button class="close" onclick="closeCsvImport()">РћС‚РјРµРЅР°</button>
+      <button class="save" id="csvGo" onclick="doCsvImport()" style="display:none">Импортировать</button>
+      <button class="close" onclick="closeCsvImport()">Отмена</button>
     </div>
   </div>
 
   <div class="backdrop" id="bdFuel" onclick="if(event.target===this)closeFuel()">
     <div class="sheet">
-      <h2>Р—Р°РїСЂР°РІРєР°</h2>
-      <label>РЎРѕ СЃС‡С‘С‚Р°</label>
+      <h2>Заправка</h2>
+      <label>Со счёта</label>
       <select id="fuAcc"></select>
-      <label>Р”Р°С‚Р°</label>
+      <label>Дата</label>
       <input id="fuDate" type="date">
-      <label>Р›РёС‚СЂС‹</label>
-      <input id="fuLiters" type="text" inputmode="decimal" placeholder="РЅР°РїСЂРёРјРµСЂ, 42,5">
-      <label>РЎСѓРјРјР°</label>
-      <input id="fuAmt" type="text" inputmode="decimal" placeholder="РЅР°РїСЂРёРјРµСЂ, 2450">
-      <label>РћРґРѕРјРµС‚СЂ, РєРј (РЅРµРѕР±СЏР·Р°С‚РµР»СЊРЅРѕ)</label>
-      <input id="fuOdo" type="text" inputmode="decimal" placeholder="РЅР°РїСЂРёРјРµСЂ, 128400">
-      <label class="chk"><input type="checkbox" id="fuFull" checked> Р—Р°РїСЂР°РІР»РµРЅ РїРѕР»РЅС‹Р№ Р±Р°Рє</label>
-      <button class="save" onclick="saveFuel()">РЎРѕС…СЂР°РЅРёС‚СЊ</button>
-      <button class="close" onclick="closeFuel()">Р—Р°РєСЂС‹С‚СЊ</button>
-      <button class="del" id="fuDel" onclick="delFuel()" style="display:none">РЈРґР°Р»РёС‚СЊ Р·Р°РїСЂР°РІРєСѓ</button>
+      <label>Литры</label>
+      <input id="fuLiters" type="text" inputmode="decimal" placeholder="например, 42,5">
+      <label>Сумма</label>
+      <input id="fuAmt" type="text" inputmode="decimal" placeholder="например, 2450">
+      <label>Одометр, км (необязательно)</label>
+      <input id="fuOdo" type="text" inputmode="decimal" placeholder="например, 128400">
+      <label class="chk"><input type="checkbox" id="fuFull" checked> Заправлен полный бак</label>
+      <button class="save" onclick="saveFuel()">Сохранить</button>
+      <button class="close" onclick="closeFuel()">Закрыть</button>
+      <button class="del" id="fuDel" onclick="delFuel()" style="display:none">Удалить заправку</button>
     </div>
   </div>
 
   <div class="backdrop" id="bdRem" onclick="if(event.target===this)closeRem()">
     <div class="sheet">
-      <h2>РќР°РїРѕРјРёРЅР°РЅРёРµ</h2>
-      <label>Р§С‚Рѕ</label>
-      <input id="reName" type="text" placeholder="РўРћ, СЃС‚СЂР°С…РѕРІРєР°, С€РёРЅС‹вЂ¦">
-      <label>Р”Р°С‚Р° СЃР»РµРґСѓСЋС‰РµРіРѕ</label>
+      <h2>Напоминание</h2>
+      <label>Что</label>
+      <input id="reName" type="text" placeholder="ТО, страховка, шины…">
+      <label>Дата следующего</label>
       <input id="reDate" type="date">
-      <label>РџРѕРІС‚РѕСЂ РєР°Р¶РґС‹Рµ, РјРµСЃСЏС†РµРІ (0 вЂ” РѕРґРЅРѕСЂР°Р·РѕРІРѕРµ)</label>
-      <input id="reEvery" type="text" inputmode="numeric" placeholder="РЅР°РїСЂРёРјРµСЂ, 12">
-      <button class="save" onclick="saveRem()">РЎРѕС…СЂР°РЅРёС‚СЊ</button>
-      <button class="close" onclick="closeRem()">Р—Р°РєСЂС‹С‚СЊ</button>
-      <button class="del" id="reDel" onclick="delRem()" style="display:none">РЈРґР°Р»РёС‚СЊ РЅР°РїРѕРјРёРЅР°РЅРёРµ</button>
+      <label>Повтор каждые, месяцев (0 — одноразовое)</label>
+      <input id="reEvery" type="text" inputmode="numeric" placeholder="например, 12">
+      <button class="save" onclick="saveRem()">Сохранить</button>
+      <button class="close" onclick="closeRem()">Закрыть</button>
+      <button class="del" id="reDel" onclick="delRem()" style="display:none">Удалить напоминание</button>
     </div>
   </div>
 
   <div class="backdrop" id="bdServ" onclick="if(event.target===this)closeServ()">
     <div class="sheet">
-      <h2>РћР±СЃР»СѓР¶РёРІР°РЅРёРµ</h2>
-      <label>Р”Р°С‚Р°</label>
+      <h2>Обслуживание</h2>
+      <label>Дата</label>
       <input id="svDate" type="date">
-      <label>РџСЂРѕР±РµРі, РєРј (РЅРµРѕР±СЏР·Р°С‚РµР»СЊРЅРѕ)</label>
-      <input id="svOdo" type="text" inputmode="decimal" placeholder="РїРѕРґСЃС‚Р°РІР»СЋ РёР· РїРѕСЃР»РµРґРЅРµР№ Р·Р°РїСЂР°РІРєРё">
-      <label>Р’С‹РїРѕР»РЅРµРЅРЅС‹Рµ СЂР°Р±РѕС‚С‹</label>
-      <input id="svWorks" type="text" placeholder="РЅР°РїСЂРёРјРµСЂ, Р·Р°РјРµРЅР° РјР°СЃР»Р° Рё С„РёР»СЊС‚СЂР°">
-      <label>РЎС‚РѕРёРјРѕСЃС‚СЊ СЂР°Р±РѕС‚</label>
-      <input id="svWCost" type="text" inputmode="decimal" placeholder="РЅР°РїСЂРёРјРµСЂ, 1500">
-      <label>Р—Р°РїС‡Р°СЃС‚Рё (РґРµС‚Р°Р»Рё)</label>
-      <input id="svParts" type="text" placeholder="РЅР°РїСЂРёРјРµСЂ, РјР°СЃР»Рѕ 5W-30, С„РёР»СЊС‚СЂ">
-      <label>РЎС‚РѕРёРјРѕСЃС‚СЊ Р·Р°РїС‡Р°СЃС‚РµР№</label>
-      <input id="svPCost" type="text" inputmode="decimal" placeholder="РЅР°РїСЂРёРјРµСЂ, 3200">
-      <label class="chk"><input type="checkbox" id="svMakeOp" onchange="document.getElementById('svAccRow').style.display = this.checked ? 'block' : 'none'"> РЎРѕР·РґР°С‚СЊ РѕРїРµСЂР°С†РёСЋ СЃРїРёСЃР°РЅРёСЏ</label>
+      <label>Пробег, км (необязательно)</label>
+      <input id="svOdo" type="text" inputmode="decimal" placeholder="подставлю из последней заправки">
+      <label>Выполненные работы</label>
+      <input id="svWorks" type="text" placeholder="например, замена масла и фильтра">
+      <label>Стоимость работ</label>
+      <input id="svWCost" type="text" inputmode="decimal" placeholder="например, 1500">
+      <label>Запчасти (детали)</label>
+      <input id="svParts" type="text" placeholder="например, масло 5W-30, фильтр">
+      <label>Стоимость запчастей</label>
+      <input id="svPCost" type="text" inputmode="decimal" placeholder="например, 3200">
+      <label class="chk"><input type="checkbox" id="svMakeOp" onchange="document.getElementById('svAccRow').style.display = this.checked ? 'block' : 'none'"> Создать операцию списания</label>
       <div id="svAccRow" style="display:none">
-        <label>РЎС‡С‘С‚ СЃРїРёСЃР°РЅРёСЏ</label>
+        <label>Счёт списания</label>
         <select id="svAcc"></select>
       </div>
-      <button class="save" onclick="saveServ()">РЎРѕС…СЂР°РЅРёС‚СЊ</button>
-      <button class="close" onclick="closeServ()">Р—Р°РєСЂС‹С‚СЊ</button>
-      <button class="del" id="svDel" onclick="delServ()" style="display:none">РЈРґР°Р»РёС‚СЊ Р·Р°РїРёСЃСЊ</button>
+      <button class="save" onclick="saveServ()">Сохранить</button>
+      <button class="close" onclick="closeServ()">Закрыть</button>
+      <button class="del" id="svDel" onclick="delServ()" style="display:none">Удалить запись</button>
     </div>
   </div>
 
 <script>
 const CATS_DEF = {
-  out: ['РџСЂРѕРґСѓРєС‚С‹','РљР°С„Рµ Рё СЂРµСЃС‚РѕСЂР°РЅС‹','РўСЂР°РЅСЃРїРѕСЂС‚','Р–РёР»СЊС‘','Р—РґРѕСЂРѕРІСЊРµ','РћРґРµР¶РґР°','Р Р°Р·РІР»РµС‡РµРЅРёСЏ','РЎРІСЏР·СЊ','Р”СЂСѓРіРѕРµ'],
-  in:  ['Р—Р°СЂРїР»Р°С‚Р°','Р¤СЂРёР»Р°РЅСЃ','РџРѕРґР°СЂРєРё','РџСЂРѕС†РµРЅС‚С‹','РџСЂРѕРґР°Р¶Р°','Р”СЂСѓРіРѕРµ']
+  out: ['Продукты','Кафе и рестораны','Транспорт','Жильё','Здоровье','Одежда','Развлечения','Связь','Другое'],
+  in:  ['Зарплата','Фриланс','Подарки','Проценты','Продажа','Другое']
 };
 let ops  = JSON.parse(localStorage.getItem('ops')  || '[]');
 let accs = JSON.parse(localStorage.getItem('accs') || '[]');
@@ -661,11 +661,11 @@ let fuelLog = JSON.parse(localStorage.getItem('fuelLog') || '[]');
 let carRem = JSON.parse(localStorage.getItem('carRem') || '[]');
 let servLog = JSON.parse(localStorage.getItem('servLog') || '[]');
 let meters = JSON.parse(localStorage.getItem('meters') || '[]');
-/* РљР°Р»СЊРєСѓР»СЏС‚РѕСЂ СЃСѓРјРјС‹ */
+/* Калькулятор суммы */
 let calcExpr = '';
-const OPS = '+в€’Г—Г·';
+const OPS = '+−×÷';
 function kpCalc(str){
-  const s = str.replace(/,/g,'.').replace(/Г—/g,'*').replace(/Г·/g,'/').replace(/в€’/g,'-');
+  const s = str.replace(/,/g,'.').replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-');
   if(!s || !/^[\d.+\-*/ ]+$/.test(s)) return null;
   try{
     const v = Function('"use strict";return(' + s + ')')();
@@ -676,7 +676,7 @@ function kpKey(k){
   const last = calcExpr.slice(-1);
   if(k === ','){
     if(!calcExpr || OPS.includes(last)) calcExpr += '0';
-    if(calcExpr.split(/[+\-в€’Г—Г·]/).pop().includes(',')) return;
+    if(calcExpr.split(/[+\-−×÷]/).pop().includes(',')) return;
   }
   calcExpr += k;
   kpRender();
@@ -698,11 +698,11 @@ function grp(s){
 function kpRender(){
   const disp = document.getElementById('fAmtDisp');
   const exprLine = document.getElementById('fAmtExpr');
-  const hasOp = /[+\-в€’Г—Г·]/.test(calcExpr);
+  const hasOp = /[+\-−×÷]/.test(calcExpr);
   const r = kpCalc(calcExpr);
-  const pretty = t => t.split(/([+\-в€’Г—Г·])/).map(x => /[+\-в€’Г—Г·]/.test(x) ? x : grp(x)).join('');
+  const pretty = t => t.split(/([+\-−×÷])/).map(x => /[+\-−×÷]/.test(x) ? x : grp(x)).join('');
   if(!calcExpr){ exprLine.textContent = ''; animNum('fAmt', disp, 0, fmtPlain, 180); }
-  else if(hasOp && r !== null && !/[+\-в€’Г—Г·]$/.test(calcExpr)){
+  else if(hasOp && r !== null && !/[+\-−×÷]$/.test(calcExpr)){
     exprLine.textContent = pretty(calcExpr);
     animNum('fAmt', disp, r, fmt, 200);
   } else { exprLine.textContent = ''; disp.textContent = pretty(calcExpr); }
@@ -711,11 +711,11 @@ function kpRender(){
 
 
 function amtValue(){
-  const r = kpCalc(calcExpr.replace(/[+\-в€’Г—Г·]$/,''));
+  const r = kpCalc(calcExpr.replace(/[+\-−×÷]$/,''));
   return r === null ? 0 : r;
 }
 
-/* РџРѕРґСЃРєР°Р·РєРё РїРѕ СЃСѓРјРјРµ: С‡Р°СЃС‚С‹Рµ СЃРІСЏР·РєРё В«РєР°С‚РµРіРѕСЂРёСЏ + СЃС‡С‘С‚В» РёР· РёСЃС‚РѕСЂРёРё */
+/* Подсказки по сумме: частые связки «категория + счёт» из истории */
 const HINT_WIN = 60, HINT_MIN = 2, HINT_MIN_FUZZ = 3;
 let hintShown = null, hintUsed = false, accTouched = false;
 function hintData(){
@@ -776,10 +776,10 @@ function renderAmtHints(){
     el.className = 'hintchip' + (isFuzzy ? ' fuzzy' : '');
     const dot = document.createElement('span'); dot.className = 'hdot'; dot.style.background = col;
     const nm = document.createElement('span'); nm.className = 'hname';
-    nm.textContent = x.cat + ' В· ' + accName(x.acc);
+    nm.textContent = x.cat + ' · ' + accName(x.acc);
     const st = document.createElement('span'); st.className = 'hstat';
-    st.textContent = (isFuzzy ? 'РѕР±С‹С‡РЅРѕ ~' + fmt(x.typ) : fmt(amt) + ' в‚Ѕ') + ' В· ' + plural(x.n, ['СЂР°Р·', 'СЂР°Р·Р°', 'СЂР°Р·']);
-    const xx = document.createElement('span'); xx.className = 'hx'; xx.textContent = 'вњ•';
+    st.textContent = (isFuzzy ? 'обычно ~' + fmt(x.typ) : fmt(amt) + ' ₽') + ' · ' + plural(x.n, ['раз', 'раза', 'раз']);
+    const xx = document.createElement('span'); xx.className = 'hx'; xx.textContent = '✕';
     xx.onclick = ev => { ev.stopPropagation(); hintMuteNow(k); el.remove(); };
     el.onclick = () => {
       hintUsed = true;
@@ -804,12 +804,12 @@ function save(){
   localStorage.setItem('meters', JSON.stringify(meters));
 }
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-const fmt = n => Math.round(n).toLocaleString('ru-RU') + ' в‚Ѕ';
-/* РџСЂРѕРєСЂСѓС‚РєР° С†РёС„СЂ: СЌР»РµРјРµРЅС‚С‹ СЃ data-anim Рё data-val Р°РЅРёРјРёСЂСѓСЋС‚СЃСЏ РѕС‚ РїСЂРѕС€Р»РѕРіРѕ Р·РЅР°С‡РµРЅРёСЏ */
+const fmt = n => Math.round(n).toLocaleString('ru-RU') + ' ₽';
+/* Прокрутка цифр: элементы с data-anim и data-val анимируются от прошлого значения */
 const numPrev = {}, numRaf = {};
 const easeOut = p => 1 - Math.pow(1 - p, 3);
 const noMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const fmtS = n => (n >= 0 ? '+' : 'в€’') + fmt(Math.abs(n));
+const fmtS = n => (n >= 0 ? '+' : '−') + fmt(Math.abs(n));
 const fmtPlain = n => grp(String(n).replace('.', ','));
 function animNum(key, el, val, form, dur){
   if(!el) return;
@@ -841,14 +841,14 @@ function ymd(d){ const p = n => String(n).padStart(2,'0'); return d.getFullYear(
 const TODAY = () => ymd(new Date());
 const isPast = d => d <= TODAY();
 function dayLabel(ds){
-  if(ds === TODAY()) return 'РЎРµРіРѕРґРЅСЏ';
+  if(ds === TODAY()) return 'Сегодня';
   const y = new Date(); y.setDate(y.getDate()-1);
-  if(ds === ymd(y)) return 'Р’С‡РµСЂР°';
+  if(ds === ymd(y)) return 'Вчера';
   const tm = new Date(); tm.setDate(tm.getDate()+1);
-  if(ds === ymd(tm)) return 'Р—Р°РІС‚СЂР°';
+  if(ds === ymd(tm)) return 'Завтра';
   return new Date(ds+'T12:00:00').toLocaleDateString('ru-RU', {weekday:'short', day:'numeric', month:'short'});
 }
-function accName(id){ const a = accs.find(x => x.id === id); return a ? a.name : 'вЂ”'; }
+function accName(id){ const a = accs.find(x => x.id === id); return a ? a.name : '—'; }
 function catColor(name){
   const base = String(name).split(' / ')[0];
   if(catColors[name]) return catColors[name];
@@ -897,7 +897,7 @@ if(tab === 'car'){
   try{ renderCar(); }
   catch(e){
     document.getElementById('scr-car').innerHTML =
-      '<div class="card"><h3>РћС€РёР±РєР° СЃС‚СЂР°РЅРёС†С‹</h3><div class="hint">' + esc(e.message) + '</div></div>';
+      '<div class="card"><h3>Ошибка страницы</h3><div class="hint">' + esc(e.message) + '</div></div>';
   }
 }
 
@@ -923,7 +923,7 @@ function accBal(a){
   });
   return s;
 }
-/* РџСЂРѕРіРЅРѕР· Р±Р°Р»Р°РЅСЃР° */
+/* Прогноз баланса */
 function accBalToDate(a, d){
   let s = a.start;
   ops.forEach(o => {
@@ -947,15 +947,15 @@ function renderForecast(){
   const now = accs.filter(a => !a.isDebt).reduce((s, a) => s + accBal(a), 0);
   const diff = sum - now;
   const sub = document.getElementById('fcSub');
-  if(d < TODAY()) sub.textContent = 'Р”Р°С‚Р° РІ РїСЂРѕС€Р»РѕРј вЂ” РёСЃС‚РѕСЂРёС‡РµСЃРєРёР№ Р±Р°Р»Р°РЅСЃ';
-  else if(diff === 0) sub.textContent = 'РР·РјРµРЅРµРЅРёР№ СЃ СЃРµРіРѕРґРЅСЏ РЅРµС‚';
-  else sub.textContent = (diff > 0 ? '+' : 'в€’') + fmt(Math.abs(diff)) + ' Рє С‚РµРєСѓС‰РµРјСѓ Р±Р°Р»Р°РЅСЃСѓ';
+  if(d < TODAY()) sub.textContent = 'Дата в прошлом — исторический баланс';
+  else if(diff === 0) sub.textContent = 'Изменений с сегодня нет';
+  else sub.textContent = (diff > 0 ? '+' : '−') + fmt(Math.abs(diff)) + ' к текущему балансу';
 }
-/* РЎС‚СЂР°РЅРёС†Р° Р°РЅР°Р»РёС‚РёРєРё */
+/* Страница аналитики */
 let fcPick = null;
 function setFcDate(v){ fcPick = v; renderForecast(); }
 
- /* Р”Рѕ Р·Р°СЂРїР»Р°С‚С‹: РґРѕСЃС‚СѓРїРЅРѕРµ РїСЂРѕС‚РёРІ РїР»Р°РЅР° Рё С‚РµРјРїР° С‚СЂР°С‚ */
+ /* До зарплаты: доступное против плана и темпа трат */
 function availableNow(){
   return accs.filter(a => !a.isDebt && !a.isPig).reduce((s, a) => s + accBal(a), 0);
 }
@@ -965,8 +965,8 @@ function getPaydays(){
     const pds = v.split(',').map(x => parseInt(x, 10)).filter(n => n >= 1 && n <= 31);
     return pds.length ? [...new Set(pds)].sort((a, b) => a - b) : null;
   }
-  /* Р°РІС‚РѕРѕРїСЂРµРґРµР»РµРЅРёРµ: Сѓ В«Р—Р°СЂРїР»Р°С‚С‹В» РёС‰РµРј РґРѕ РґРІСѓС… СЃР°РјС‹С… С‡Р°СЃС‚С‹С… РґРЅРµР№ РјРµСЃСЏС†Р° */
-  const sal = ops.filter(o => o.type === 'in' && isPast(o.date) && (o.cat || '') === 'Р—Р°СЂРїР»Р°С‚Р°');
+  /* автоопределение: у «Зарплаты» ищем до двух самых частых дней месяца */
+  const sal = ops.filter(o => o.type === 'in' && isPast(o.date) && (o.cat || '') === 'Зарплата');
   const cnt = {};
   sal.forEach(o => { const d = parseInt(o.date.slice(8, 10), 10); cnt[d] = (cnt[d] || 0) + 1; });
   const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]).filter(e => e[1] >= 2).slice(0, 2);
@@ -978,10 +978,10 @@ function getPaydays(){
   return null;
 }
 function setPayday(){
-  const v = prompt('Р”РЅРё Р·Р°СЂРїР»Р°С‚С‹ С‡РµСЂРµР· Р·Р°РїСЏС‚СѓСЋ вЂ” С‡РёСЃР»Рѕ РјРµСЃСЏС†Р° (1вЂ“31).\nРќР°РїСЂРёРјРµСЂ: 10, 25', localStorage.getItem('payday') || '');
+  const v = prompt('Дни зарплаты через запятую — число месяца (1–31).\nНапример: 10, 25', localStorage.getItem('payday') || '');
   if(v === null) return;
   const pds = [...new Set(v.split(/[,\s]+/).map(x => parseInt(x, 10)).filter(n => n >= 1 && n <= 31))].sort((a, b) => a - b);
-  if(!pds.length){ alert('Р’РІРµРґРёС‚Рµ С…РѕС‚СЏ Р±С‹ РѕРґРЅРѕ С‡РёСЃР»Рѕ РѕС‚ 1 РґРѕ 31'); return; }
+  if(!pds.length){ alert('Введите хотя бы одно число от 1 до 31'); return; }
   localStorage.setItem('payday', pds.join(','));
   renderPayday();
 }
@@ -1029,10 +1029,10 @@ function spendRate(){
     .reduce((s, o) => s + o.amt, 0);
   return out30 / 30;
 }
-/* РўРµРјРї РґР»СЏ РїСЂРѕРіРЅРѕР·Р°: СЃРЅР°С‡Р°Р»Р° РїСЂРѕР±СѓРµРј Р°РЅР°Р»РѕРіРёС‡РЅС‹Р№ РѕС‚СЂРµР·РѕРє РїСЂРѕС€Р»РѕРіРѕ С†РёРєР»Р°
-   (С‚Рµ Р¶Рµ РґРЅРё РґРѕ Р·Р°СЂРїР»Р°С‚С‹), РёРЅР°С‡Рµ вЂ” СЃСЂРµРґРЅРµРµ Р·Р° 30 РґРЅРµР№ */
-/* Р•Р¶РµРґРЅРµРІРЅС‹Р№ С‚РµРјРї: С‚РѕР»СЊРєРѕ В«РјРµР»РєРёРµВ» РєР°С‚РµРіРѕСЂРёРё вЂ” СЃСЂРµРґРЅРёР№ С‡РµРє <= DAILY_MAX.
-   РљСЂСѓРїРЅС‹Рµ С‚СЂР°С‚С‹ (РєСЂРµРґРёС‚, РёРїРѕС‚РµРєР°, РєРѕРјРјСѓРЅР°Р»РєР°) Р¶РёРІСѓС‚ РІ РїР»Р°РЅР°С… Рё С‚РµРјРїРѕРј РЅРµ СЃС‡РёС‚Р°СЋС‚СЃСЏ. */
+/* Темп для прогноза: сначала пробуем аналогичный отрезок прошлого цикла
+   (те же дни до зарплаты), иначе — среднее за 30 дней */
+/* Ежедневный темп: только «мелкие» категории — средний чек <= DAILY_MAX.
+   Крупные траты (кредит, ипотека, коммуналка) живут в планах и темпом не считаются. */
 const DAILY_MAX = 1500;
 function dailyRate(days){
   const ids = accs.filter(a => !a.isDebt && !a.isPig).map(a => a.id);
@@ -1040,7 +1040,7 @@ function dailyRate(days){
   const byCat = {};
   ops.forEach(o => {
     if(o.type !== 'out' || !isPast(o.date) || o.date < from || !ids.includes(o.acc)) return;
-    const k = o.cat || 'РџСЂРѕС‡РµРµ';
+    const k = o.cat || 'Прочее';
     if(!byCat[k]) byCat[k] = {s: 0, n: 0};
     byCat[k].s += o.amt; byCat[k].n++;
   });
@@ -1055,8 +1055,8 @@ function renderPayday(){
   const box = document.getElementById('payBody');
   if(!box) return;
   if(!getPaydays()){
-    box.innerHTML = '<button class="btn" style="margin:0" onclick="setPayday()">РЈРєР°Р·Р°С‚СЊ РґРµРЅСЊ Р·Р°СЂРїР»Р°С‚С‹</button>' +
-      '<div class="hint" style="margin-top:6px">Р•СЃР»Рё РІ В«Р—Р°СЂРїР»Р°С‚РµВ» СѓР¶Рµ РµСЃС‚СЊ С…РѕС‚СЏ Р±С‹ РґРІРµ РїСЂРѕС€РµРґС€РёРµ РѕРїРµСЂР°С†РёРё вЂ” РїРѕРґС…РІР°С‡Сѓ РґРЅРё Р°РІС‚РѕРјР°С‚РёС‡РµСЃРєРё</div>';
+    box.innerHTML = '<button class="btn" style="margin:0" onclick="setPayday()">Указать день зарплаты</button>' +
+      '<div class="hint" style="margin-top:6px">Если в «Зарплате» уже есть хотя бы две прошедшие операции — подхвачу дни автоматически</div>';
     return;
   }
   const pd = nextPayday();
@@ -1082,58 +1082,58 @@ function renderPayday(){
   const col = planOk ? (withOk ? 'var(--green)' : 'var(--yellow)') : 'var(--red)';
   const planOpAtBreak = !planOk && firstNeg && Object.keys(byDay).some(ds => ds <= firstNeg && byDay[ds] < 0);
   const withTxt = withOk
-    ? fmt(bEnd) + ' Рє Р·Р°СЂРїР»Р°С‚Рµ'
-    : 'РЅРµ С…РІР°С‚РёС‚ ~' + fmt(-Math.min(bEnd, minB2)) + (firstNeg2 ? ' В· СЂР°Р·СЂС‹РІ ' + dayLabel(firstNeg2) : '');
+    ? fmt(bEnd) + ' к зарплате'
+    : 'не хватит ~' + fmt(-Math.min(bEnd, minB2)) + (firstNeg2 ? ' · разрыв ' + dayLabel(firstNeg2) : '');
   let num, sub, hint = '';
   if(planOk){
     num = fmt(bPlan);
-    sub = 'СЃС‚СЂРѕРіРѕ РїРѕ РїР»Р°РЅСѓ Рє Р·Р°СЂРїР»Р°С‚Рµ РѕСЃС‚Р°РЅРµС‚СЃСЏ ~' + fmt(bPlan);
-    if(!withOk) hint = 'РџР»Р°РЅ СЃС…РѕРґРёС‚СЃСЏ, РЅРѕ РѕР±С‹С‡РЅС‹Р№ С‚РµРјРї С‚СЂР°С‚ РµРіРѕ Р»РѕРјР°РµС‚: СЃ С‚СЂР°С‚Р°РјРё ' + withTxt +
-      '. Р›РёР±Рѕ С‚РµРјРї ~' + fmt(Math.max(0, (avail + pNet) / days)) + '/РґРµРЅСЊ, Р»РёР±Рѕ РїРѕРєСѓРїРєРё вЂ” РЅР° РґР°С‚Сѓ РїРѕСЃР»Рµ Р·Р°СЂРїР»Р°С‚С‹';
+    sub = 'строго по плану к зарплате останется ~' + fmt(bPlan);
+    if(!withOk) hint = 'План сходится, но обычный темп трат его ломает: с тратами ' + withTxt +
+      '. Либо темп ~' + fmt(Math.max(0, (avail + pNet) / days)) + '/день, либо покупки — на дату после зарплаты';
   } else {
-    num = 'в€’' + fmt(-minB);
-    sub = 'СЃС‚СЂРѕРіРѕ РїРѕ РїР»Р°РЅСѓ РЅРµ С…РІР°С‚Р°РµС‚ ~' + fmt(-minB) + ' В· СЂР°Р·СЂС‹РІ ' + dayLabel(firstNeg);
+    num = '−' + fmt(-minB);
+    sub = 'строго по плану не хватает ~' + fmt(-minB) + ' · разрыв ' + dayLabel(firstNeg);
     hint = planOpAtBreak
-      ? 'РЎРґРІРёРЅСЊС‚Рµ РѕРїРµСЂР°С†РёСЋ Р·Р° ' + dayLabel(firstNeg) + ' РЅР° РґР°С‚Сѓ РїРѕСЃР»Рµ Р·Р°СЂРїР»Р°С‚С‹ вЂ” РїСЂРѕРіРЅРѕР· РїРµСЂРµСЃС‡РёС‚Р°РµС‚СЃСЏ'
-      : 'Р Р°Р·СЂС‹РІ РЅРµ РёР·-Р·Р° РїР»Р°РЅРѕРІ: РґРѕСЃС‚СѓРїРЅРѕРіРѕ РјР°Р»Рѕ РґР°Р¶Рµ Р±РµР· РїРѕРєСѓРїРѕРє СЃРІРµСЂС… РїР»Р°РЅР°';
+      ? 'Сдвиньте операцию за ' + dayLabel(firstNeg) + ' на дату после зарплаты — прогноз пересчитается'
+      : 'Разрыв не из-за планов: доступного мало даже без покупок сверх плана';
   }
   const parts =
-    '<div class="catline"><div>Р”РѕСЃС‚СѓРїРЅРѕ СЃРµР№С‡Р°СЃ</div><b>' + fmt(avail) + '</b></div>' +
-    '<div class="catline"><div>РџР»Р°РЅ РґРѕ Р·Р°СЂРїР»Р°С‚С‹</div><b>' + (pNet >= 0 ? '+' : 'в€’') + fmt(Math.abs(pNet)) + '</b></div>' +
-    '<div class="catline"><div>РЎС‚СЂРѕРіРѕ РїРѕ РїР»Р°РЅСѓ</div><b>' + (planOk ? fmt(bPlan) : 'в€’' + fmt(-minB)) + '</b></div>' +
-    '<div class="catline"><div>Р•Р¶РµРґРЅРµРІРЅС‹Р№ С‚РµРјРї Г— ' + days + ' РґРЅ.</div><b>в€’' + fmt(rate * days) + '</b></div>' +
-    '<div class="catline"><div>РЎ РѕР±С‹С‡РЅС‹РјРё С‚СЂР°С‚Р°РјРё</div><b>' + (withOk ? fmt(bEnd) : 'в€’' + fmt(-Math.min(bEnd, minB2))) + '</b></div>' +
-    '<div class="hint">РўРµРјРї вЂ” СЃСЂРµРґРЅРµРµ Р·Р° 30 РґРЅРµР№ РїРѕ РєР°С‚РµРіРѕСЂРёСЏРј СЃ С‡РµРєРѕРј РґРѕ ' + fmt(DAILY_MAX) + ' (' + dr.cats.length + ' С€С‚.): ' + esc(dr.cats.slice(0, 6).join(', ')) + (dr.cats.length > 6 ? ' Рё РґСЂ.' : '') + '</div>';
+    '<div class="catline"><div>Доступно сейчас</div><b>' + fmt(avail) + '</b></div>' +
+    '<div class="catline"><div>План до зарплаты</div><b>' + (pNet >= 0 ? '+' : '−') + fmt(Math.abs(pNet)) + '</b></div>' +
+    '<div class="catline"><div>Строго по плану</div><b>' + (planOk ? fmt(bPlan) : '−' + fmt(-minB)) + '</b></div>' +
+    '<div class="catline"><div>Ежедневный темп × ' + days + ' дн.</div><b>−' + fmt(rate * days) + '</b></div>' +
+    '<div class="catline"><div>С обычными тратами</div><b>' + (withOk ? fmt(bEnd) : '−' + fmt(-Math.min(bEnd, minB2))) + '</b></div>' +
+    '<div class="hint">Темп — среднее за 30 дней по категориям с чеком до ' + fmt(DAILY_MAX) + ' (' + dr.cats.length + ' шт.): ' + esc(dr.cats.slice(0, 6).join(', ')) + (dr.cats.length > 6 ? ' и др.' : '') + '</div>';
   box.innerHTML =
     '<div class="fcnum" style="color:' + col + '">' + num + '</div>' +
-    '<div class="fcsub">РґРѕ Р·Р°СЂРїР»Р°С‚С‹ ' + plural(days, ['РґРµРЅСЊ', 'РґРЅСЏ', 'РґРЅРµР№']) + ' В· ' + sub + '</div>' +
-    '<div class="catline"><div>РЎ РѕР±С‹С‡РЅС‹РјРё С‚СЂР°С‚Р°РјРё (~' + fmt(rate) + '/РґРµРЅСЊ)</div><b>' + (withOk ? fmt(bEnd) : 'в€’' + fmt(-Math.min(bEnd, minB2))) + '</b></div>' +
+    '<div class="fcsub">до зарплаты ' + plural(days, ['день', 'дня', 'дней']) + ' · ' + sub + '</div>' +
+    '<div class="catline"><div>С обычными тратами (~' + fmt(rate) + '/день)</div><b>' + (withOk ? fmt(bEnd) : '−' + fmt(-Math.min(bEnd, minB2))) + '</b></div>' +
     (hint ? '<div class="hint" style="margin-top:6px">' + hint + '</div>' : '') +
-    '<div class="planhead" style="cursor:pointer" onclick="const el=document.getElementById(\'payCalc\'); el.style.display = el.style.display===\'none\' ? \'block\' : \'none\'"><div>рџ§® РљР°Рє РїРѕСЃС‡РёС‚Р°РЅРѕ</div></div>' +
+    '<div class="planhead" style="cursor:pointer" onclick="const el=document.getElementById(\'payCalc\'); el.style.display = el.style.display===\'none\' ? \'block\' : \'none\'"><div>🧮 Как посчитано</div></div>' +
     '<div id="payCalc" style="display:none">' + parts + '</div>' +
-    '<div class="hint" style="margin:6px 0 0">Р”РЅРё Р·Р°СЂРїР»Р°С‚С‹: ' + getPaydays().join(' Рё ') + ' В· <span style="text-decoration:underline;cursor:pointer" onclick="setPayday()">РёР·РјРµРЅРёС‚СЊ</span></div>';
+    '<div class="hint" style="margin:6px 0 0">Дни зарплаты: ' + getPaydays().join(' и ') + ' · <span style="text-decoration:underline;cursor:pointer" onclick="setPayday()">изменить</span></div>';
 }
 
 
 function renderAnalytics(){
   document.getElementById('scr-an').innerHTML =
-    `<div class="card"><h3>Р”Рѕ Р·Р°СЂРїР»Р°С‚С‹</h3>
-      <div class="hint" style="margin:0 0 8px">Р”РѕСЃС‚СѓРїРЅС‹Рµ РґРµРЅСЊРіРё РїСЂРѕС‚РёРІ РїР»Р°РЅР° Рё РѕР±С‹С‡РЅРѕРіРѕ С‚РµРјРїР° С‚СЂР°С‚. РЎРґРІРёРЅРµС‚Рµ Р·Р°РїР»Р°РЅРёСЂРѕРІР°РЅРЅСѓСЋ РѕРїРµСЂР°С†РёСЋ вЂ” РїСЂРѕРіРЅРѕР· РїРµСЂРµСЃС‡РёС‚Р°РµС‚СЃСЏ СЃСЂР°Р·Сѓ</div>
+    `<div class="card"><h3>До зарплаты</h3>
+      <div class="hint" style="margin:0 0 8px">Доступные деньги против плана и обычного темпа трат. Сдвинете запланированную операцию — прогноз пересчитается сразу</div>
       <div id="payBody"></div></div>` +
-    `<div class="card"><h3>РћСЃСЊ Р±Р°Р»Р°РЅСЃР°</h3>
-      <div class="hint" style="margin:0 0 8px">Р’СЃРµ РІР°С€Рё РґРµРЅСЊРіРё РїРѕ РґРЅСЏРј вЂ” РѕС‚ РїРµСЂРІРѕР№ РѕРїРµСЂР°С†РёРё РґРѕ СЃРµРіРѕРґРЅСЏ. РџСѓРЅРєС‚РёСЂРЅР°СЏ С‡РµСЂС‚Р° вЂ” РЅРѕР»СЊ: РЅРёР¶Рµ РЅРµС‘ Р±Р°Р»Р°РЅСЃ СѓС…РѕРґРёР» РІ РјРёРЅСѓСЃ. РџРµСЂРµРІРѕРґС‹ РјРµР¶РґСѓ СЃРІРѕРёРјРё СЃС‡РµС‚Р°РјРё Р»РёРЅРёСЋ РЅРµ РґРІРёРіР°СЋС‚ вЂ” РјРµРЅСЏСЋС‚ РµС‘ С‚РѕР»СЊРєРѕ РґРѕС…РѕРґС‹ Рё СЂР°СЃС…РѕРґС‹.</div>
+    `<div class="card"><h3>Ось баланса</h3>
+      <div class="hint" style="margin:0 0 8px">Все ваши деньги по дням — от первой операции до сегодня. Пунктирная черта — ноль: ниже неё баланс уходил в минус. Переводы между своими счетами линию не двигают — меняют её только доходы и расходы.</div>
       <div id="anAxisBox"></div></div>` +
-    `<div class="card"><h3>Р¦РµРЅР° РїСЂРёРІС‹С‡РєРё</h3>
+    `<div class="card"><h3>Цена привычки</h3>
       <select id="habitCat" onchange="setHabit(this.value)"></select>
       <div id="habitBody" style="margin-top:8px"></div>
     </div>` +
-    `<div class="card"><h3>РРЅС„Р»СЏС†РёСЏ РІР°С€РµРіРѕ РјРµСЃСЏС†Р°</h3>
-      <div class="hint" style="margin:0 0 8px">РЎСЂРµРґРЅРёР№ С‡РµРє РєР°С‚РµРіРѕСЂРёРё Р·Р° РїРѕСЃР»РµРґРЅРёРµ 30 РґРЅРµР№ РїСЂРѕС‚РёРІ С‚Р°РєРѕР№ Р¶Рµ С‚СЂРёРґС†Р°С‚РёРґРЅРµРІРєРё РїРѕР»РіРѕРґР° РЅР°Р·Р°Рґ. Р§РµРє СЂР°СЃС‚С‘С‚ вЂ” РєРѕСЂР·РёРЅР° РґРѕСЂРѕР¶Р°РµС‚. Р Р°СЃС‚С‘С‚ С‡РёСЃР»Рѕ РѕРїРµСЂР°С†РёР№ вЂ” С…РѕРґРёС‚Рµ С‡Р°С‰Рµ, Р° РЅРµ РґРѕСЂРѕР¶Рµ.</div>
+    `<div class="card"><h3>Инфляция вашего месяца</h3>
+      <div class="hint" style="margin:0 0 8px">Средний чек категории за последние 30 дней против такой же тридцатидневки полгода назад. Чек растёт — корзина дорожает. Растёт число операций — ходите чаще, а не дороже.</div>
       <div id="inflBody"></div>
     </div>` +
-    `<div class="card"><h3>РџСЂРѕРіРЅРѕР· Р±Р°Р»Р°РЅСЃР°</h3>
+    `<div class="card"><h3>Прогноз баланса</h3>
       <input type="date" id="fcDate" value="${fcPick || ''}" onchange="setFcDate(this.value)">
-      <div class="fcnum" id="fcVal">вЂ”</div>
+      <div class="fcnum" id="fcVal">—</div>
       <div class="fcsub" id="fcSub"></div>
     </div>`;
   axisChart();
@@ -1160,7 +1160,7 @@ function renderHabit(){
   ops.forEach(o => {
     if(!isPast(o.date) || o.date < from30) return;
     if(o.type === 'out'){
-      const k = (o.cat || 'РџСЂРѕС‡РµРµ').split(' / ')[0];
+      const k = (o.cat || 'Прочее').split(' / ')[0];
       byCat[k] = (byCat[k] || 0) + o.amt;
     }
     if(o.type === 'in')  income30 += o.amt;
@@ -1170,7 +1170,7 @@ function renderHabit(){
   sel.innerHTML = list.map(c =>
     `<option value="${esc(c)}" ${c === habitCat ? 'selected' : ''}>${esc(c)}</option>`).join('');
   if(!list.length){
-    box.innerHTML = '<div class="empty">Р—Р° РїРѕСЃР»РµРґРЅРёРµ 30 РґРЅРµР№ СЂР°СЃС…РѕРґРѕРІ РЅРµС‚</div>';
+    box.innerHTML = '<div class="empty">За последние 30 дней расходов нет</div>';
     return;
   }
   if(!list.includes(habitCat)){
@@ -1183,11 +1183,11 @@ function renderHabit(){
   const share = income30 > 0 ? Math.round(sum / income30 * 100) : 0;
   const half = Math.round(sum / 2);
   box.innerHTML =
-    `<div class="catline"><div>Р’ РґРµРЅСЊ</div><b>${fmt(perDay)}</b></div>` +
-    `<div class="catline"><div>Р—Р° РјРµСЃСЏС†</div><b>${fmt(sum)}</b></div>` +
-    `<div class="catline"><div>Р—Р° РіРѕРґ</div><b>${fmt(perYear)}</b></div>` +
-    `<div class="catline"><div>Р”РѕР»СЏ РґРѕС…РѕРґРѕРІ</div><b>${share}%</b></div>` +
-    `<div class="hint">Р Р°СЃС…РѕРґС‹ РєР°С‚РµРіРѕСЂРёРё В«${esc(habitCat)}В» Р·Р° РїРѕСЃР»РµРґРЅРёРµ 30 РґРЅРµР№. РЎРѕРєСЂР°С‚РёС‚Рµ РІРґРІРѕРµ вЂ” РѕСЃРІРѕР±РѕРґРёС‚СЃСЏ ${fmt(half)} РІ РјРµСЃСЏС†, ${fmt(half * 12)} РІ РіРѕРґ.</div>`;
+    `<div class="catline"><div>В день</div><b>${fmt(perDay)}</b></div>` +
+    `<div class="catline"><div>За месяц</div><b>${fmt(sum)}</b></div>` +
+    `<div class="catline"><div>За год</div><b>${fmt(perYear)}</b></div>` +
+    `<div class="catline"><div>Доля доходов</div><b>${share}%</b></div>` +
+    `<div class="hint">Расходы категории «${esc(habitCat)}» за последние 30 дней. Сократите вдвое — освободится ${fmt(half)} в месяц, ${fmt(half * 12)} в год.</div>`;
 }
 
 function renderInflation(){
@@ -1199,7 +1199,7 @@ function renderInflation(){
   const agg = {};
   ops.forEach(o => {
     if(o.type !== 'out' || !isPast(o.date)) return;
-    const k = (o.cat || 'РџСЂРѕС‡РµРµ').split(' / ')[0];
+    const k = (o.cat || 'Прочее').split(' / ')[0];
     if(!agg[k]) agg[k] = {nowS:0, nowN:0, oldS:0, oldN:0};
     const a = agg[k];
     if(o.date >= nowFrom){ a.nowS += o.amt; a.nowN++; }
@@ -1212,16 +1212,16 @@ function renderInflation(){
     .map(r => (r.pct = Math.round((r.avgNow / r.avgOld - 1) * 100), r))
     .sort((x, y) => Math.abs(y.pct) - Math.abs(x.pct));
   if(!rows.length){
-    box.innerHTML = '<div class="hint" style="margin:0">Р”Р»СЏ СЃСЂР°РІРЅРµРЅРёСЏ РЅСѓР¶РµРЅ РїРѕР»РіРѕРґР° РёСЃС‚РѕСЂРёРё: Сѓ РєР°С‚РµРіРѕСЂРёРё РґРѕР»Р¶РЅС‹ Р±С‹С‚СЊ СЂР°СЃС…РѕРґС‹ Рё СЃРµР№С‡Р°СЃ, Рё РїРѕР»РіРѕРґР° РЅР°Р·Р°Рґ</div>';
+    box.innerHTML = '<div class="hint" style="margin:0">Для сравнения нужен полгода истории: у категории должны быть расходы и сейчас, и полгода назад</div>';
     return;
   }
   box.innerHTML = rows.map(r => {
     const col = r.pct > 0 ? 'var(--red)' : (r.pct < 0 ? 'var(--green)' : 'var(--muted)');
-    const arrow = r.pct > 0 ? 'в†‘' : (r.pct < 0 ? 'в†“' : 'В·');
-    const freq = r.a.nowN === r.a.oldN ? r.a.oldN + ' РїРѕРєСѓРїРѕРє' : r.a.oldN + ' в†’ ' + r.a.nowN;
+    const arrow = r.pct > 0 ? '↑' : (r.pct < 0 ? '↓' : '·');
+    const freq = r.a.nowN === r.a.oldN ? r.a.oldN + ' покупок' : r.a.oldN + ' → ' + r.a.nowN;
     return `<div class="catline">
       <div><span class="dot" style="background:${catColor(r.k)}"></span>${esc(r.k)}
-        <div style="font-size:11px;color:var(--muted);margin-left:18px">${fmt(r.avgOld)} в†’ ${fmt(r.avgNow)} В· ${freq}</div>
+        <div style="font-size:11px;color:var(--muted);margin-left:18px">${fmt(r.avgOld)} → ${fmt(r.avgNow)} · ${freq}</div>
       </div>
       <b style="color:${col}">${arrow} ${Math.abs(r.pct)}%</b>
     </div>`;
@@ -1233,7 +1233,7 @@ function axisChart(){
   const past = ops.filter(o => isPast(o.date)).map(o => o.date);
   if(!past.length){
     document.getElementById('anAxisBox').innerHTML =
-      '<div class="empty">Р”РѕР±Р°РІСЊС‚Рµ РїРµСЂРІСѓСЋ РѕРїРµСЂР°С†РёСЋ вЂ” Р»РёРЅРёСЏ РЅР°С‡РЅС‘С‚ СЂР°СЃС‚Рё</div>';
+      '<div class="empty">Добавьте первую операцию — линия начнёт расти</div>';
     return;
   }
   const min = past.reduce((a, b) => a < b ? a : b);
@@ -1245,7 +1245,7 @@ function axisChart(){
     d.setDate(d.getDate() + 1);
   }
   ops.forEach(o => {
-    if(o.type === 'tr') return; /* РїРµСЂРµРІРѕРґС‹ РЅРµ РјРµРЅСЏСЋС‚ РѕР±С‰РёР№ Р±Р°Р»Р°РЅСЃ */
+    if(o.type === 'tr') return; /* переводы не меняют общий баланс */
     const j = idx[o.date];
     if(j === undefined) return;
     deltas[j] += o.type === 'in' ? o.amt : -o.amt;
@@ -1254,11 +1254,11 @@ function axisChart(){
   const pts0 = days.map((ds, k) => { s += deltas[k]; return {d: ds, bal: s}; });
   if(pts0.length < 2){
     document.getElementById('anAxisBox').innerHTML =
-      '<div class="empty">РќСѓР¶РЅР° С…РѕС‚СЏ Р±С‹ РїР°СЂР° РґРЅРµР№ РёСЃС‚РѕСЂРёРё</div>';
+      '<div class="empty">Нужна хотя бы пара дней истории</div>';
     return;
   }
   let pts = pts0;
-  if(pts.length > 180){ /* РїСЂРѕСЂРµР¶РёРІР°РЅРёРµ РґРѕ ~180 С‚РѕС‡РµРє */
+  if(pts.length > 180){ /* прореживание до ~180 точек */
     const step = Math.ceil(pts.length / 180);
     pts = pts0.filter((x, k) => k % step === 0);
     if(pts[pts.length - 1].d !== pts0[pts0.length - 1].d) pts.push(pts0[pts0.length - 1]);
@@ -1273,7 +1273,7 @@ function axisChart(){
   const P = pts.map((x, k) => [X(k), Y(x.bal)]);
   const path = smoothPath(P);
   const area = path + ` L${X(pts.length - 1).toFixed(1)},${H - PB} L${PX},${H - PB} Z`;
-  /* РїРѕРґРїРёСЃРё РјРµСЃСЏС†РµРІ */
+  /* подписи месяцев */
   let lastM = -1, monthCount = 0;
   pts.forEach(x => { const m = Number(x.d.slice(5, 7)); if(m !== lastM){ monthCount++; lastM = m; } });
   const every = monthCount > 9 ? 2 : 1;
@@ -1309,7 +1309,7 @@ function render(){
   const outSum = mOps.filter(o => o.type === 'out').reduce((s, o) => s + o.amt, 0);
   const balSum = accs.filter(a => !a.isDebt && !a.isPig).reduce((s, a) => s + accBal(a), 0);
 
-  // РћРїРµСЂР°С†РёРё РїРѕ РґРЅСЏРј: РїР»Р°РЅС‹ СЃРІРµСЂС…Сѓ, РёСЃС‚РѕСЂРёСЏ РЅРёР¶Рµ
+  // Операции по дням: планы сверху, история ниже
   const sorted = [...ops].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
   const groupOf = items => {
     const gs = [];
@@ -1324,23 +1324,23 @@ function render(){
     const dout = g.items.filter(o => o.type === 'out').reduce((s, o) => s + o.amt, 0);
     const head = `<div class="dayhead"><div>${dayLabel(g.date)}</div><div class="sums">` +
       (din  ? `<b class="sumIn">+${fmt(din)}</b>`  : '') +
-      (dout ? `<b class="sumOut">в€’${fmt(dout)}</b>` : '') + `</div></div>`;
+      (dout ? `<b class="sumOut">−${fmt(dout)}</b>` : '') + `</div></div>`;
     const rows = g.items.map(o => {
       let title, sub, amtCls, sign, dot;
       if(o.type === 'tr'){
-        title = esc(accName(o.acc)) + ' в†’ ' + esc(accName(o.accTo));
-        sub = o.note ? esc(o.note) : 'РџРµСЂРµРІРѕРґ';
-        amtCls = 'trans'; sign = 'в‡„ '; dot = 'var(--muted)';
+        title = esc(accName(o.acc)) + ' → ' + esc(accName(o.accTo));
+        sub = o.note ? esc(o.note) : 'Перевод';
+        amtCls = 'trans'; sign = '⇄ '; dot = 'var(--muted)';
       } else {
-        title = esc(o.cat || (o.type === 'in' ? 'Р”РѕС…РѕРґ' : 'Р Р°СЃС…РѕРґ'));
-        sub = esc(o.note ? o.note + ' В· ' : '') + esc(accName(o.acc));
+        title = esc(o.cat || (o.type === 'in' ? 'Доход' : 'Расход'));
+        sub = esc(o.note ? o.note + ' · ' : '') + esc(accName(o.acc));
         amtCls = o.type === 'in' ? 'plus' : 'minus';
-        sign = o.type === 'in' ? '+' : 'в€’';
-        dot = catColor(o.cat || (o.type === 'in' ? 'Р”РѕС…РѕРґ' : 'Р Р°СЃС…РѕРґ'));
+        sign = o.type === 'in' ? '+' : '−';
+        dot = catColor(o.cat || (o.type === 'in' ? 'Доход' : 'Расход'));
       }
       return `<div class="row${isPast(o.date) ? '' : ' planrow'}" onclick="openForm(${o.id})">
         <div class="row-main">
-          <div class="row-top"><span class="dot" style="background:${dot}"></span><div>${title}${isPast(o.date) ? '' : '<span class="plan">РїР»Р°РЅ</span>'}</div></div>
+          <div class="row-top"><span class="dot" style="background:${dot}"></span><div>${title}${isPast(o.date) ? '' : '<span class="plan">план</span>'}</div></div>
           ${sub ? `<div class="cat">${sub}</div>` : ''}
         </div>
         <div class="amt ${amtCls}">${sign}${fmt(o.amt)}</div>
@@ -1354,20 +1354,20 @@ function render(){
   const pout = planOps.filter(o => o.type === 'out').reduce((s, o) => s + o.amt, 0);
   document.getElementById('scr-ops').innerHTML =
     `<div class="totals" style="margin-bottom:12px">
-      <div class="in"><span>Р”РѕС…РѕРґС‹, РјРµСЃСЏС†</span><b data-anim="tot-in" data-val="${inSum}">${fmt(inSum)}</b></div>
-      <div class="out"><span>Р Р°СЃС…РѕРґС‹, РјРµСЃСЏС†</span><b data-anim="tot-out" data-val="${outSum}">${fmt(outSum)}</b></div>
-      <div><span>Р‘Р°Р»Р°РЅСЃ</span><b data-anim="tot-bal" data-val="${balSum}">${fmt(balSum)}</b></div>
+      <div class="in"><span>Доходы, месяц</span><b data-anim="tot-in" data-val="${inSum}">${fmt(inSum)}</b></div>
+      <div class="out"><span>Расходы, месяц</span><b data-anim="tot-out" data-val="${outSum}">${fmt(outSum)}</b></div>
+      <div><span>Баланс</span><b data-anim="tot-bal" data-val="${balSum}">${fmt(balSum)}</b></div>
     </div>` +
     (planOps.length
       ? `<div class="planhead${plansOpen ? ' open' : ''}" onclick="togglePlans()">
-          <div>рџ“… РџР»Р°РЅС‹ В· ${planOps.length}</div>
-          <div class="psum">${[pin ? '+' + fmt(pin) : '', pout ? 'в€’' + fmt(pout) : ''].filter(Boolean).join(' В· ')}</div>
+          <div>📅 Планы · ${planOps.length}</div>
+          <div class="psum">${[pin ? '+' + fmt(pin) : '', pout ? '−' + fmt(pout) : ''].filter(Boolean).join(' · ')}</div>
         </div>` +
         (plansOpen ? groupOf(planOps).map(groupHtml).join('') : '')
       : '') +
     (pastOps.length
       ? groupOf(pastOps).map(groupHtml).join('')
-      : (planOps.length ? '' : '<div class="empty">РџРѕРєР° РїСѓСЃС‚Рѕ.<br>РќР°Р¶РјРёС‚Рµ В«+В», С‡С‚РѕР±С‹ РґРѕР±Р°РІРёС‚СЊ РѕРїРµСЂР°С†РёСЋ</div>'));
+      : (planOps.length ? '' : '<div class="empty">Пока пусто.<br>Нажмите «+», чтобы добавить операцию</div>'));
 
   const pigs    = accs.filter(a => a.isPig);
   const normals = accs.filter(a => !a.isPig && !a.isDebt);
@@ -1378,8 +1378,8 @@ function render(){
   const closedDebts = debts.filter(a => accBal(a) >= 0 && debtUsed(a.id));
   const debtTotal = activeDebts.reduce((s, a) => s + Math.max(0, -accBal(a)), 0);
   const debtsHtml = debts.length
-    ? `<div class="card"><h3>Р”РѕР»РіРё</h3>
-        <div class="pigsum"><div><span>Р’СЃРµРіРѕ РґРѕР»Р¶РЅС‹</span><b data-anim="debt-total" data-val="${debtTotal}">${fmt(debtTotal)}</b></div></div>` +
+    ? `<div class="card"><h3>Долги</h3>
+        <div class="pigsum"><div><span>Всего должны</span><b data-anim="debt-total" data-val="${debtTotal}">${fmt(debtTotal)}</b></div></div>` +
       activeDebts.map(a => {
         const bal = accBal(a);
         const owe = Math.max(0, -bal);
@@ -1394,23 +1394,23 @@ const plannedDate = plannedRet
           <div class="pigtop"><div>${esc(a.name)}</div><div class="amt">${fmt(owe)}</div></div>
           ${taken > 0
             ? `<div class="pbar"><div class="pfill" style="width:${prog}%"></div></div>
-               <div class="pigsub">РІРµСЂРЅСѓР»Рё ${fmt(ret)} РёР· ${fmt(taken)}${plannedRet > 0 ? ` В· РµС‰С‘ ${fmt(plannedRet)} Р·Р°РїР»Р°РЅРёСЂРѕРІР°РЅРѕ РЅР° ${dayLabel(plannedDate)}` : ''}</div>`
-            : `<div class="pigsub">РґРµРЅСЊРіРё РµС‰С‘ РЅРµ РїРѕР»СѓС‡РµРЅС‹</div>`}
+               <div class="pigsub">вернули ${fmt(ret)} из ${fmt(taken)}${plannedRet > 0 ? ` · ещё ${fmt(plannedRet)} запланировано на ${dayLabel(plannedDate)}` : ''}</div>`
+            : `<div class="pigsub">деньги ещё не получены</div>`}
           <div style="display:flex;gap:8px;margin-top:8px">
-            <button class="btn" style="margin:0;flex:1;justify-content:center;padding:10px;font-size:14px" onclick="event.stopPropagation();openDebtTransfer('${a.id}',true)">пј‹ Р’Р·СЏС‚СЊ</button>
-            <button class="btn" style="margin:0;flex:1;justify-content:center;padding:10px;font-size:14px" onclick="event.stopPropagation();openDebtTransfer('${a.id}',false)">в†©пёЋ Р’РµСЂРЅСѓС‚СЊ</button>
+            <button class="btn" style="margin:0;flex:1;justify-content:center;padding:10px;font-size:14px" onclick="event.stopPropagation();openDebtTransfer('${a.id}',true)">＋ Взять</button>
+            <button class="btn" style="margin:0;flex:1;justify-content:center;padding:10px;font-size:14px" onclick="event.stopPropagation();openDebtTransfer('${a.id}',false)">↩︎ Вернуть</button>
           </div>
         </div>`;
       }).join('') +
       (closedDebts.length
         ? `<div class="planhead${closedDebtsOpen ? ' open' : ''}" onclick="toggleClosedDebts()">
-            <div>вњ“ Р—Р°РєСЂС‹С‚С‹Рµ РґРѕР»РіРё В· ${closedDebts.length}</div></div>` +
+            <div>✓ Закрытые долги · ${closedDebts.length}</div></div>` +
           (closedDebtsOpen ? closedDebts.map(a =>
             `<div class="pigrow" onclick="openAcc('${a.id}')">
-              <div class="pigtop"><div>${esc(a.name)}</div><div class="amt" style="color:var(--green)">Р·Р°РєСЂС‹С‚</div></div>
+              <div class="pigtop"><div>${esc(a.name)}</div><div class="amt" style="color:var(--green)">закрыт</div></div>
             </div>`).join('') : '')
         : '') +
-      `<button class="btn" onclick="addDebt()">пј‹ Р’Р·СЏС‚СЊ РІ РґРѕР»Рі</button></div>`
+      `<button class="btn" onclick="addDebt()">＋ Взять в долг</button></div>`
     : '';
   document.getElementById('scr-acc').innerHTML =
     `<div class="accgrid">` +
@@ -1418,30 +1418,30 @@ const plannedDate = plannedRet
         <div class="row-main"><div>${esc(a.name)}</div></div>
         <div class="amt" data-anim="acc-${a.id}" data-val="${accBal(a)}">${fmt(accBal(a))}</div>
         ${reorderMode ? `<div class="reorder" onclick="event.stopPropagation()">
-          <button onclick="moveAcc('${a.id}',-1)">в–І</button><button onclick="moveAcc('${a.id}',1)">в–ј</button>
+          <button onclick="moveAcc('${a.id}',-1)">▲</button><button onclick="moveAcc('${a.id}',1)">▼</button>
         </div>` : ''}
       </div>`).join('') +
     `</div>` +
     (pigs.length
-      ? `<div class="card"><h3>РљРѕРїРёР»РєР°</h3>` +
+      ? `<div class="card"><h3>Копилка</h3>` +
         `<div class="pigsum">
-          <div><span>РЎСѓРјРјР° С†РµР»РµР№</span><b data-anim="pig-goals" data-val="${pigGoals}">${pigGoals ? fmt(pigGoals) : 'вЂ”'}</b></div>
-          <div><span>РќР°РєРѕРїР»РµРЅРѕ</span><b data-anim="pig-saved" data-val="${pigSaved}">${fmt(pigSaved)}</b></div>
+          <div><span>Сумма целей</span><b data-anim="pig-goals" data-val="${pigGoals}">${pigGoals ? fmt(pigGoals) : '—'}</b></div>
+          <div><span>Накоплено</span><b data-anim="pig-saved" data-val="${pigSaved}">${fmt(pigSaved)}</b></div>
         </div>` +
      pigs.map(a => {
           const bal = accBal(a);
           const p = a.goal > 0 ? Math.min(100, bal / a.goal * 100) : 0;
-          let sub = a.goal > 0 ? `РЅР°РєРѕРїР»РµРЅРѕ ${fmt(bal)} РёР· ${fmt(a.goal)}` : 'С†РµР»СЊ РЅРµ Р·Р°РґР°РЅР°';
+          let sub = a.goal > 0 ? `накоплено ${fmt(bal)} из ${fmt(a.goal)}` : 'цель не задана';
           if(a.goal > 0 && a.deadline){
             if(bal >= a.goal){
-              sub += ' В· С†РµР»СЊ РґРѕСЃС‚РёРіРЅСѓС‚Р°';
+              sub += ' · цель достигнута';
             } else {
               const dd = Math.round((new Date(a.deadline + 'T12:00:00') - new Date()) / 86400000);
               if(dd > 0){
                 const perDay = Math.ceil((a.goal - bal) / dd);
-                sub += ` В· Рє ${new Date(a.deadline + 'T12:00:00').toLocaleDateString('ru-RU', {day:'numeric', month:'long'})} В· РЅСѓР¶РЅРѕ ${fmt(perDay)}/РґРµРЅСЊ`;
+                sub += ` · к ${new Date(a.deadline + 'T12:00:00').toLocaleDateString('ru-RU', {day:'numeric', month:'long'})} · нужно ${fmt(perDay)}/день`;
               } else {
-                sub += ' В· СЃСЂРѕРє РёСЃС‚С‘Рє';
+                sub += ' · срок истёк';
               }
             }
           }
@@ -1454,38 +1454,38 @@ const plannedDate = plannedRet
           </div>`;
         }).join('') +
         `</div>`
-      : `<div class="hint" style="margin-bottom:12px">Р§С‚РѕР±С‹ Р·Р°РІРµСЃС‚Рё РєРѕРїРёР»РєСѓ, РѕС‚РєСЂРѕР№С‚Рµ СЃС‡С‘С‚ Рё РѕС‚РјРµС‚СЊС‚Рµ В«Р­С‚Рѕ СЃС‡С‘С‚ РєРѕРїРёР»РєРёВ»</div>`) +
+      : `<div class="hint" style="margin-bottom:12px">Чтобы завести копилку, откройте счёт и отметьте «Это счёт копилки»</div>`) +
        debtsHtml +
-    `<button class="btn" onclick="addAcc()">пј‹ Р”РѕР±Р°РІРёС‚СЊ СЃС‡С‘С‚</button>` +
-    `<button class="btn" id="btnReorder" onclick="toggleReorder()">в‡… РР·РјРµРЅРёС‚СЊ РїРѕСЂСЏРґРѕРє</button>` +
-    (accs.length ? '' : '<div class="empty">РЎРѕР·РґР°Р№С‚Рµ РїРµСЂРІС‹Р№ СЃС‡С‘С‚: РєР°СЂС‚Р°, РЅР°Р»РёС‡РЅС‹Рµ, РєРѕРїРёР»РєР°вЂ¦</div>');
+    `<button class="btn" onclick="addAcc()">＋ Добавить счёт</button>` +
+    `<button class="btn" id="btnReorder" onclick="toggleReorder()">⇅ Изменить порядок</button>` +
+    (accs.length ? '' : '<div class="empty">Создайте первый счёт: карта, наличные, копилка…</div>');
 
   const rb = document.getElementById('btnReorder');
-  if(rb) rb.textContent = reorderMode ? 'вњ“ Р“РѕС‚РѕРІРѕ' : 'в‡… РР·РјРµРЅРёС‚СЊ РїРѕСЂСЏРґРѕРє';
+  if(rb) rb.textContent = reorderMode ? '✓ Готово' : '⇅ Изменить порядок';
 
   document.getElementById('scr-set').innerHTML =
-    `<button class="btn" onclick="openCats()">в° РљР°С‚РµРіРѕСЂРёРё</button>` +
-    `<button class="btn" onclick="openCsvImport()">рџ“Ґ РРјРїРѕСЂС‚ РёР· Qalta (csv)</button>` +
-    `<button class="btn" onclick="makeBackup()">рџ’ѕ РЎРѕР·РґР°С‚СЊ СЂРµР·РµСЂРІРЅСѓСЋ РєРѕРїРёСЋ</button>` +
-    `<button class="btn" onclick="document.getElementById('bkFile').click()">рџ“Ґ Р’РѕСЃСЃС‚Р°РЅРѕРІРёС‚СЊ РёР· РєРѕРїРёРё</button>` +
-    `<button class="btn" style="color:#b3261e" onclick="wipeAll()">рџ—‘ РЎС‚РµСЂРµС‚СЊ РІСЃРµ РґР°РЅРЅС‹Рµ</button>` +
+    `<button class="btn" onclick="openCats()">☰ Категории</button>` +
+    `<button class="btn" onclick="openCsvImport()">📥 Импорт из Qalta (csv)</button>` +
+    `<button class="btn" onclick="makeBackup()">💾 Создать резервную копию</button>` +
+    `<button class="btn" onclick="document.getElementById('bkFile').click()">📥 Восстановить из копии</button>` +
+    `<button class="btn" style="color:#b3261e" onclick="wipeAll()">🗑 Стереть все данные</button>` +
     `<input type="file" id="bkFile" accept=".json,application/json" style="display:none" onchange="restoreBackup(this)">` +
     `<div id="metBox"></div>` +
     `<div id="wxBox"></div>` +
        `<div style="margin-top:14px">
-      <div style="font-weight:600;margin-bottom:6px">РђРІС‚РѕРјР°С‚РёС‡РµСЃРєР°СЏ РєРѕРїРёСЏ</div>
+      <div style="font-weight:600;margin-bottom:6px">Автоматическая копия</div>
       <div class="seg">
-        <button id="bk-off" onclick="setBkPeriod('off')">Р’С‹РєР»</button>
-        <button id="bk-day" onclick="setBkPeriod('day')">Р”РµРЅСЊ</button>
-        <button id="bk-week" onclick="setBkPeriod('week')">РќРµРґРµР»СЏ</button>
-        <button id="bk-month" onclick="setBkPeriod('month')">РњРµСЃСЏС†</button>
+        <button id="bk-off" onclick="setBkPeriod('off')">Выкл</button>
+        <button id="bk-day" onclick="setBkPeriod('day')">День</button>
+        <button id="bk-week" onclick="setBkPeriod('week')">Неделя</button>
+        <button id="bk-month" onclick="setBkPeriod('month')">Месяц</button>
       </div>
-      <div class="hint" style="margin-top:6px">РљРѕРїРёСЏ СЃРѕР·РґР°С‘С‚СЃСЏ СЃР°РјР° РїСЂРё РѕС‚РєСЂС‹С‚РёРё РїСЂРёР»РѕР¶РµРЅРёСЏ, РµСЃР»Рё СЃ РїСЂРѕС€Р»РѕР№ РїСЂРѕС€Р»Рѕ Р±РѕР»СЊС€Рµ СЃСЂРѕРєР°. РҐСЂР°РЅСЏС‚СЃСЏ РїРѕСЃР»РµРґРЅРёРµ 5 вЂ” РІРЅСѓС‚СЂРё СѓСЃС‚СЂРѕР№СЃС‚РІР°. РљРЅРѕРїРєР° в¤“ СЃРєР°С‡РёРІР°РµС‚ РєРѕРїРёСЋ С„Р°Р№Р»РѕРј вЂ” СЃС‚СЂР°С…РѕРІРєР° РЅР° СЃР»СѓС‡Р°Р№ РѕС‡РёСЃС‚РєРё С…СЂР°РЅРёР»РёС‰Р°.</div>
+      <div class="hint" style="margin-top:6px">Копия создаётся сама при открытии приложения, если с прошлой прошло больше срока. Хранятся последние 5 — внутри устройства. Кнопка ⤓ скачивает копию файлом — страховка на случай очистки хранилища.</div>
       <div id="bkList" style="margin-top:8px"></div>
-      <button class="btn" style="margin-top:8px" onclick="makeSnapshot(); renderSnapList()">РЎРґРµР»Р°С‚СЊ РєРѕРїРёСЋ СЃРµР№С‡Р°СЃ</button>
+      <button class="btn" style="margin-top:8px" onclick="makeSnapshot(); renderSnapList()">Сделать копию сейчас</button>
     </div>` +
 
-    `<div class="empty">РџРѕР»СѓС€РєР° В· РґР°РЅРЅС‹Рµ С…СЂР°РЅСЏС‚СЃСЏ С‚РѕР»СЊРєРѕ РЅР° СѓСЃС‚СЂРѕР№СЃС‚РІРµ</div>`;
+    `<div class="empty">Полушка · данные хранятся только на устройстве</div>`;
 
   renderReports();
   renderMeters();
@@ -1496,7 +1496,7 @@ const plannedDate = plannedRet
   runNumAnims();
 }
 
-/* Р¤РѕСЂРјР° РѕРїРµСЂР°С†РёРё */
+/* Форма операции */
 let editId = null, opType = 'out';
 function updatePigChk(){
   const row = document.getElementById('pigChkRow');
@@ -1511,7 +1511,7 @@ function setType(t){
     document.getElementById('seg-' + k).classList.toggle('on', t === k));
   document.getElementById('catRow').style.display = t === 'tr' ? 'none' : 'block';
   document.getElementById('toRow').style.display  = t === 'tr' ? 'block' : 'none';
-  document.getElementById('fAccLabel').textContent = t === 'tr' ? 'РЎРѕ СЃС‡С‘С‚Р°' : 'РЎС‡С‘С‚';
+  document.getElementById('fAccLabel').textContent = t === 'tr' ? 'Со счёта' : 'Счёт';
   updatePigChk();
   fillCats();
 }
@@ -1539,7 +1539,7 @@ function renderCatDrop(q){
   drop.innerHTML = list.map(c =>
     `<div class="catopt${c.includes(' / ') ? ' sub' : ''}${c === curCat ? ' sel' : ''}" onpointerdown="pickCat('${esc(c)}')">
       <span class="dot" style="background:${catColor(c)}"></span>${esc(c)}
-    </div>`).join('') || '<div class="empty" style="padding:12px 0">РќРёС‡РµРіРѕ РЅРµ РЅР°Р№РґРµРЅРѕ</div>';
+    </div>`).join('') || '<div class="empty" style="padding:12px 0">Ничего не найдено</div>';
   drop.style.display = 'block';
 }
 function closeCatDrop(){
@@ -1552,14 +1552,14 @@ function accOptions(selId, list){
   return (list || accs).map(a => `<option value="${a.id}" ${a.id === selId ? 'selected' : ''}>${esc(a.name)}</option>`).join('');
 }
 function openForm(id){
-  if(!accs.length){ alert('РЎРЅР°С‡Р°Р»Р° СЃРѕР·РґР°Р№С‚Рµ СЃС‡С‘С‚ РЅР° РІРєР»Р°РґРєРµ В«РЎС‡РµС‚Р°В»'); return; }
+  if(!accs.length){ alert('Сначала создайте счёт на вкладке «Счета»'); return; }
   ensureFuelCat();
   editId = (id === undefined) ? null : id;
   const o = editId !== null ? ops.find(x => x.id === editId) : null;
   hintShown = null; hintUsed = false; accTouched = false;
   const fAccEl = document.getElementById('fAcc');
   if(fAccEl) fAccEl.onchange = function(){ accTouched = true; updatePigChk(); };
-  document.getElementById('fTitle').textContent = o ? 'Р РµРґР°РєС‚РёСЂРѕРІР°С‚СЊ' : 'РќРѕРІР°СЏ РѕРїРµСЂР°С†РёСЏ';
+  document.getElementById('fTitle').textContent = o ? 'Редактировать' : 'Новая операция';
   document.getElementById('fDel').style.display = o ? 'block' : 'none';
   setType(o ? o.type : 'out');
   calcExpr = o ? String(o.amt).replace('.', ',') : '';
@@ -1576,11 +1576,11 @@ function openForm(id){
 function closeForm(){ closeSheet('bd'); }
 function saveOp(){
   const amt = amtValue();
-  if(!amt || amt <= 0){ alert('Р’РІРµРґРёС‚Рµ СЃСѓРјРјСѓ'); return; }
-  if(opType !== 'tr' && !curCat){ alert('Р’С‹Р±РµСЂРёС‚Рµ РєР°С‚РµРіРѕСЂРёСЋ'); return; }
+  if(!amt || amt <= 0){ alert('Введите сумму'); return; }
+  if(opType !== 'tr' && !curCat){ alert('Выберите категорию'); return; }
   const acc  = document.getElementById('fAcc').value;
   const accTo = document.getElementById('fAccTo').value;
-  if(opType === 'tr' && acc === accTo){ alert('РЎС‡С‘С‚С‹ СЃРїРёСЃР°РЅРёСЏ Рё Р·Р°С‡РёСЃР»РµРЅРёСЏ РґРѕР»Р¶РЅС‹ СЂР°Р·Р»РёС‡Р°С‚СЊСЃСЏ'); return; }
+  if(opType === 'tr' && acc === accTo){ alert('Счёты списания и зачисления должны различаться'); return; }
   const data = opType === 'tr'
     ? {type: 'tr', amt, acc, accTo, date: document.getElementById('fDate').value || TODAY(), note: document.getElementById('fNote').value.trim()}
     : {type: opType, amt, acc, cat: curCat || (cats[opType === 'in' ? 'in' : 'out'][0] || ''), date: document.getElementById('fDate').value || TODAY(), note: document.getElementById('fNote').value.trim()};
@@ -1591,7 +1591,7 @@ function saveOp(){
     const fl = fuelLog.find(x => x.opId === editId);
     if(fl){
       fl.amt = amt; fl.date = data.date;
-      if(data.cat !== FUEL_CAT && confirm('РљР°С‚РµРіРѕСЂРёСЏ Р±РѕР»СЊС€Рµ РЅРµ С‚РѕРїР»РёРІРЅР°СЏ. РЈРґР°Р»РёС‚СЊ СЃРІСЏР·Р°РЅРЅСѓСЋ Р·Р°РїРёСЃСЊ Р·Р°РїСЂР°РІРєРё?'))
+      if(data.cat !== FUEL_CAT && confirm('Категория больше не топливная. Удалить связанную запись заправки?'))
         fuelLog = fuelLog.filter(x => x.id !== fl.id);
     }
   } else {
@@ -1611,15 +1611,15 @@ function saveOp(){
 }
 function delOp(){
   const fl = fuelLog.find(x => x.opId === editId);
-  if(fl && confirm('РЈРґР°Р»РёС‚СЊ С‚Р°РєР¶Рµ Р·Р°РїРёСЃСЊ Р·Р°РїСЂР°РІРєРё РёР· Р¶СѓСЂРЅР°Р»Р° С‚РѕРїР»РёРІР°?'))
+  if(fl && confirm('Удалить также запись заправки из журнала топлива?'))
     fuelLog = fuelLog.filter(x => x.id !== fl.id);
   const sv = servLog.find(x => x.opId === editId);
   if(sv){
-    if(confirm('РЈРґР°Р»РёС‚СЊ С‚Р°РєР¶Рµ Р·Р°РїРёСЃСЊ РѕР± РѕР±СЃР»СѓР¶РёРІР°РЅРёРё РёР· РёСЃС‚РѕСЂРёРё?\nРћРљ вЂ” СѓРґР°Р»РёС‚СЊ Р·Р°РїРёСЃСЊ, РћС‚РјРµРЅР° вЂ” РѕСЃС‚Р°РІРёС‚СЊ Р·Р°РїРёСЃСЊ СЃ СЃСѓРјРјР°РјРё')){
+    if(confirm('Удалить также запись об обслуживании из истории?\nОК — удалить запись, Отмена — оставить запись с суммами')){
       servLog = servLog.filter(x => x.id !== sv.id);
     } else {
-      /* Р·Р°РїРёСЃСЊ РѕСЃС‚Р°С‘С‚СЃСЏ: СЃСѓРјРјС‹ СЂР°Р±РѕС‚ Рё Р·Р°РїС‡Р°СЃС‚РµР№ С…СЂР°РЅСЏС‚СЃСЏ РІ СЃР°РјРѕР№ Р·Р°РїРёСЃРё,
-         РѕС‚СЂС‹РІР°РµРј РµС‘ С‚РѕР»СЊРєРѕ РѕС‚ СѓРґР°Р»С‘РЅРЅРѕР№ РѕРїРµСЂР°С†РёРё */
+      /* запись остаётся: суммы работ и запчастей хранятся в самой записи,
+         отрываем её только от удалённой операции */
       sv.opId = null;
       save();
     }
@@ -1632,11 +1632,11 @@ function delOp(){
 function quickAddCat(){
   const inp = document.getElementById('fCatSearch');
   const def = inp ? inp.value.trim() : '';
-  const name = prompt('РќРѕРІР°СЏ РєР°С‚РµРіРѕСЂРёСЏ (РјРѕР¶РЅРѕ В«Р РѕРґРёС‚РµР»СЊ / РџРѕРґРєР°С‚РµРіРѕСЂРёСЏВ»):', def);
+  const name = prompt('Новая категория (можно «Родитель / Подкатегория»):', def);
   if(!name) return;
   const nn = name.trim().replace(/\s*\/\s*/, ' / ');
   const key = opType === 'in' ? 'in' : 'out';
-  if(cats[key].includes(nn)){ alert('РўР°РєР°СЏ РєР°С‚РµРіРѕСЂРёСЏ СѓР¶Рµ РµСЃС‚СЊ'); return; }
+  if(cats[key].includes(nn)){ alert('Такая категория уже есть'); return; }
   if(nn.includes(' / ')){
     const parent = nn.split(' / ')[0];
     if(!cats[key].includes(parent)) cats[key].push(parent);
@@ -1644,7 +1644,7 @@ function quickAddCat(){
   cats[key].push(nn);
   save(); fillCats(); setCat(nn);
 }
-/* РџРѕРёСЃРє РїРѕ РѕРїРµСЂР°С†РёСЏРј */
+/* Поиск по операциям */
 function openSearch(){
   document.getElementById('bdSearch').classList.add('show');
   renderSearch();
@@ -1654,36 +1654,36 @@ function closeSearch(){ closeSheet('bdSearch'); }
 function renderSearch(){
   const q = document.getElementById('searchInp').value.trim().toLowerCase();
   const box = document.getElementById('searchRes');
-  if(!q){ box.innerHTML = '<div class="hint">Р’РІРµРґРёС‚Рµ Р·Р°РїСЂРѕСЃ: РєР°С‚РµРіРѕСЂРёСЏ, Р·Р°РјРµС‚РєР°, СЃС‡С‘С‚ РёР»Рё СЃСѓРјРјР°</div>'; return; }
+  if(!q){ box.innerHTML = '<div class="hint">Введите запрос: категория, заметка, счёт или сумма</div>'; return; }
   const list = [...ops].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
   const hits = list.filter(o => {
     const s = [o.cat || '', o.note || '', accName(o.acc), accName(o.accTo), String(o.amt), o.date].join(' ').toLowerCase();
     return s.includes(q);
   });
-  if(!hits.length){ box.innerHTML = '<div class="empty">РќРёС‡РµРіРѕ РЅРµ РЅР°Р№РґРµРЅРѕ</div>'; return; }
+  if(!hits.length){ box.innerHTML = '<div class="empty">Ничего не найдено</div>'; return; }
   box.innerHTML = hits.slice(0, 50).map(o => {
     const title = o.type === 'tr'
-      ? esc(accName(o.acc)) + ' в†’ ' + esc(accName(o.accTo))
-      : esc(o.cat || (o.type === 'in' ? 'Р”РѕС…РѕРґ' : 'Р Р°СЃС…РѕРґ'));
-    const sub = (o.note ? esc(o.note) + ' В· ' : '') + esc(accName(o.acc));
+      ? esc(accName(o.acc)) + ' → ' + esc(accName(o.accTo))
+      : esc(o.cat || (o.type === 'in' ? 'Доход' : 'Расход'));
+    const sub = (o.note ? esc(o.note) + ' · ' : '') + esc(accName(o.acc));
     const cls = o.type === 'tr' ? 'trans' : (o.type === 'in' ? 'plus' : 'minus');
-    const sign = o.type === 'in' ? '+' : (o.type === 'tr' ? 'в‡„ ' : 'в€’');
-    const dot = o.type === 'tr' ? 'var(--muted)' : catColor(o.cat || (o.type === 'in' ? 'Р”РѕС…РѕРґ' : 'Р Р°СЃС…РѕРґ'));
+    const sign = o.type === 'in' ? '+' : (o.type === 'tr' ? '⇄ ' : '−');
+    const dot = o.type === 'tr' ? 'var(--muted)' : catColor(o.cat || (o.type === 'in' ? 'Доход' : 'Расход'));
     return `<div class="row" onclick="closeSearch();openForm(${o.id})">
       <div class="row-main">
         <div class="row-top"><span class="dot" style="background:${dot}"></span><div>${title}</div></div>
-        <div class="cat">${dayLabel(o.date)}${sub ? ' В· ' + sub : ''}</div>
+        <div class="cat">${dayLabel(o.date)}${sub ? ' · ' + sub : ''}</div>
       </div>
       <div class="amt ${cls}">${sign}${fmt(o.amt)}</div>
     </div>`;
   }).join('');
 }
 
-/* РЎС‡РµС‚Р° */
+/* Счета */
 function addAcc(){
-  const name = prompt('РќР°Р·РІР°РЅРёРµ СЃС‡С‘С‚Р° (РЅР°РїСЂРёРјРµСЂ, РљР°СЂС‚Р°):');
+  const name = prompt('Название счёта (например, Карта):');
   if(!name) return;
-  const start = parseFloat(prompt('РќР°С‡Р°Р»СЊРЅС‹Р№ Р±Р°Р»Р°РЅСЃ (РјРѕР¶РЅРѕ 0):') || '0') || 0;
+  const start = parseFloat(prompt('Начальный баланс (можно 0):') || '0') || 0;
   accs.push({id: 'a' + Date.now(), name: name.trim(), start});
   save(); render();
 }
@@ -1714,7 +1714,7 @@ let editAccId = null;
 function openAcc(id){
   const a = accs.find(x => x.id === id);
   editAccId = id;
-  document.getElementById('aTitle').textContent = 'РЎС‡С‘С‚ В«' + a.name + 'В»';
+  document.getElementById('aTitle').textContent = 'Счёт «' + a.name + '»';
   document.getElementById('aName').value = a.name;
   document.getElementById('aBal').value = String(accBal(a)).replace('.', ',');
   document.getElementById('aPig').checked = !!a.isPig;
@@ -1723,8 +1723,8 @@ function openAcc(id){
   document.getElementById('aGoal').value = a.goal ? String(a.goal).replace('.', ',') : '';
    document.getElementById('aDeadline').value = a.deadline || '';
   document.getElementById('aHint').textContent = accUsed(id)
-    ? 'РР·РјРµРЅРµРЅРёРµ РѕСЃС‚Р°С‚РєР° СЃРѕР·РґР°СЃС‚ РѕРїРµСЂР°С†РёСЋ В«РљРѕСЂСЂРµРєС‚РёСЂРѕРІРєР° Р±Р°Р»Р°РЅСЃР°В»'
-    : 'РЈ СЃС‡С‘С‚Р° РЅРµС‚ РѕРїРµСЂР°С†РёР№ вЂ” РѕСЃС‚Р°С‚РѕРє РјРµРЅСЏРµС‚СЃСЏ РЅР°РїСЂСЏРјСѓСЋ, Р±РµР· РѕРїРµСЂР°С†РёРё';
+    ? 'Изменение остатка создаст операцию «Корректировка баланса»'
+    : 'У счёта нет операций — остаток меняется напрямую, без операции';
   document.getElementById('bdAcc').classList.add('show');
 }
 function closeAccSheet(){ closeSheet('bdAcc'); editAccId = null; }
@@ -1745,8 +1745,8 @@ function saveAccSheet(){
     if(Math.abs(diff) >= 0.005){
       if(accUsed(a.id)){
         const key = diff > 0 ? 'in' : 'out';
-        if(!cats[key].includes('РљРѕСЂСЂРµРєС‚РёСЂРѕРІРєР°')) cats[key].push('РљРѕСЂСЂРµРєС‚РёСЂРѕРІРєР°');
-        ops.push({id: Date.now(), type: key, amt: Math.abs(diff), acc: a.id, cat: 'РљРѕСЂСЂРµРєС‚РёСЂРѕРІРєР°', date: TODAY(), note: 'РљРѕСЂСЂРµРєС‚РёСЂРѕРІРєР° Р±Р°Р»Р°РЅСЃР°'});
+        if(!cats[key].includes('Корректировка')) cats[key].push('Корректировка');
+        ops.push({id: Date.now(), type: key, amt: Math.abs(diff), acc: a.id, cat: 'Корректировка', date: TODAY(), note: 'Корректировка баланса'});
       } else {
         a.start = bal;
       }
@@ -1756,14 +1756,14 @@ function saveAccSheet(){
 }
 function delAcc(){
   const a = accs.find(x => x.id === editAccId);
-  if(accs.length <= 1){ alert('РќРµР»СЊР·СЏ СѓРґР°Р»РёС‚СЊ РїРѕСЃР»РµРґРЅРёР№ СЃС‡С‘С‚ вЂ” РґРѕР±Р°РІСЊС‚Рµ РґСЂСѓРіРѕР№ СЃРЅР°С‡Р°Р»Р°'); return; }
+  if(accs.length <= 1){ alert('Нельзя удалить последний счёт — добавьте другой сначала'); return; }
   const used = accUsed(a.id);
   const msg = used
-    ? 'РЈРґР°Р»РёС‚СЊ СЃС‡С‘С‚ В«' + a.name + 'В»?\nР’РјРµСЃС‚Рµ СЃ РЅРёРј СѓРґР°Р»СЏС‚СЃСЏ РІСЃРµ РµРіРѕ РѕРїРµСЂР°С†РёРё. РћС‚РјРµРЅРёС‚СЊ РЅРµР»СЊР·СЏ.'
-    : 'РЈРґР°Р»РёС‚СЊ СЃС‡С‘С‚ В«' + a.name + 'В»?';
+    ? 'Удалить счёт «' + a.name + '»?\nВместе с ним удалятся все его операции. Отменить нельзя.'
+    : 'Удалить счёт «' + a.name + '»?';
   if(!confirm(msg)) return;
   if(used){
-    const changed = confirm('РћСЃС‚Р°РІС€РёРµСЃСЏ РїРµСЂРµРІРѕРґС‹, РіРґРµ СЃС‡С‘С‚ Р±С‹Р» В«РќР° СЃС‡С‘С‚В», РїРµСЂРµР·Р°РїРёСЃР°С‚СЊ РЅР° РґСЂСѓРіРѕР№ СЃС‡С‘С‚?\nРћРљ вЂ” РїРµСЂРµР·Р°РїРёСЃР°С‚СЊ, РћС‚РјРµРЅР° вЂ” СѓРґР°Р»РёС‚СЊ РїРµСЂРµРІРѕРґС‹ С†РµР»РёРєРѕРј');
+    const changed = confirm('Оставшиеся переводы, где счёт был «На счёт», перезаписать на другой счёт?\nОК — перезаписать, Отмена — удалить переводы целиком');
     const other = accs.find(x => x.id !== a.id).id;
     if(changed){
       ops.forEach(o => {
@@ -1779,7 +1779,7 @@ function delAcc(){
 function realAccs(){ return accs.filter(a => !a.isDebt); }
 function debtUsed(id){ return ops.some(o => o.type === 'tr' && (o.acc === id || o.accTo === id)); }
 function addDebt(){
-  const name = prompt('РќР°Р·РІР°РЅРёРµ РґРѕР»РіР° (РЅР°РїСЂРёРјРµСЂ, В«Р”РѕР»Рі РРІР°РЅСѓВ»):');
+  const name = prompt('Название долга (например, «Долг Ивану»):');
   if(!name) return;
   const a = {id: 'a' + Date.now(), name: name.trim(), start: 0, isDebt: true};
   accs.push(a);
@@ -1788,17 +1788,17 @@ function addDebt(){
 }
 function openDebtTransfer(debtId, take){
   const real = realAccs();
-  if(!real.length){ alert('РЎРЅР°С‡Р°Р»Р° СЃРѕР·РґР°Р№С‚Рµ РѕР±С‹С‡РЅС‹Р№ СЃС‡С‘С‚ РЅР° РІРєР»Р°РґРєРµ В«РЎС‡РµС‚Р°В»'); return; }
+  if(!real.length){ alert('Сначала создайте обычный счёт на вкладке «Счета»'); return; }
   openForm();
   setType('tr');
   document.getElementById('fAcc').innerHTML = accOptions(take ? debtId : real[0].id);
   document.getElementById('fAccTo').innerHTML = accOptions(take ? real[0].id : debtId);
-  document.getElementById('fAccLabel').textContent = take ? 'РЎРѕ СЃС‡С‘С‚Р° РґРѕР»РіР°' : 'РЎС‡С‘С‚ СЃРїРёСЃР°РЅРёСЏ';
+  document.getElementById('fAccLabel').textContent = take ? 'Со счёта долга' : 'Счёт списания';
 }
 
-const CAR_CAT = 'РњР°С€РёРЅР°';
-const FUEL_CAT = 'РњР°С€РёРЅР° / Р‘РµРЅР·РёРЅ';
-const CAR_SUBS = ['Р‘РµРЅР·РёРЅ', 'РћР±СЃР»СѓР¶РёРІР°РЅРёРµ', 'РќР°Р»РѕРіРё', 'РЎС‚СЂР°С…РѕРІРєР°', 'РњРѕР№РєР°', 'РЁС‚СЂР°С„'];
+const CAR_CAT = 'Машина';
+const FUEL_CAT = 'Машина / Бензин';
+const CAR_SUBS = ['Бензин', 'Обслуживание', 'Налоги', 'Страховка', 'Мойка', 'Штраф'];
 function ensureCarCat(){
   let ch = false;
   if(!cats.out.includes(CAR_CAT)){ cats.out.push(CAR_CAT); ch = true; }
@@ -1807,10 +1807,10 @@ function ensureCarCat(){
     if(!cats.out.includes(full)){ cats.out.push(full); ch = true; }
   });
 
-  if(cats.out.includes('РњР°С€РёРЅР° / РЁС‚СЂР°С„С‹')){
-    if(!cats.out.includes('РњР°С€РёРЅР° / РЁС‚СЂР°С„')) cats.out.push('РњР°С€РёРЅР° / РЁС‚СЂР°С„');
-    cats.out = cats.out.filter(c => c !== 'РњР°С€РёРЅР° / РЁС‚СЂР°С„С‹');
-    ops.forEach(o => { if(o.cat === 'РњР°С€РёРЅР° / РЁС‚СЂР°С„С‹') o.cat = 'РњР°С€РёРЅР° / РЁС‚СЂР°С„'; });
+  if(cats.out.includes('Машина / Штрафы')){
+    if(!cats.out.includes('Машина / Штраф')) cats.out.push('Машина / Штраф');
+    cats.out = cats.out.filter(c => c !== 'Машина / Штрафы');
+    ops.forEach(o => { if(o.cat === 'Машина / Штрафы') o.cat = 'Машина / Штраф'; });
     ch = true;
   }
   if(ch) save();
@@ -1819,11 +1819,11 @@ function ensureCarCat(){
 function ensureFuelCat(){ ensureCarCat(); }
 function carOps(){
   return ops.filter(o => o.type === 'out' && isPast(o.date) &&
-    (o.cat === CAR_CAT || (o.cat || '').startsWith(CAR_CAT + ' / ') || o.cat === 'РђРІС‚РѕРєСЂРµРґРёС‚'));
+    (o.cat === CAR_CAT || (o.cat || '').startsWith(CAR_CAT + ' / ') || o.cat === 'Автокредит'));
 }
 
 function openCarForm(){
-  if(!accs.length){ alert('РЎРЅР°С‡Р°Р»Р° СЃРѕР·РґР°Р№С‚Рµ СЃС‡С‘С‚ РЅР° РІРєР»Р°РґРєРµ В«РЎС‡РµС‚Р°В»'); return; }
+  if(!accs.length){ alert('Сначала создайте счёт на вкладке «Счета»'); return; }
   ensureCarCat();
   openForm();
   setType('out');
@@ -1833,7 +1833,7 @@ function renderCar(){
   const all = carOps();
   const m = TODAY().slice(0, 7);
   const monthSum = all.filter(o => o.date.startsWith(m)).reduce((s, o) => s + o.amt, 0);
- const creditAccs = accs.filter(a => a.isDebt && (a.name || '').toLowerCase().includes('РєСЂРµРґРёС‚'));
+ const creditAccs = accs.filter(a => a.isDebt && (a.name || '').toLowerCase().includes('кредит'));
 let creditMonth = 0, creditAvg = 0;
 if(creditAccs.length){
   const ids = creditAccs.map(a => a.id);
@@ -1851,7 +1851,7 @@ if(creditAccs.length){
   const avg = mk.length ? Math.round(mk.reduce((s, k) => s + byMonth[k], 0) / mk.length) : 0;
   const byCat = {};
   all.filter(o => o.date.startsWith(m)).forEach(o => {
-    const k = o.cat === 'РђРІС‚РѕРєСЂРµРґРёС‚' ? 'РђРІС‚РѕРєСЂРµРґРёС‚' : ((o.cat || CAR_CAT).split(' / ')[1] || 'РџСЂРѕС‡РµРµ');
+    const k = o.cat === 'Автокредит' ? 'Автокредит' : ((o.cat || CAR_CAT).split(' / ')[1] || 'Прочее');
     byCat[k] = (byCat[k] || 0) + o.amt;
   });
   const rows = Object.entries(byCat)
@@ -1874,85 +1874,85 @@ if(creditAccs.length){
   const servs = [...servLog].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
   document.getElementById('scr-car').innerHTML =
     `<div class="card" style="background:var(--accent-grad)">
-      <h3 style="color:var(--accent)">Р Р°СЃС…РѕРґС‹ РЅР° РјР°С€РёРЅСѓ</h3>
+      <h3 style="color:var(--accent)">Расходы на машину</h3>
       <div class="fcnum" data-anim="car-month" data-val="${monthSum}">${fmt(monthSum)}</div>
-      <div class="fcsub">${mk.length ? 'СЃСЂРµРґРЅРµРµ ' + fmt(avg) + ' РІ РјРµСЃСЏС† В· РІСЃРµРіРѕ ' + fmt(all.reduce((s, o) => s + o.amt, 0)) : 'С‚СЂР°С‚ РїРѕРєР° РЅРµ Р±С‹Р»Рѕ'}${fs.odo ? ' В· РїСЂРѕР±РµРі ' + Math.round(fs.odo).toLocaleString('ru-RU') + ' РєРј' : ''}</div>
-      ${creditAccs.length ? `<div class="fcsub">СЃ СѓС‡С‘С‚РѕРј РєСЂРµРґРёС‚Р°: ${fmt(monthSum + creditMonth)} РІ СЌС‚РѕРј РјРµСЃСЏС†Рµ В· РІ СЃСЂРµРґРЅРµРј ${fmt(avg + creditAvg)} РІ РјРµСЃСЏС†</div>` : ''}
+      <div class="fcsub">${mk.length ? 'среднее ' + fmt(avg) + ' в месяц · всего ' + fmt(all.reduce((s, o) => s + o.amt, 0)) : 'трат пока не было'}${fs.odo ? ' · пробег ' + Math.round(fs.odo).toLocaleString('ru-RU') + ' км' : ''}</div>
+      ${creditAccs.length ? `<div class="fcsub">с учётом кредита: ${fmt(monthSum + creditMonth)} в этом месяце · в среднем ${fmt(avg + creditAvg)} в месяц</div>` : ''}
     </div>` +
     `<div style="display:flex;gap:8px;margin-bottom:12px">
-      <button class="btn" style="margin:0;flex:1;justify-content:center" onclick="openCarForm()">пј‹ РўСЂР°С‚Р°</button>
-      <button class="btn" style="margin:0;flex:1;justify-content:center" onclick="openFuel()">в›Ѕ Р—Р°РїСЂР°РІРєР°</button>
+      <button class="btn" style="margin:0;flex:1;justify-content:center" onclick="openCarForm()">＋ Трата</button>
+      <button class="btn" style="margin:0;flex:1;justify-content:center" onclick="openFuel()">⛽ Заправка</button>
     </div>` +
-    `<div class="card"><h3>РўРѕРїР»РёРІРѕ</h3>` +
+    `<div class="card"><h3>Топливо</h3>` +
     (fs.cons
       ? `<div class="fcnum">${fs.cons.toFixed(1)}</div>
-         <div class="fcsub">Р»/100 РєРј В· С†РµРЅР° РєРёР»РѕРјРµС‚СЂР° ${fmt(fs.perKm)}</div>`
-      : '<div class="hint" style="margin:0">Р”РѕР±Р°РІСЊС‚Рµ РґРІРµ Р·Р°РїСЂР°РІРєРё СЃ РѕРґРѕРјРµС‚СЂРѕРј вЂ” РїРѕСЃС‡РёС‚Р°СЋ СЂР°СЃС…РѕРґ Рё С†РµРЅСѓ РєРёР»РѕРјРµС‚СЂР°. В«пј‹ РўСЂР°С‚Р°В» Р·Р°РїРёСЃС‹РІР°РµС‚ РґРµРЅСЊРіРё, В«в›Ѕ Р—Р°РїСЂР°РІРєР°В» вЂ” Р»РёС‚СЂС‹ Рё РїСЂРѕР±РµРі</div>') +
+         <div class="fcsub">л/100 км · цена километра ${fmt(fs.perKm)}</div>`
+      : '<div class="hint" style="margin:0">Добавьте две заправки с одометром — посчитаю расход и цену километра. «＋ Трата» записывает деньги, «⛽ Заправка» — литры и пробег</div>') +
 fills.slice(0, fuelAllOpen ? fills.length : 3).map(f =>
   `<div class="row" onclick="openFuel(${f.id})">
     <div class="row-main">
-      <div class="row-top"><div>${dayLabel(f.date)}${f.odo ? ' В· ' + Math.round(f.odo).toLocaleString('ru-RU') + ' РєРј' : ''}</div></div>
-      <div class="cat">${String(f.liters).replace('.', ',')} Р» В· ${fmt(f.amt / f.liters)}/Р»${f.full === false ? ' В· РґРѕР»РёРІ' : ''}</div>
+      <div class="row-top"><div>${dayLabel(f.date)}${f.odo ? ' · ' + Math.round(f.odo).toLocaleString('ru-RU') + ' км' : ''}</div></div>
+      <div class="cat">${String(f.liters).replace('.', ',')} л · ${fmt(f.amt / f.liters)}/л${f.full === false ? ' · долив' : ''}</div>
     </div>
-    <div class="amt minus">в€’${fmt(f.amt)}</div>
+    <div class="amt minus">−${fmt(f.amt)}</div>
   </div>`).join('') +
 (fills.length > 3
   ? `<div class="planhead${fuelAllOpen ? ' open' : ''}" onclick="toggleFuelList()">
-      <div>${fuelAllOpen ? 'РЎРІРµСЂРЅСѓС‚СЊ Р·Р°РїСЂР°РІРєРё' : 'в–ј Р•С‰С‘ Р·Р°РїСЂР°РІРєРё В· ' + (fills.length - 3)}</div>
+      <div>${fuelAllOpen ? 'Свернуть заправки' : '▼ Ещё заправки · ' + (fills.length - 3)}</div>
     </div>`
   : '') +
     `</div>` +
-    `<div class="card"><h3>РќР°РїРѕРјРёРЅР°РЅРёСЏ</h3>` +
+    `<div class="card"><h3>Напоминания</h3>` +
     (carRem.length
       ? carRem.map(r => {
           const dd = Math.ceil((new Date(r.date + 'T12:00:00') - new Date()) / 86400000);
           const col = dd < 0 ? 'var(--red)' : (dd <= 14 ? 'var(--yellow)' : 'var(--muted)');
           const when = dd < 0
-            ? `РїСЂРѕСЃСЂРѕС‡РµРЅРѕ РЅР° ${-dd} ${plural(-dd, ['РґРµРЅСЊ', 'РґРЅСЏ', 'РґРЅРµР№'])}`
-            : (dd === 0 ? 'СЃРµРіРѕРґРЅСЏ' : `С‡РµСЂРµР· ${dd} ${plural(dd, ['РґРµРЅСЊ', 'РґРЅСЏ', 'РґРЅРµР№'])}`);
+            ? `просрочено на ${-dd} ${plural(-dd, ['день', 'дня', 'дней'])}`
+            : (dd === 0 ? 'сегодня' : `через ${dd} ${plural(dd, ['день', 'дня', 'дней'])}`);
           return `<div class="pigrow" onclick="openRem('${r.id}')">
             <div class="pigtop"><div>${esc(r.name)}</div><div class="amt" style="font-size:13px;color:${col}">${when}</div></div>
-            <div class="pigsub">${r.date}${r.every > 0 ? ' В· РєР°Р¶РґС‹Рµ ' + r.every + ' РјРµСЃ.' : ''}</div>
+            <div class="pigsub">${r.date}${r.every > 0 ? ' · каждые ' + r.every + ' мес.' : ''}</div>
             <div style="display:flex;gap:8px;margin-top:8px">
-              <button class="btn" style="margin:0;flex:1;justify-content:center;padding:10px;font-size:14px" onclick="event.stopPropagation();remDone('${r.id}')">вњ“ Р’С‹РїРѕР»РЅРµРЅРѕ</button>
+              <button class="btn" style="margin:0;flex:1;justify-content:center;padding:10px;font-size:14px" onclick="event.stopPropagation();remDone('${r.id}')">✓ Выполнено</button>
             </div>
           </div>`;
         }).join('')
-      : '<div class="hint" style="margin:0">РўРћ, СЃС‚СЂР°С…РѕРІРєР°, С€РёРЅС‹ вЂ” РІСЃС‘, С‡С‚Рѕ РІР°Р¶РЅРѕ РЅРµ РїСЂРѕСЃРїР°С‚СЊ</div>') +
-    `<button class="btn" style="margin:10px 0 0" onclick="openRem()">пј‹ РќР°РїРѕРјРёРЅР°РЅРёРµ</button></div>` +
-    `<div class="card"><h3>РСЃС‚РѕСЂРёСЏ РѕР±СЃР»СѓР¶РёРІР°РЅРёСЏ</h3>` +
+      : '<div class="hint" style="margin:0">ТО, страховка, шины — всё, что важно не проспать</div>') +
+    `<button class="btn" style="margin:10px 0 0" onclick="openRem()">＋ Напоминание</button></div>` +
+    `<div class="card"><h3>История обслуживания</h3>` +
     (servs.length
       ? servs.slice(0, servAllOpen ? servs.length : 3).map(s =>
           `<div class="row" onclick="openServ(${s.id})">
             <div class="row-main">
-              <div class="row-top"><div>${dayLabel(s.date)}${s.odo ? ' В· ' + Math.round(s.odo).toLocaleString('ru-RU') + ' РєРј' : ''}</div></div>
-              <div class="cat">${[s.works ? esc(s.works) : '', s.parts ? 'Р·Р°РїС‡Р°СЃС‚Рё: ' + esc(s.parts) : ''].filter(Boolean).join(' В· ') || 'РѕР±СЃР»СѓР¶РёРІР°РЅРёРµ'}</div>
+              <div class="row-top"><div>${dayLabel(s.date)}${s.odo ? ' · ' + Math.round(s.odo).toLocaleString('ru-RU') + ' км' : ''}</div></div>
+              <div class="cat">${[s.works ? esc(s.works) : '', s.parts ? 'запчасти: ' + esc(s.parts) : ''].filter(Boolean).join(' · ') || 'обслуживание'}</div>
             </div>
-            <div class="amt minus">${servTotal(s) > 0 ? 'в€’' + fmt(servTotal(s)) : 'вЂ”'}</div>
+            <div class="amt minus">${servTotal(s) > 0 ? '−' + fmt(servTotal(s)) : '—'}</div>
           </div>`).join('') +
         (servs.length > 3
           ? `<div class="planhead${servAllOpen ? ' open' : ''}" onclick="toggleServList()">
-              <div>${servAllOpen ? 'РЎРІРµСЂРЅСѓС‚СЊ Р·Р°РїРёСЃРё' : 'в–ј Р•С‰С‘ Р·Р°РїРёСЃРё В· ' + (servs.length - 3)}</div>
+              <div>${servAllOpen ? 'Свернуть записи' : '▼ Ещё записи · ' + (servs.length - 3)}</div>
             </div>`
           : '')
-      : '<div class="hint" style="margin:0">РњР°СЃР»Рѕ, С„РёР»СЊС‚СЂС‹, РўРћ вЂ” С‡С‚Рѕ СЃРґРµР»Р°Р»Рё, РїСЂРё РєР°РєРѕРј РїСЂРѕР±РµРіРµ Рё Р·Р° СЃРєРѕР»СЊРєРѕ. Р“Р°Р»РѕС‡РєР° В«РЎРѕР·РґР°С‚СЊ РѕРїРµСЂР°С†РёСЋВ» СЃСЂР°Р·Сѓ Р·Р°РїРёС€РµС‚ С‚СЂР°С‚Сѓ</div>') +
-    `<button class="btn" style="margin:10px 0 0" onclick="openServ()">пј‹ Р—Р°РїРёСЃСЊ</button></div>` +
-    `<div class="card"><h3>РџРѕ РїРѕРґРєР°С‚РµРіРѕСЂРёСЏРј, С‚РµРєСѓС‰РёР№ РјРµСЃСЏС†</h3>` +
+      : '<div class="hint" style="margin:0">Масло, фильтры, ТО — что сделали, при каком пробеге и за сколько. Галочка «Создать операцию» сразу запишет трату</div>') +
+    `<button class="btn" style="margin:10px 0 0" onclick="openServ()">＋ Запись</button></div>` +
+    `<div class="card"><h3>По подкатегориям, текущий месяц</h3>` +
     (total
       ? rows.map(d => `<div class="catline"><div><span class="dot" style="background:${d.color}"></span>${esc(d.label)}</div>
           <div><b>${fmt(d.val)}</b><span class="pct">${Math.round(d.val / total * 100)}%</span></div></div>`).join('')
-      : '<div class="empty">Р’ СЌС‚РѕРј РјРµСЃСЏС†Рµ С‚СЂР°С‚ РЅРµ Р±С‹Р»Рѕ</div>') + `</div>` +
-    `<div class="card"><h3>РџРѕ РјРµСЃСЏС†Р°Рј</h3>` +
-    (last6.length ? monthRows : '<div class="empty">РСЃС‚РѕСЂРёРё РїРѕРєР° РЅРµС‚</div>') + `</div>` +
+      : '<div class="empty">В этом месяце трат не было</div>') + `</div>` +
+    `<div class="card"><h3>По месяцам</h3>` +
+    (last6.length ? monthRows : '<div class="empty">Истории пока нет</div>') + `</div>` +
     (all.length
-      ? `<div class="card"><h3>РџРѕСЃР»РµРґРЅРёРµ С‚СЂР°С‚С‹</h3>` +
+      ? `<div class="card"><h3>Последние траты</h3>` +
         all.slice().sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id).slice(0, 8).map(o =>
           `<div class="row" onclick="openForm(${o.id})">
             <div class="row-main">
               <div class="row-top"><span class="dot" style="background:${catColor(o.cat)}"></span><div>${esc(o.cat)}</div></div>
-              <div class="cat">${dayLabel(o.date)}${o.note ? ' В· ' + esc(o.note) : ''}</div>
+              <div class="cat">${dayLabel(o.date)}${o.note ? ' · ' + esc(o.note) : ''}</div>
             </div>
-            <div class="amt minus">в€’${fmt(o.amt)}</div>
+            <div class="amt minus">−${fmt(o.amt)}</div>
           </div>`).join('') + `</div>`
       : '');
   runNumAnims();
@@ -2013,7 +2013,7 @@ function createFuelOp(data, accId){
   if(!acc) return null;
   const op = {id: Date.now(), type: 'out', amt: data.amt, acc,
     cat: FUEL_CAT, date: data.date,
-    note: 'Р—Р°РїСЂР°РІРєР° ' + String(data.liters).replace('.', ',') + ' Р»'};
+    note: 'Заправка ' + String(data.liters).replace('.', ',') + ' л'};
   ops.push(op);
   return op.id;
 }
@@ -2022,8 +2022,8 @@ function saveFuel(){
   const amt = parseFloat(document.getElementById('fuAmt').value.replace(',', '.'));
   const odoV = parseFloat(document.getElementById('fuOdo').value.replace(',', '.'));
   const date = document.getElementById('fuDate').value || TODAY();
-  if(isNaN(liters) || liters <= 0){ alert('Р’РІРµРґРёС‚Рµ Р»РёС‚СЂС‹'); return; }
-  if(isNaN(amt) || amt <= 0){ alert('Р’РІРµРґРёС‚Рµ СЃСѓРјРјСѓ'); return; }
+  if(isNaN(liters) || liters <= 0){ alert('Введите литры'); return; }
+  if(isNaN(amt) || amt <= 0){ alert('Введите сумму'); return; }
   const data = {date, liters, amt, odo: isNaN(odoV) ? null : odoV, full: document.getElementById('fuFull').checked};
   if(editFuId !== null){
     const i = fuelLog.findIndex(x => x.id === editFuId);
@@ -2041,12 +2041,12 @@ function saveFuel(){
 }
 function delFuel(){
   const f = fuelLog.find(x => x.id === editFuId);
-  if(f && f.opId && confirm('РЈРґР°Р»РёС‚СЊ С‚Р°РєР¶Рµ СЃРІСЏР·Р°РЅРЅСѓСЋ РѕРїРµСЂР°С†РёСЋ РЅР° ' + fmt(f.amt) + '?'))
+  if(f && f.opId && confirm('Удалить также связанную операцию на ' + fmt(f.amt) + '?'))
     ops = ops.filter(o => o.id !== f.opId);
   fuelLog = fuelLog.filter(x => x.id !== editFuId);
   save(); closeFuel(); render(); renderCar();
 }
-/* РќР°РїРѕРјРёРЅР°РЅРёСЏ РїРѕ РјР°С€РёРЅРµ */
+/* Напоминания по машине */
 function shiftMonths(iso, n){
   const d = new Date(iso + 'T12:00:00');
   const day = d.getDate();
@@ -2069,8 +2069,8 @@ function saveRem(){
   const name = document.getElementById('reName').value.trim();
   const date = document.getElementById('reDate').value;
   const every = parseInt(document.getElementById('reEvery').value, 10) || 0;
-  if(!name){ alert('Р’РІРµРґРёС‚Рµ РЅР°Р·РІР°РЅРёРµ'); return; }
-  if(!date){ alert('РЈРєР°Р¶РёС‚Рµ РґР°С‚Сѓ'); return; }
+  if(!name){ alert('Введите название'); return; }
+  if(!date){ alert('Укажите дату'); return; }
   const data = {name, date, every};
   if(editRemId !== null){
     const i = carRem.findIndex(x => x.id === editRemId);
@@ -2088,13 +2088,13 @@ function remDone(id){
   if(r.every > 0){
     r.date = shiftMonths(r.date, r.every);
     save(); renderCar();
-  } else if(confirm('РќР°РїРѕРјРёРЅР°РЅРёРµ РѕРґРЅРѕСЂР°Р·РѕРІРѕРµ. РЈРґР°Р»РёС‚СЊ РµРіРѕ?')){
+  } else if(confirm('Напоминание одноразовое. Удалить его?')){
     carRem = carRem.filter(x => x.id !== id);
     save(); renderCar();
   }
 }
 
-/* РСЃС‚РѕСЂРёСЏ РѕР±СЃР»СѓР¶РёРІР°РЅРёСЏ */
+/* История обслуживания */
 let editSvId = null;
 let servAllOpen = false;
 function toggleServList(){
@@ -2103,9 +2103,9 @@ function toggleServList(){
 }
 function servTotal(s){ return (s.wCost || 0) + (s.pCost || 0); }
 function servNote(s){
-  let n = 'РћР±СЃР»СѓР¶РёРІР°РЅРёРµ';
+  let n = 'Обслуживание';
   if(s.works) n += ': ' + s.works;
-  if(s.parts) n += (s.works ? ' В· ' : '') + 'Р·Р°РїС‡Р°СЃС‚Рё: ' + s.parts;
+  if(s.parts) n += (s.works ? ' · ' : '') + 'запчасти: ' + s.parts;
   return n;
 }
 function openServ(id){
@@ -2131,7 +2131,7 @@ function createServOp(data, accId){
   const acc = accId || (realAccs()[0] || {}).id;
   if(!acc) return null;
   const op = {id: Date.now(), type: 'out', amt: servTotal(data), acc,
-    cat: CAR_CAT + ' / РћР±СЃР»СѓР¶РёРІР°РЅРёРµ', date: data.date, note: servNote(data)};
+    cat: CAR_CAT + ' / Обслуживание', date: data.date, note: servNote(data)};
   ops.push(op);
   return op.id;
 }
@@ -2144,9 +2144,9 @@ function saveServ(){
   const pV = parseFloat(document.getElementById('svPCost').value.replace(/\s/g, '').replace(',', '.'));
   const wCost = isNaN(wV) ? 0 : wV;
   const pCost = isNaN(pV) ? 0 : pV;
-  if(!works && !parts && wCost <= 0 && pCost <= 0){ alert('Р—Р°РїРѕР»РЅРёС‚Рµ С…РѕС‚СЏ Р±С‹ РѕРґРЅРѕ РїРѕР»Рµ вЂ” СЂР°Р±РѕС‚С‹, Р·Р°РїС‡Р°СЃС‚Рё РёР»Рё СЃСѓРјРјС‹'); return; }
+  if(!works && !parts && wCost <= 0 && pCost <= 0){ alert('Заполните хотя бы одно поле — работы, запчасти или суммы'); return; }
   const wantOp = document.getElementById('svMakeOp').checked;
-  if(wantOp && (wCost + pCost) <= 0){ alert('Р”Р»СЏ СЃРѕР·РґР°РЅРёСЏ РѕРїРµСЂР°С†РёРё СѓРєР°Р¶РёС‚Рµ СЃС‚РѕРёРјРѕСЃС‚СЊ СЂР°Р±РѕС‚ РёР»Рё Р·Р°РїС‡Р°СЃС‚РµР№'); return; }
+  if(wantOp && (wCost + pCost) <= 0){ alert('Для создания операции укажите стоимость работ или запчастей'); return; }
   const data = {date, odo: isNaN(odoV) ? null : odoV, works, parts, wCost, pCost};
   if(editSvId !== null){
     const i = servLog.findIndex(x => x.id === editSvId);
@@ -2159,7 +2159,7 @@ function saveServ(){
         if(linked){ linked.amt = servTotal(data); linked.date = date; linked.acc = acc; linked.note = servNote(data); }
         else opId = createServOp(data, acc);
       } else opId = createServOp(data, acc);
-    } else if(opId && confirm('РЈ Р·Р°РїРёСЃРё РµСЃС‚СЊ СЃРІСЏР·Р°РЅРЅР°СЏ РѕРїРµСЂР°С†РёСЏ РЅР° ' + fmt(servTotal(data)) + '. РЈРґР°Р»РёС‚СЊ РµС‘?'))
+    } else if(opId && confirm('У записи есть связанная операция на ' + fmt(servTotal(data)) + '. Удалить её?'))
       ops = ops.filter(o => o.id !== opId);
     servLog[i] = {id: editSvId, opId, ...data};
   } else {
@@ -2171,7 +2171,7 @@ function saveServ(){
 }
 function delServ(){
   const s = servLog.find(x => x.id === editSvId);
-  if(s && s.opId && confirm('РЈРґР°Р»РёС‚СЊ С‚Р°РєР¶Рµ СЃРІСЏР·Р°РЅРЅСѓСЋ РѕРїРµСЂР°С†РёСЋ РЅР° ' + fmt(servTotal(s)) + '?'))
+  if(s && s.opId && confirm('Удалить также связанную операцию на ' + fmt(servTotal(s)) + '?'))
     ops = ops.filter(o => o.id !== s.opId);
   servLog = servLog.filter(x => x.id !== editSvId);
   save(); closeServ(); render(); renderCar();
@@ -2226,13 +2226,13 @@ function renderCats(){
             <span class="dot" style="background:${catColor(name)};width:16px;height:16px;margin-right:8px"></span>${esc(name)}
           </div><div>
           ${reorderMode
-            ? `<button onclick="moveCat(${i},-1)">в–І</button><button onclick="moveCat(${i},1)">в–ј</button>`
-            : `<button onclick="editCat(${i})">вњЋ</button><button class="x" onclick="delCat(${i})">вњ•</button>`}
+            ? `<button onclick="moveCat(${i},-1)">▲</button><button onclick="moveCat(${i},1)">▼</button>`
+            : `<button onclick="editCat(${i})">✎</button><button class="x" onclick="delCat(${i})">✕</button>`}
         </div></div>`;
       }).join('')
-    : '<div class="empty" style="padding:16px 0">РќРёС‡РµРіРѕ РЅРµ РЅР°Р№РґРµРЅРѕ</div>';
+    : '<div class="empty" style="padding:16px 0">Ничего не найдено</div>';
   const rc = document.getElementById('btnReorderCats');
-  if(rc) rc.textContent = reorderMode ? 'вњ“ Р“РѕС‚РѕРІРѕ' : 'в‡… РР·РјРµРЅРёС‚СЊ РїРѕСЂСЏРґРѕРє';
+  if(rc) rc.textContent = reorderMode ? '✓ Готово' : '⇅ Изменить порядок';
 }
 
 let ceIdx = null, ceColor = null;
@@ -2244,16 +2244,16 @@ function editCat(i){
   const sel = document.getElementById('ceParent');
   const curParent = old.includes(' / ') ? old.split(' / ')[0] : '';
   const hasKids = cats[catType].some(c => c.startsWith(old + ' / '));
-  sel.innerHTML = '<option value="">вЂ” Р±РµР· СЂРѕРґРёС‚РµР»СЏ вЂ”</option>' +
+  sel.innerHTML = '<option value="">— без родителя —</option>' +
     cats[catType]
       .filter(c => !c.includes(' / ') && c !== old)
       .map(c => `<option value="${esc(c)}" ${c === curParent ? 'selected' : ''}>${esc(c)}</option>`).join('');
   sel.disabled = hasKids;
   document.getElementById('ceParentHint').textContent = hasKids
-    ? 'РЈ СЌС‚РѕР№ РєР°С‚РµРіРѕСЂРёРё РµСЃС‚СЊ РїРѕРґРєР°С‚РµРіРѕСЂРёРё вЂ” СЃРЅР°С‡Р°Р»Р° РїРµСЂРµРЅРµСЃРёС‚Рµ РёР»Рё СѓРґР°Р»РёС‚Рµ РёС…'
+    ? 'У этой категории есть подкатегории — сначала перенесите или удалите их'
     : (old.includes(' / ')
-      ? 'РЎРјРµРЅРёС‚Рµ СЂРѕРґРёС‚РµР»СЏ РёР»Рё РІС‹Р±РµСЂРёС‚Рµ В«Р±РµР· СЂРѕРґРёС‚РµР»СЏВ», С‡С‚РѕР±С‹ РІС‹РЅРµСЃС‚Рё РєР°С‚РµРіРѕСЂРёСЋ РЅР°РІРµСЂС…'
-      : 'Р’С‹Р±РµСЂРёС‚Рµ СЂРѕРґРёС‚РµР»СЏ, С‡С‚РѕР±С‹ СЃРґРµР»Р°С‚СЊ СЌС‚Сѓ РєР°С‚РµРіРѕСЂРёСЋ РїРѕРґРєР°С‚РµРіРѕСЂРёРµР№');
+      ? 'Смените родителя или выберите «без родителя», чтобы вынести категорию наверх'
+      : 'Выберите родителя, чтобы сделать эту категорию подкатегорией');
   renderPalette();
   document.getElementById('bdCatEdit').classList.add('show');
 }
@@ -2266,11 +2266,11 @@ function pickColor(c){ ceColor = c; renderPalette(); }
 
 function addSubToCat(){
   const old = cats[catType][ceIdx];
-  if(old.includes(' / ')){ alert('РџРѕРґРєР°С‚РµРіРѕСЂРёРё РґРѕР±Р°РІР»СЏСЋС‚СЃСЏ Рє РєР°С‚РµРіРѕСЂРёСЏРј РІРµСЂС…РЅРµРіРѕ СѓСЂРѕРІРЅСЏ'); return; }
-  const name = prompt('РќР°Р·РІР°РЅРёРµ РїРѕРґРєР°С‚РµРіРѕСЂРёРё РґР»СЏ В«' + old + 'В»:');
+  if(old.includes(' / ')){ alert('Подкатегории добавляются к категориям верхнего уровня'); return; }
+  const name = prompt('Название подкатегории для «' + old + '»:');
   if(!name) return;
   const nn = old + ' / ' + name.trim().replace(/\s*\/\s*/, ' / ');
-  if(cats[catType].includes(nn)){ alert('РўР°РєР°СЏ РєР°С‚РµРіРѕСЂРёСЏ СѓР¶Рµ РµСЃС‚СЊ'); return; }
+  if(cats[catType].includes(nn)){ alert('Такая категория уже есть'); return; }
   cats[catType].push(nn);
   save(); closeCatEdit(); renderCats();
 }
@@ -2278,14 +2278,14 @@ function addSubToCat(){
 function saveCatEdit(){
   const old = cats[catType][ceIdx];
   let leaf = document.getElementById('ceName').value.trim();
-  if(!leaf){ alert('Р’РІРµРґРёС‚Рµ РЅР°Р·РІР°РЅРёРµ'); return; }
+  if(!leaf){ alert('Введите название'); return; }
   leaf = leaf.replace(/\s*\/\s*/g, ' / ');
   if(leaf.includes(' / ')) leaf = leaf.split(' / ').pop();
   const newParent = document.getElementById('ceParent').value || null;
   const hasKids = cats[catType].some(c => c.startsWith(old + ' / '));
-  if(newParent && hasKids){ alert('РљР°С‚РµРіРѕСЂРёСЏ СЃ РїРѕРґРєР°С‚РµРіРѕСЂРёСЏРјРё РЅРµ РјРѕР¶РµС‚ СЃС‚Р°С‚СЊ С‡СѓР¶РѕР№ РїРѕРґРєР°С‚РµРіРѕСЂРёРµР№'); return; }
+  if(newParent && hasKids){ alert('Категория с подкатегориями не может стать чужой подкатегорией'); return; }
   const nn = newParent ? newParent + ' / ' + leaf : leaf;
-  if(cats[catType].some((c, j) => c === nn && j !== ceIdx)){ alert('РўР°РєР°СЏ РєР°С‚РµРіРѕСЂРёСЏ СѓР¶Рµ РµСЃС‚СЊ'); return; }
+  if(cats[catType].some((c, j) => c === nn && j !== ceIdx)){ alert('Такая категория уже есть'); return; }
   cats[catType][ceIdx] = nn;
   ops.forEach(o => { if(o.type === catType && o.cat === old) o.cat = nn; });
   if(!old.includes(' / ') && nn !== old){
@@ -2303,18 +2303,18 @@ function saveCatEdit(){
 }
 
 function delCat(i){
-  if(cats[catType].length <= 1){ alert('РќРµР»СЊР·СЏ СѓРґР°Р»РёС‚СЊ РїРѕСЃР»РµРґРЅСЋСЋ РєР°С‚РµРіРѕСЂРёСЋ'); return; }
+  if(cats[catType].length <= 1){ alert('Нельзя удалить последнюю категорию'); return; }
   const name = cats[catType][i];
   const kids = name.includes(' / ') ? [] : cats[catType].filter(c => c.startsWith(name + ' / '));
   const all = [name, ...kids];
   const used = ops.filter(o => o.type === catType && all.includes(o.cat)).length;
-  if(used > 0 && !confirm(`Р’ РєР°С‚РµРіРѕСЂРёРё В«${name}В» ${used} РѕРїРµСЂР°С†РёР№ (СЃ РїРѕРґРєР°С‚РµРіРѕСЂРёСЏРјРё). РЈРґР°Р»РёС‚СЊ РёС… Рё РїРµСЂРµРЅРµСЃС‚Рё РѕРїРµСЂР°С†РёРё РІ В«Р”СЂСѓРіРѕРµВ»?`)) return;
+  if(used > 0 && !confirm(`В категории «${name}» ${used} операций (с подкатегориями). Удалить их и перенести операции в «Другое»?`)) return;
   cats[catType] = cats[catType].filter(c => !all.includes(c));
   all.forEach(n => delete catColors[n]);
   let fb;
-  if(cats[catType].includes('Р”СЂСѓРіРѕРµ')) fb = 'Р”СЂСѓРіРѕРµ';
+  if(cats[catType].includes('Другое')) fb = 'Другое';
   else if(cats[catType].length) fb = cats[catType][0];
-  else { fb = 'Р”СЂСѓРіРѕРµ'; cats[catType].push(fb); }
+  else { fb = 'Другое'; cats[catType].push(fb); }
   ops.forEach(o => { if(o.type === catType && all.includes(o.cat)) o.cat = fb; });
   save(); renderCats();
 }
@@ -2323,7 +2323,7 @@ function addCatMng(){
   const inp = document.getElementById('newCat');
   const nn = inp.value.trim().replace(/\s*\/\s*/, ' / ');
   if(!nn) return;
-  if(cats[catType].includes(nn)){ alert('РўР°РєР°СЏ РєР°С‚РµРіРѕСЂРёСЏ СѓР¶Рµ РµСЃС‚СЊ'); return; }
+  if(cats[catType].includes(nn)){ alert('Такая категория уже есть'); return; }
   if(nn.includes(' / ')){
     const parent = nn.split(' / ')[0];
     if(!cats[catType].includes(parent)) cats[catType].push(parent);
@@ -2333,7 +2333,7 @@ function addCatMng(){
   save(); renderCats();
 }
 
-/* РћС‚С‡С‘С‚С‹ */
+/* Отчёты */
 const COLORS = [
   '#4c8bf5', '#34c759', '#ff9f0a', '#ff453a', '#bf5af2', '#64d2ff',
   '#ffd60a', '#30d158', '#ac8e68', '#ff6482', '#5e5ce6', '#66d4cf',
@@ -2346,7 +2346,7 @@ function setRepType(t){
   repType = t;
   document.getElementById('rt-out').classList.toggle('on', t === 'out');
   document.getElementById('rt-in').classList.toggle('on', t === 'in');
-  document.getElementById('donutTitle').textContent = 'РЎС‚СЂСѓРєС‚СѓСЂР° ' + (t === 'out' ? 'СЂР°СЃС…РѕРґРѕРІ' : 'РґРѕС…РѕРґРѕРІ');
+  document.getElementById('donutTitle').textContent = 'Структура ' + (t === 'out' ? 'расходов' : 'доходов');
   renderReports();
 }
 function setPeriod(p){
@@ -2375,7 +2375,7 @@ function periodRange(){
   return [f <= to ? f : to, f <= to ? to : f];
 }
 function donutSVG(data, total){
-  if(!total) return '<div class="empty">РќРµС‚ РґР°РЅРЅС‹С… Р·Р° РїРµСЂРёРѕРґ</div>';
+  if(!total) return '<div class="empty">Нет данных за период</div>';
   const R = 70, C = 2 * Math.PI * R;
   let off = 0, svg = `<svg viewBox="0 0 200 200" class="donut"><circle cx="100" cy="100" r="${R}" fill="none" style="stroke:var(--card2)" stroke-width="26"/>`;
   data.forEach(d => {
@@ -2383,7 +2383,7 @@ function donutSVG(data, total){
     svg += `<circle cx="100" cy="100" r="${R}" fill="none" stroke="${d.color}" stroke-width="26" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}" transform="rotate(-90 100 100)"/>`;
     off += len;
   });
-  svg += `<text x="100" y="93" text-anchor="middle" style="fill:var(--muted)" font-size="11">${repType === 'out' ? 'Р Р°СЃС…РѕРґС‹' : 'Р”РѕС…РѕРґС‹'}</text>` +
+  svg += `<text x="100" y="93" text-anchor="middle" style="fill:var(--muted)" font-size="11">${repType === 'out' ? 'Расходы' : 'Доходы'}</text>` +
          `<text x="100" y="115" text-anchor="middle" style="fill:var(--text)" font-size="15" font-weight="600">${fmt(total)}</text></svg>`;
   return svg;
 }
@@ -2452,7 +2452,7 @@ function renderReports(){
   const data = inP.filter(o => o.type === repType);
   const byCat = {};
   data.forEach(o => {
-    const k = (o.cat || 'РџСЂРѕС‡РµРµ').split(' / ')[0];
+    const k = (o.cat || 'Прочее').split(' / ')[0];
     byCat[k] = (byCat[k] || 0) + o.amt;
   });
   const arr = Object.entries(byCat)
@@ -2468,7 +2468,7 @@ function renderReports(){
 }
 
 
-/* РљРѕРїРёР»РєР° */
+/* Копилка */
 function eligiblePigs(incomeAcc){
   return accs.filter(a => a.isPig && !a.isDebt && a.id !== incomeAcc);
 }
@@ -2512,7 +2512,7 @@ function pigRender(){
   animNum('pigAmt', document.getElementById('pigAmtDisp'), amt, fmt, 200);
   const pigs = pendingIn ? eligiblePigs(pendingIn.acc) : [];
   const box = document.getElementById('pigBreak');
-  if(!pigs.length){ box.innerHTML = '<div class="empty">РЎС‡РµС‚РѕРІ РєРѕРїРёР»РєРё РЅРµС‚</div>'; return; }
+  if(!pigs.length){ box.innerHTML = '<div class="empty">Счетов копилки нет</div>'; return; }
   const shares = distShares(amt, pigs);
   box.innerHTML = pigs.map((a, i) =>
     `<div class="catline"><div><span class="dot" style="background:${catColor(a.name)}"></span>${esc(a.name)}</div>
@@ -2526,7 +2526,7 @@ function savePig(){
   if(amt > 0 && pigs.length){
     const shares = distShares(amt, pigs);
     pigs.forEach((a, i) => {
-      if(shares[i] > 0) ops.push({id: Date.now() + i, type: 'tr', amt: shares[i], acc: pendingIn.acc, accTo: a.id, date: pendingIn.date, note: 'Р’ РєРѕРїРёР»РєСѓ'});
+      if(shares[i] > 0) ops.push({id: Date.now() + i, type: 'tr', amt: shares[i], acc: pendingIn.acc, accTo: a.id, date: pendingIn.date, note: 'В копилку'});
     });
     localStorage.setItem('pigPct', pigPctExpr);
     save();
@@ -2534,7 +2534,7 @@ function savePig(){
   closePig();
   render();
 }
-/* Р”РѕР»РіРѕРµ Р·Р°Р¶Р°С‚РёРµ вЊ« */
+/* Долгое зажатие ⌫ */
 function bindHoldDelete(id, fn){
   const btn = document.getElementById(id);
   if(!btn) return;
@@ -2547,14 +2547,14 @@ function bindHoldDelete(id, fn){
   });
   ['pointerup','pointerleave','pointercancel'].forEach(ev => btn.addEventListener(ev, stop));
 }
-/* РРјРїРѕСЂС‚ CSV РёР· Qalta */
-const QMAP = {};          // РїСѓСЃС‚Рѕ: РєР°С‚РµРіРѕСЂРёРё РёРґСѓС‚ 1:1, РєР°Рє РІ РљР°Р»С‚Рµ
-const CSV_UTC_DATES = false; // false вЂ” РїРµСЂРµСЃС‡РёС‚С‹РІР°С‚СЊ РґР°С‚С‹ РІ РјРµСЃС‚РЅРѕРµ РІСЂРµРјСЏ СѓСЃС‚СЂРѕР№СЃС‚РІР°
+/* Импорт CSV из Qalta */
+const QMAP = {};          // пусто: категории идут 1:1, как в Калте
+const CSV_UTC_DATES = false; // false — пересчитывать даты в местное время устройства
 const csvNorm = x => Math.round(x * 100) / 100;
 let csvRows = null, csvSkip = [], csvPlans = [], csvNewCats = [], opIdSeq = Date.now();
 
-/* РЈС‡РёС‚С‹РІР°РµРјР°СЏ РѕРїРµСЂР°С†РёСЏ: РЅРµ С‡РµСЂРЅРѕРІРёРє, РЅРµ Р¶РґС‘С‚ РїРѕРґС‚РІРµСЂР¶РґРµРЅРёСЏ, РґР°С‚Р° РЅР°СЃС‚СѓРїРёР»Р°.
-   Р’ С‚РµРєСѓС‰РµР№ РІРµСЂСЃРёРё (Р±РµР· РїРѕР»РµР№ draft/todo) СЌС‚Рѕ РїСЂРѕСЃС‚Рѕ В«РґР°С‚Р° СѓР¶Рµ РїСЂРѕС€Р»Р°В». */
+/* Учитываемая операция: не черновик, не ждёт подтверждения, дата наступила.
+   В текущей версии (без полей draft/todo) это просто «дата уже прошла». */
 const cntOk = o => o.draft !== true && o.todo !== true && isPast(o.date);
 
 function parseCsvAll(text){
@@ -2594,7 +2594,7 @@ function openCsvImport(){
   csvRows = null;
   document.getElementById('bdCsv').classList.add('show');
   document.getElementById('csvGo').style.display = 'none';
-  document.getElementById('csvPreview').innerHTML = '<div class="hint">Р’С‹Р±РµСЂРёС‚Рµ С„Р°Р№Р» .csv вЂ” РїСЂРµРґРїСЂРѕСЃРјРѕС‚СЂ РїРѕСЏРІРёС‚СЃСЏ Р·РґРµСЃСЊ</div>';
+  document.getElementById('csvPreview').innerHTML = '<div class="hint">Выберите файл .csv — предпросмотр появится здесь</div>';
 }
 function closeCsvImport(){ closeSheet('bdCsv'); }
 function csvFilePicked(input){
@@ -2603,29 +2603,29 @@ function csvFilePicked(input){
   const reader = new FileReader();
   reader.onload = () => {
     try{ prepareCsvImport(reader.result); }
-    catch(e){ alert('РќРµ СѓРґР°Р»РѕСЃСЊ СЂР°Р·РѕР±СЂР°С‚СЊ С„Р°Р№Р»: ' + e.message); }
+    catch(e){ alert('Не удалось разобрать файл: ' + e.message); }
     input.value = '';
   };
   reader.readAsText(file);
 }
 function prepareCsvImport(text){
   const rows = parseCsvAll(text);
-  if(rows.length < 2) throw new Error('С„Р°Р№Р» РїСѓСЃС‚ РёР»Рё Р±РµР· РґР°РЅРЅС‹С…');
+  if(rows.length < 2) throw new Error('файл пуст или без данных');
   const H = rows[0].map(h => h.trim());
   const col = n => H.indexOf(n);
   const iId = col('id'), iAcc = col('account name'), iAmt = col('amount'),
         iNote = col('note'), iDate = col('date'), iCat = col('category name'),
         iSub = col('subcategory name'), iTr = col('transfer account');
-  if(iAcc < 0 || iAmt < 0 || iDate < 0) throw new Error('РІ С„Р°Р№Р»Рµ РЅРµС‚ РѕР¶РёРґР°РµРјС‹С… РєРѕР»РѕРЅРѕРє Qalta');
+  if(iAcc < 0 || iAmt < 0 || iDate < 0) throw new Error('в файле нет ожидаемых колонок Qalta');
   const nameOf = id => { const a = accs.find(x => x.id === id); return a ? a.name.trim().toLowerCase() : ''; };
   const have = new Set(ops.map(o => o.qid).filter(Boolean));
-  /* СѓР¶Рµ СѓС‡С‚С‘РЅРЅС‹Рµ СЂСѓС‡РЅС‹Рµ РѕРїРµСЂР°С†РёРё вЂ” РїСЂРѕРїСѓСЃРєР°РµРј СЃРѕРІРїР°РґРµРЅРёСЏ, С‡С‚РѕР±С‹ РЅРµ Р·Р°РґРІРѕРёС‚СЊ */
+  /* уже учтённые ручные операции — пропускаем совпадения, чтобы не задвоить */
   const countedSig = new Set(ops.filter(o => !o.qid && cntOk(o)).map(o => {
     const n = nameOf(o.acc);
     return o.type === 'tr' ? o.date + '|' + n + '|' + nameOf(o.accTo) + '|' + csvNorm(o.amt)
                            : o.date + '|' + n + '|' + o.type + '|' + csvNorm(o.amt);
   }));
-  /* Р·Р°РїР»Р°РЅРёСЂРѕРІР°РЅРЅС‹Рµ (Р±СѓРґСѓС‰Р°СЏ РґР°С‚Р°, РїРѕР·Р¶Рµ вЂ” Рё С‡РµСЂРЅРѕРІРёРєРё) вЂ” РєР°РЅРґРёРґР°С‚ РЅР° РїСЂРѕРІРµРґРµРЅРёРµ РґР°РЅРЅС‹РјРё С„Р°Р№Р»Р° */
+  /* запланированные (будущая дата, позже — и черновики) — кандидат на проведение данными файла */
   const pend = ops.filter(o => !o.qid && !cntOk(o));
   csvRows = []; csvSkip = []; csvPlans = []; csvNewCats = [];
   for(let i = 1; i < rows.length; i++){
@@ -2657,7 +2657,7 @@ function prepareCsvImport(text){
       sub: iSub >= 0 ? (r[iSub] || '').trim() : '',
       trAcc, cat2: null
     };
-    /* СЃРѕРІРїР°РґРµРЅРёРµ СЃ РїР»Р°РЅРѕРј: СЃС‡С‘С‚, С‚РёРї, СЃСѓРјРјР°, РґР°С‚Р° В±2 РґРЅСЏ */
+    /* совпадение с планом: счёт, тип, сумма, дата ±2 дня */
     const nAcc = acc.toLowerCase(), nTr = trAcc.toLowerCase();
     let best = null, bestDiff = 99;
     for(const p of pend){
@@ -2680,7 +2680,7 @@ function prepareCsvImport(text){
     }
     csvRows.push(row);
   }
-  /* РєР°С‚РµРіРѕСЂРёРё, РєРѕС‚РѕСЂС‹С… РЅРµС‚ РІ РџРѕР»СѓС€РєРµ */
+  /* категории, которых нет в Полушке */
   const seen = new Set();
   for(const r of csvRows){
     if(r.type === 'tr') continue;
@@ -2689,7 +2689,7 @@ function prepareCsvImport(text){
     seen.add(fin);
     if(!cats[r.amt < 0 ? 'out' : 'in'].includes(fin)) csvNewCats.push(fin);
   }
-  if(!csvRows.length && !csvPlans.length){ csvRows = null; throw new Error('РІСЃРµ СЃС‚СЂРѕРєРё СѓР¶Рµ РёРјРїРѕСЂС‚РёСЂРѕРІР°РЅС‹ вЂ” РґСѓР±Р»РµР№ РЅРµС‚'); }
+  if(!csvRows.length && !csvPlans.length){ csvRows = null; throw new Error('все строки уже импортированы — дублей нет'); }
   renderCsvPreview();
 }
 function renderCsvPreview(){
@@ -2703,42 +2703,42 @@ function renderCsvPreview(){
   const dates = csvRows.map(r => r.date).sort();
   const go = document.getElementById('csvGo');
   go.style.display = 'block';
-  go.textContent = 'РРјРїРѕСЂС‚РёСЂРѕРІР°С‚СЊ ' + n + ' РѕРїРµСЂР°С†РёР№' +
-    (csvPlans.length ? ' В· РїСЂРѕРІРµСЃС‚Рё РїР»Р°РЅРѕРІ: ' + csvPlans.length : '') +
-    (noCat ? ' В· Р±РµР· РєР°С‚РµРіРѕСЂРёРё: ' + noCat : '');
+  go.textContent = 'Импортировать ' + n + ' операций' +
+    (csvPlans.length ? ' · провести планов: ' + csvPlans.length : '') +
+    (noCat ? ' · без категории: ' + noCat : '');
   let html = `<div class="hint" style="margin:4px 0 8px">
-    ${n} РЅРѕРІС‹С… РѕРїРµСЂР°С†РёР№, РёР· РЅРёС… ${trs} РїРµСЂРµРІРѕРґРѕРІ В· РїРµСЂРёРѕРґ ${dates[0]} вЂ” ${dates[dates.length-1]}<br>
-    РЎС‡РµС‚Р° РІ С„Р°Р№Р»Рµ: ${esc(accNames.join(', '))}
-    ${newAccs.length ? '<br>Р‘СѓРґСѓС‚ СЃРѕР·РґР°РЅС‹ РЅРѕРІС‹Рµ СЃС‡С‘С‚Р°: <b>' + esc(newAccs.join(', ')) + '</b> (РѕСЃС‚Р°С‚РѕРє 0)' : ''}
-    ${csvNewCats.length ? '<br>Р‘СѓРґСѓС‚ СЃРѕР·РґР°РЅС‹ РєР°С‚РµРіРѕСЂРёРё: <b>' + esc(csvNewCats.join(', ')) + '</b>' : ''}
-    ${csvPlans.length ? '<br>вњ“ РЎРѕРІРїР°Р»Рѕ СЃ Р·Р°РїР»Р°РЅРёСЂРѕРІР°РЅРЅС‹РјРё: ' + csvPlans.length + ' вЂ” РїР»Р°РЅС‹ Р±СѓРґСѓС‚ РїСЂРѕРІРµРґРµРЅС‹ РґР°РЅРЅС‹РјРё РёР· С„Р°Р№Р»Р°, РЅРёС‡РµРіРѕ РЅРµ СѓРґР°Р»СЏРµС‚СЃСЏ' : ''}
-    ${csvSkip.length ? '<br>РџСЂРѕРїСѓС‰РµРЅС‹ РєР°Рє СЃРѕРІРїР°РІС€РёРµ СЃ РїСЂРѕРІРµРґС‘РЅРЅС‹РјРё РІСЂСѓС‡РЅСѓСЋ: ' + esc(csvSkip.slice(0, 3).join(', ')) + (csvSkip.length > 3 ? ' Рё РµС‰С‘ ' + (csvSkip.length - 3) : '') : ''}
-    ${noCat ? '<br>вљ  РЎС‚СЂРѕРє Р±РµР· РєР°С‚РµРіРѕСЂРёРё: ' + noCat + ' вЂ” Р¶С‘Р»С‚С‹Рµ, РєР»РёРє РїРѕ СЃС‚СЂРѕРєРµ Р·Р°РґР°С‘С‚ РєР°С‚РµРіРѕСЂРёСЋ (РїРѕ СѓРјРѕР»С‡Р°РЅРёСЋ В«Р”СЂСѓРіРѕРµВ»)' : ''}
+    ${n} новых операций, из них ${trs} переводов · период ${dates[0]} — ${dates[dates.length-1]}<br>
+    Счета в файле: ${esc(accNames.join(', '))}
+    ${newAccs.length ? '<br>Будут созданы новые счёта: <b>' + esc(newAccs.join(', ')) + '</b> (остаток 0)' : ''}
+    ${csvNewCats.length ? '<br>Будут созданы категории: <b>' + esc(csvNewCats.join(', ')) + '</b>' : ''}
+    ${csvPlans.length ? '<br>✓ Совпало с запланированными: ' + csvPlans.length + ' — планы будут проведены данными из файла, ничего не удаляется' : ''}
+    ${csvSkip.length ? '<br>Пропущены как совпавшие с проведёнными вручную: ' + esc(csvSkip.slice(0, 3).join(', ')) + (csvSkip.length > 3 ? ' и ещё ' + (csvSkip.length - 3) : '') : ''}
+    ${noCat ? '<br>⚠ Строк без категории: ' + noCat + ' — жёлтые, клик по строке задаёт категорию (по умолчанию «Другое»)' : ''}
   </div>`;
   html += csvRows.slice(0, 80).map((r, i) => {
     const unc = r.type !== 'tr' && !r.cat && !r.cat2;
-    const catDisp = r.type === 'tr' ? 'в†” ' + r.trAcc : (r.cat2 || csvFinalCat(r.cat, r.sub) || 'вЂ”');
-    const mapped = r.cat && QMAP[r.cat] !== undefined ? ' В· ' + esc(r.cat) + ' в†’' : '';
+    const catDisp = r.type === 'tr' ? '↔ ' + r.trAcc : (r.cat2 || csvFinalCat(r.cat, r.sub) || '—');
+    const mapped = r.cat && QMAP[r.cat] !== undefined ? ' · ' + esc(r.cat) + ' →' : '';
     return `<div class="catrow"${unc ? ' style="background:var(--plan-bg);cursor:pointer" onclick="setCsvCat(' + i + ')"' : ''}>
       <div style="min-width:0">
-        <div style="font-size:13px">${esc(r.acc)}${r.type === 'tr' ? ' в†’ ' + esc(r.trAcc) : ''}</div>
-        <div style="font-size:11px;color:var(--muted)">${r.date}${r.note ? ' В· ' + esc(r.note) : ''}${mapped}</div>
+        <div style="font-size:13px">${esc(r.acc)}${r.type === 'tr' ? ' → ' + esc(r.trAcc) : ''}</div>
+        <div style="font-size:11px;color:var(--muted)">${r.date}${r.note ? ' · ' + esc(r.note) : ''}${mapped}</div>
       </div>
       <div style="text-align:right">
-        <b style="font-size:13px">${r.amt > 0 ? '+' : 'в€’'}${fmt(Math.abs(r.amt))}</b>
+        <b style="font-size:13px">${r.amt > 0 ? '+' : '−'}${fmt(Math.abs(r.amt))}</b>
         <div style="font-size:11px;color:var(--muted)">${esc(catDisp)}</div>
       </div>
     </div>`;
   }).join('');
-  if(n > 80) html += '<div class="hint">вЂ¦РїРѕРєР°Р·Р°РЅС‹ РїРµСЂРІС‹Рµ 80 СЃС‚СЂРѕРє, РёРјРїРѕСЂС‚РёСЂСѓСЋС‚СЃСЏ РІСЃРµ ' + n + '</div>';
+  if(n > 80) html += '<div class="hint">…показаны первые 80 строк, импортируются все ' + n + '</div>';
   box.innerHTML = html;
 }
 function setCsvCat(i){
   const r = csvRows[i];
   if(!r) return;
-  const v = prompt('РљР°С‚РµРіРѕСЂРёСЏ РґР»СЏ В«' + (r.note || 'Р±РµР· РЅР°Р·РІР°РЅРёСЏ') + 'В»\nРџРѕРґРєР°С‚РµРіРѕСЂРёСЏ вЂ” С‡РµСЂРµР· В« / В», РЅР°РїСЂРёРјРµСЂ: Р—РґРѕСЂРѕРІСЊРµ / Р“РёРіРёРµРЅР°', r.cat2 || 'Р”СЂСѓРіРѕРµ');
+  const v = prompt('Категория для «' + (r.note || 'без названия') + '»\nПодкатегория — через « / », например: Здоровье / Гигиена', r.cat2 || 'Другое');
   if(v === null) return;
-  r.cat2 = v.trim() || 'Р”СЂСѓРіРѕРµ';
+  r.cat2 = v.trim() || 'Другое';
   renderCsvPreview();
 }
 function doCsvImport(){
@@ -2765,13 +2765,13 @@ function doCsvImport(){
         : {id: opIdSeq++, qid: r.qid, type: 'tr', amt: r.amt, acc: to, accTo: acc, date: r.date, note: r.note || ''});
     } else {
       const key = r.amt < 0 ? 'out' : 'in';
-      const cat = r.cat2 || csvFinalCat(r.cat, r.sub) || 'Р”СЂСѓРіРѕРµ';
+      const cat = r.cat2 || csvFinalCat(r.cat, r.sub) || 'Другое';
       ensureCat(key, cat);
       ops.push({id: opIdSeq++, qid: r.qid, type: key, amt: Math.abs(r.amt), acc, cat, date: r.date, note: r.note || ''});
     }
     added++;
   });
-  /* РїСЂРѕРІРµРґРµРЅРёРµ Р·Р°РїР»Р°РЅРёСЂРѕРІР°РЅРЅС‹С… РґР°РЅРЅС‹РјРё РёР· С„Р°Р№Р»Р° */
+  /* проведение запланированных данными из файла */
   let posted = 0;
   csvPlans.forEach(m => {
     const p = ops.find(o => o.id === m.draftId);
@@ -2787,11 +2787,11 @@ function doCsvImport(){
   closeCsvImport();
   csvRows = null; csvPlans = []; csvSkip = []; csvNewCats = [];
   render();
-  alert('РРјРїРѕСЂС‚РёСЂРѕРІР°РЅРѕ: ' + added + ' РѕРїРµСЂР°С†РёР№' +
-    (posted ? ', Р·Р°РїР»Р°РЅРёСЂРѕРІР°РЅРЅС‹С… РїСЂРѕРІРµРґРµРЅРѕ: ' + posted : '') +
-    (skipped ? ', РїСЂРѕРїСѓС‰РµРЅРѕ РґСѓР±Р»РµР№: ' + skipped : ''));
+  alert('Импортировано: ' + added + ' операций' +
+    (posted ? ', запланированных проведено: ' + posted : '') +
+    (skipped ? ', пропущено дублей: ' + skipped : ''));
 }
-/* ================= РЎС‡С‘С‚С‡РёРєРё ================= */
+/* ================= Счётчики ================= */
 let editMetId = null, editMetRId = null;
 function metFmt(x){
   return Math.abs(x) >= 1000 ? x.toLocaleString('ru-RU') : String(Math.round(x * 100) / 100).replace('.', ',');
@@ -2810,7 +2810,7 @@ function metStats(m){
 }
 function metLogHtml(m){
   const log = (m.log || []).slice().sort((a, b) => b.d.localeCompare(a.d));
-  if(!log.length) return '<div class="hint">РџРѕРєР°Р·Р°РЅРёР№ РїРѕРєР° РЅРµС‚</div>';
+  if(!log.length) return '<div class="hint">Показаний пока нет</div>';
   const asc = log.slice().reverse();
   const curTar = parseFloat(m.tariff) || 0;
   return log.map((r, i) => {
@@ -2819,11 +2819,11 @@ function metLogHtml(m){
     if(prev && r.v >= prev.v){
       const c = r.v - prev.v;
       const tar = (r.tr != null && r.tr !== '') ? r.tr : curTar;
-      sub = ' + ' + metFmt(c) + ' ' + m.unit + (tar ? ' в‰€ ' + fmt(c * tar) : '');
-      if(tar && tar !== curTar) sub += ' В· РїРѕ ' + String(tar).replace('.', ',') + ' в‚Ѕ';
+      sub = ' + ' + metFmt(c) + ' ' + m.unit + (tar ? ' ≈ ' + fmt(c * tar) : '');
+      if(tar && tar !== curTar) sub += ' · по ' + String(tar).replace('.', ',') + ' ₽';
     }
     return `<div class="catrow" onclick="openMetR(${r.id})">
-      <div>${dayLabel(r.d)}${r.t != null && r.t !== '' ? ' В· ' + String(r.t).replace('.', ',') + 'В°' : ''}${r.p != null && r.p !== '' ? ' В· ' + String(r.p).replace('.', ',') + ' РјРј' : ''}</div>
+      <div>${dayLabel(r.d)}${r.t != null && r.t !== '' ? ' · ' + String(r.t).replace('.', ',') + '°' : ''}${r.p != null && r.p !== '' ? ' · ' + String(r.p).replace('.', ',') + ' мм' : ''}</div>
       <div style="text-align:right"><b>${metFmt(r.v)}</b>${sub ? '<div class="cat" style="margin:0">' + esc(sub) + '</div>' : ''}</div>
     </div>`;
   }).join('');
@@ -2832,28 +2832,28 @@ function renderMeters(){
   const box = document.getElementById('metBox');
   if(!box) return;
   if(!meters.length){
-    box.innerHTML = `<div class="card"><h3>РЎС‡С‘С‚С‡РёРєРё</h3>
-      <div class="hint" style="margin:0">Р“Р°Р·, РІРѕРґР°, СЌР»РµРєС‚СЂРёС‡РµСЃС‚РІРѕ вЂ” СЃРЅРёРјР°Р№С‚Рµ РїРѕРєР°Р·Р°РЅРёСЏ, РџРѕР»СѓС€РєР° СЃС‡РёС‚Р°РµС‚ СЂР°СЃС…РѕРґ Рё РґРµРЅСЊРіРё Р·Р° РїРµСЂРёРѕРґ</div>
-      <button class="btn" style="margin:10px 0 0" onclick="openMet()">пј‹ РЎС‡С‘С‚С‡РёРє</button></div>`;
+    box.innerHTML = `<div class="card"><h3>Счётчики</h3>
+      <div class="hint" style="margin:0">Газ, вода, электричество — снимайте показания, Полушка считает расход и деньги за период</div>
+      <button class="btn" style="margin:10px 0 0" onclick="openMet()">＋ Счётчик</button></div>`;
     return;
   }
-  box.innerHTML = `<div class="card"><h3>РЎС‡С‘С‚С‡РёРєРё</h3>` +
+  box.innerHTML = `<div class="card"><h3>Счётчики</h3>` +
     meters.map(m => {
       const st = metStats(m);
       return `<div class="row" onclick="openMet('${m.id}')">
         <div class="row-main">
           <div class="row-top"><div>${esc(m.name)}</div></div>
-          <div class="cat">${st.last !== null ? metFmt(st.last) + ' ' + esc(m.unit) + ' РЅР° ' + dayLabel(st.lastD) : 'РїРѕРєР°Р·Р°РЅРёР№ РЅРµС‚'}</div>
+          <div class="cat">${st.last !== null ? metFmt(st.last) + ' ' + esc(m.unit) + ' на ' + dayLabel(st.lastD) : 'показаний нет'}</div>
         </div>
-        <div class="amt">${st.cost > 0 ? '~' + fmt(st.cost) : 'вЂ”'}</div>
+        <div class="amt">${st.cost > 0 ? '~' + fmt(st.cost) : '—'}</div>
       </div>`;
     }).join('') +
-    `<button class="btn" style="margin:10px 0 0" onclick="openMet()">пј‹ РЎС‡С‘С‚С‡РёРє</button></div>`;
+    `<button class="btn" style="margin:10px 0 0" onclick="openMet()">＋ Счётчик</button></div>`;
 }
 function openMet(id){
   editMetId = (id === undefined) ? null : id;
   const m = editMetId !== null ? meters.find(x => x.id === editMetId) : null;
-  document.getElementById('mTitle').textContent = m ? 'РЎС‡С‘С‚С‡РёРє: ' + m.name : 'РќРѕРІС‹Р№ СЃС‡С‘С‚С‡РёРє';
+  document.getElementById('mTitle').textContent = m ? 'Счётчик: ' + m.name : 'Новый счётчик';
   document.getElementById('mName').value = m ? m.name : '';
   if(m) document.getElementById('mUnit').value = m.unit;
   document.getElementById('mTariff').value = m && m.tariff ? String(m.tariff).replace('.', ',') : '';
@@ -2865,7 +2865,7 @@ function openMet(id){
 function closeMet(){ closeSheet('bdMet'); editMetId = null; }
 function saveMet(){
   const name = document.getElementById('mName').value.trim();
-  if(!name){ alert('Р’РІРµРґРёС‚Рµ РЅР°Р·РІР°РЅРёРµ'); return; }
+  if(!name){ alert('Введите название'); return; }
   const unit = document.getElementById('mUnit').value;
   const tariff = parseFloat(document.getElementById('mTariff').value.replace(',', '.')) || 0;
   if(editMetId !== null){
@@ -2879,16 +2879,16 @@ function saveMet(){
 function delMet(){
   const m = meters.find(x => x.id === editMetId);
   if(!m) return;
-  if(!confirm('РЈРґР°Р»РёС‚СЊ СЃС‡С‘С‚С‡РёРє В«' + m.name + 'В» Рё РІСЃРµ РµРіРѕ РїРѕРєР°Р·Р°РЅРёСЏ?')) return;
+  if(!confirm('Удалить счётчик «' + m.name + '» и все его показания?')) return;
   meters = meters.filter(x => x.id !== editMetId);
   save(); closeMet(); render();
 }
 function openMetR(id){
   editMetRId = (id === undefined) ? null : id;
-  /* РЅРѕРІС‹Р№ СЃС‡С‘С‚С‡РёРє РµС‰С‘ РЅРµ СЃРѕС…СЂР°РЅС‘РЅ вЂ” СЃРѕС…СЂР°РЅСЏРµРј РµРіРѕ РґРѕ РїРѕРєР°Р·Р°РЅРёСЏ */
+  /* новый счётчик ещё не сохранён — сохраняем его до показания */
   if(editMetId === null){
     const name = document.getElementById('mName').value.trim();
-    if(!name){ alert('РЎРЅР°С‡Р°Р»Р° РІРІРµРґРёС‚Рµ РЅР°Р·РІР°РЅРёРµ СЃС‡С‘С‚С‡РёРєР°'); return; }
+    if(!name){ alert('Сначала введите название счётчика'); return; }
     const unit = document.getElementById('mUnit').value;
     const tariff = parseFloat(document.getElementById('mTariff').value.replace(',', '.')) || 0;
     const nm = {id: 'm' + Date.now(), name, unit, tariff, log: []};
@@ -2899,9 +2899,9 @@ function openMetR(id){
   const m = meters.find(x => x.id === editMetId);
   if(!m) return;
   const r = editMetRId !== null ? (m.log || []).find(x => x.id === editMetRId) : null;
-  document.getElementById('mTitle').textContent = 'РЎС‡С‘С‚С‡РёРє: ' + m.name;
-  document.getElementById('mrTitle').textContent = 'РџРѕРєР°Р·Р°РЅРёРµ: ' + m.name;
-  document.getElementById('mrValLabel').textContent = 'РџРѕРєР°Р·Р°РЅРёРµ, ' + m.unit;
+  document.getElementById('mTitle').textContent = 'Счётчик: ' + m.name;
+  document.getElementById('mrTitle').textContent = 'Показание: ' + m.name;
+  document.getElementById('mrValLabel').textContent = 'Показание, ' + m.unit;
   document.getElementById('mrDate').value = r ? r.d : TODAY();
   document.getElementById('mrVal').value = r ? String(r.v).replace('.', ',') : '';
   document.getElementById('mrTemp').value = r && r.t != null ? String(r.t).replace('.', ',') : '';
@@ -2910,7 +2910,7 @@ function openMetR(id){
     ? (r.tr != null && r.tr !== '' ? String(r.tr).replace('.', ',') : (m.tariff ? String(m.tariff).replace('.', ',') : ''))
     : (m.tariff ? String(m.tariff).replace('.', ',') : '');
   const last = metStats(m).last;
-  document.getElementById('mrHint').textContent = (!r && last !== null) ? 'РџСЂРµРґС‹РґСѓС‰РµРµ: ' + metFmt(last) + ' ' + m.unit : '';
+  document.getElementById('mrHint').textContent = (!r && last !== null) ? 'Предыдущее: ' + metFmt(last) + ' ' + m.unit : '';
   document.getElementById('mrDel').style.display = r ? 'block' : 'none';
   document.getElementById('bdMetR').classList.add('show');
   if(!r){
@@ -2920,7 +2920,7 @@ function openMetR(id){
       if(tI && tI.value === '') tI.value = String(w.t).replace('.', ',');
       if(pI && pI.value === '') pI.value = String(w.p).replace('.', ',');
       const h = document.getElementById('mrHint');
-      if(h && !h.textContent) h.textContent = 'РџРѕРіРѕРґР° РїРѕРґС‚СЏРЅСѓС‚Р° РёР· Open-Meteo';
+      if(h && !h.textContent) h.textContent = 'Погода подтянута из Open-Meteo';
     };
     if(wxCoords()) fetchWeather(fill);
     else wxEnsureCoords(() => { if(wxCoords()) fetchWeather(fill); });
@@ -2931,7 +2931,7 @@ function saveMetR(){
   const m = meters.find(x => x.id === editMetId);
   if(!m) return;
   const val = parseFloat(document.getElementById('mrVal').value.replace(',', '.'));
-  if(isNaN(val)){ alert('Р’РІРµРґРёС‚Рµ РїРѕРєР°Р·Р°РЅРёРµ'); return; }
+  if(isNaN(val)){ alert('Введите показание'); return; }
   const date = document.getElementById('mrDate').value || TODAY();
   const tV = document.getElementById('mrTemp').value.replace(',', '.');
   const pV = document.getElementById('mrPress').value.replace(',', '.');
@@ -2946,9 +2946,9 @@ function saveMetR(){
     if(!m.log) m.log = [];
     const asc = m.log.slice().sort((a, b) => a.d.localeCompare(b.d));
     const lastR = asc.length ? asc[asc.length - 1] : null;
-    if(m.log.some(x => x.d === date) && !confirm('РќР° СЌС‚Сѓ РґР°С‚Сѓ СѓР¶Рµ РµСЃС‚СЊ РїРѕРєР°Р·Р°РЅРёРµ. Р”РѕР±Р°РІРёС‚СЊ РІС‚РѕСЂРѕРµ?')) return;
+    if(m.log.some(x => x.d === date) && !confirm('На эту дату уже есть показание. Добавить второе?')) return;
     if(lastR && date >= lastR.d && val < lastR.v &&
-       !confirm('РџРѕРєР°Р·Р°РЅРёРµ РјРµРЅСЊС€Рµ РїСЂРµРґС‹РґСѓС‰РµРіРѕ (' + metFmt(lastR.v) + '). РўРѕС‡РЅРѕ С‚Р°Рє?')) return;
+       !confirm('Показание меньше предыдущего (' + metFmt(lastR.v) + '). Точно так?')) return;
     m.log.push({id: Date.now(), d: date, v: val, t, p, tr});
   }
   save(); closeMetR(); render(); openMet(editMetId);
@@ -2956,11 +2956,11 @@ function saveMetR(){
 function delMetR(){
   const m = meters.find(x => x.id === editMetId);
   if(!m) return;
-  if(!confirm('РЈРґР°Р»РёС‚СЊ СЌС‚Рѕ РїРѕРєР°Р·Р°РЅРёРµ?')) return;
+  if(!confirm('Удалить это показание?')) return;
   m.log = (m.log || []).filter(x => x.id !== editMetRId);
   save(); closeMetR(); render(); openMet(editMetId);
 }
-/* ===== Р Р°СЃС…РѕРґ Рё РїРѕРіРѕРґР° (Р°СЂС…РёРІ Open-Meteo) ===== */
+/* ===== Расход и погода (архив Open-Meteo) ===== */
 function wxAddDays(iso, n){
   const d = new Date(iso + 'T12:00:00');
   d.setDate(d.getDate() + n);
@@ -3038,35 +3038,35 @@ function renderMetWx(){
   const lim = wxAddDays(TODAY(), -6);
   if(end > lim) end = lim;
   if(end < start){ box.innerHTML = ''; return; }
-  box.innerHTML = '<div class="hint">РЎС‡РёС‚Р°СЋ СЂР°СЃС…РѕРґ РїРѕ РїРѕРіРѕРґРµвЂ¦</div>';
+  box.innerHTML = '<div class="hint">Считаю расход по погоде…</div>';
   wxFetchArchive(start, end, map => {
     if(!map || !Object.keys(map).length){
-      box.innerHTML = '<div class="hint">РђСЂС…РёРІ РїРѕРіРѕРґС‹ РЅРµРґРѕСЃС‚СѓРїРµРЅ вЂ” РїСЂРѕРІРµСЂСЊС‚Рµ РёРЅС‚РµСЂРЅРµС‚</div>';
+      box.innerHTML = '<div class="hint">Архив погоды недоступен — проверьте интернет</div>';
       return;
     }
     const rows = wxAnalyze(m, map);
     if(!rows.length){
-      box.innerHTML = '<div class="hint">РџРѕ РїРѕРіРѕРґРµ РїРѕРєР° РЅРµС‡РµРіРѕ РїРѕРєР°Р·Р°С‚СЊ</div>';
+      box.innerHTML = '<div class="hint">По погоде пока нечего показать</div>';
       return;
     }
-    let html = '<div class="cat" style="margin-top:6px"><b>Р Р°СЃС…РѕРґ Рё РїРѕРіРѕРґР°</b></div>';
+    let html = '<div class="cat" style="margin-top:6px"><b>Расход и погода</b></div>';
     rows.forEach(r => {
-      html += `<div class="catline"><span>${wxShort(r.d0)}вЂ“${wxShort(r.d1)}</span><b>${metFmt(r.perDay)} ${esc(m.unit)}/СЃСѓС‚ В· ${String(Math.round(r.t * 10) / 10).replace('.', ',')}В°</b></div>`;
+      html += `<div class="catline"><span>${wxShort(r.d0)}–${wxShort(r.d1)}</span><b>${metFmt(r.perDay)} ${esc(m.unit)}/сут · ${String(Math.round(r.t * 10) / 10).replace('.', ',')}°</b></div>`;
     });
     const rg = wxRegress(rows);
     if(rg){
       const per0 = String(Math.round(rg.a * 10) / 10).replace('.', ',');
       const perDeg = String(Math.round(Math.abs(rg.b) * 100) / 100).replace('.', ',');
       const dir = rg.b < 0
-        ? 'РєР°Р¶РґС‹Р№ РіСЂР°РґСѓСЃ С…РѕР»РѕРґР° РґРѕР±Р°РІР»СЏРµС‚ ~' + perDeg
-        : 'РєР°Р¶РґС‹Р№ РіСЂР°РґСѓСЃ С‚РµРїР»Р° СЌРєРѕРЅРѕРјРёС‚ ~' + perDeg;
-      html += `<div class="hint" style="margin-top:6px">РџСЂРё 0В°C вЂ” РѕРєРѕР»Рѕ ${per0} ${esc(m.unit)} РІ СЃСѓС‚РєРё; ${dir} ${esc(m.unit)} РІ СЃСѓС‚РєРё</div>`;
+        ? 'каждый градус холода добавляет ~' + perDeg
+        : 'каждый градус тепла экономит ~' + perDeg;
+      html += `<div class="hint" style="margin-top:6px">При 0°C — около ${per0} ${esc(m.unit)} в сутки; ${dir} ${esc(m.unit)} в сутки</div>`;
     }
     box.innerHTML = html;
   });
 }
 
-/* ===== РЎРІР°Р№Рї-СѓРґР°Р»РµРЅРёРµ РѕРїРµСЂР°С†РёР№ ===== */
+/* ===== Свайп-удаление операций ===== */
 const swState = {el:null, x0:0, y0:0, dx:0, locked:false, done:false, until:0};
 document.addEventListener('touchstart', e => {
   const t = e.target.closest('[onclick^="openForm("]');
@@ -3115,7 +3115,7 @@ document.addEventListener('click', e => {
   if(swState.done && Date.now() < swState.until){ e.stopPropagation(); e.preventDefault(); }
 }, true);
 
-/* ================= Р‘Р°СЂРѕРјРµС‚СЂ (Open-Meteo) ================= */
+/* ================= Барометр (Open-Meteo) ================= */
 const HPA2MM = 0.750062;
 function wxCoords(){
   const lat = parseFloat(localStorage.getItem('wxLat'));
@@ -3156,11 +3156,11 @@ function wxEnsureCoords(cb){
 }
 function askWxCoords(cb){
   const c = wxCoords();
-  const v = prompt('РќРµ СѓРґР°Р»РѕСЃСЊ РѕРїСЂРµРґРµР»РёС‚СЊ РєРѕРѕСЂРґРёРЅР°С‚С‹.\nР’РІРµРґРёС‚Рµ РІСЂСѓС‡РЅСѓСЋ: С€РёСЂРѕС‚Р°, РґРѕР»РіРѕС‚Р° (С‡РµСЂРµР· Р·Р°РїСЏС‚СѓСЋ, СЃ С‚РѕС‡РєР°РјРё).\nРќР°РїСЂРёРјРµСЂ: 53.35, 83.70', c ? c.lat + ', ' + c.lon : '');
+  const v = prompt('Не удалось определить координаты.\nВведите вручную: широта, долгота (через запятую, с точками).\nНапример: 53.35, 83.70', c ? c.lat + ', ' + c.lon : '');
   if(v === null){ if(cb) cb(); return; }
   const parts = v.split(',');
   const lat = parseFloat(parts[0]), lon = parseFloat(parts[1]);
-  if(isNaN(lat) || isNaN(lon)){ alert('РќРµ РїРѕРЅСЏР» РєРѕРѕСЂРґРёРЅР°С‚С‹ вЂ” РїСЂРѕРІРµСЂСЊС‚Рµ С„РѕСЂРјР°С‚'); if(cb) cb(); return; }
+  if(isNaN(lat) || isNaN(lon)){ alert('Не понял координаты — проверьте формат'); if(cb) cb(); return; }
   localStorage.setItem('wxLat', String(lat));
   localStorage.setItem('wxLon', String(lon));
   if(cb) cb();
@@ -3172,23 +3172,23 @@ function renderWx(){
   let inner;
   if(w){
     const mins = Math.round((Date.now() - w.ts) / 60000);
-    const age = mins < 60 ? mins + ' РјРёРЅ РЅР°Р·Р°Рґ' : Math.round(mins / 60) + ' С‡ РЅР°Р·Р°Рґ';
-    inner = `<div class="catline"><span>РўРµРјРїРµСЂР°С‚СѓСЂР°</span><b>${String(w.t).replace('.', ',')}В°C</b></div>
-      <div class="catline"><span>Р”Р°РІР»РµРЅРёРµ</span><b>${String(w.p).replace('.', ',')} РјРј СЂС‚. СЃС‚.</b></div>
-      <div class="hint">Open-Meteo В· ${age}</div>`;
+    const age = mins < 60 ? mins + ' мин назад' : Math.round(mins / 60) + ' ч назад';
+    inner = `<div class="catline"><span>Температура</span><b>${String(w.t).replace('.', ',')}°C</b></div>
+      <div class="catline"><span>Давление</span><b>${String(w.p).replace('.', ',')} мм рт. ст.</b></div>
+      <div class="hint">Open-Meteo · ${age}</div>`;
   } else {
-    inner = `<div class="hint" style="margin:0">РџРѕРіРѕРґР° РµС‰С‘ РЅРµ Р·Р°РїСЂР°С€РёРІР°Р»Р°СЃСЊ</div>`;
+    inner = `<div class="hint" style="margin:0">Погода ещё не запрашивалась</div>`;
   }
-  box.innerHTML = `<div class="card"><h3>Р‘Р°СЂРѕРјРµС‚СЂ</h3>${inner}
-    <button class="btn" style="margin:10px 0 0" onclick="wxRefresh()">в†» РћР±РЅРѕРІРёС‚СЊ</button></div>`;
+  box.innerHTML = `<div class="card"><h3>Барометр</h3>${inner}
+    <button class="btn" style="margin:10px 0 0" onclick="wxRefresh()">↻ Обновить</button></div>`;
 }
 function wxRefresh(){
   wxEnsureCoords(() => fetchWeather(w => {
-    if(!w) alert('РќРµ СѓРґР°Р»РѕСЃСЊ РїРѕР»СѓС‡РёС‚СЊ РїРѕРіРѕРґСѓ вЂ” РїСЂРѕРІРµСЂСЊС‚Рµ РёРЅС‚РµСЂРЅРµС‚');
+    if(!w) alert('Не удалось получить погоду — проверьте интернет');
     renderWx();
   }));
 }
-/* Р РµР·РµСЂРІРЅР°СЏ РєРѕРїРёСЏ */
+/* Резервная копия */
 function makeBackup() {
   const data = {
     app: 'budget', ver: 2, date: ymd(new Date()),
@@ -3203,15 +3203,15 @@ function makeBackup() {
   a.download = 'budget-backup-' + ymd(new Date()) + '.json';
   a.click();
 }
- /* РџРѕР»РЅРѕРµ СЃС‚РёСЂР°РЅРёРµ РґР°РЅРЅС‹С… РџРѕР»СѓС€РєРё */
+ /* Полное стирание данных Полушки */
 function wipeAll(){
-  if(!confirm('РЎС‚РµСЂРµС‚СЊ Р’РЎР• РґР°РЅРЅС‹Рµ?\nРЎС‡РµС‚Р°, РѕРїРµСЂР°С†РёРё, РєР°С‚РµРіРѕСЂРёРё, РєРѕРїРёР»РєРё Рё РїР»Р°РЅС‹ Р±СѓРґСѓС‚ СѓРґР°Р»РµРЅС‹ Р±РµР·РІРѕР·РІСЂР°С‚РЅРѕ.')) return;
-  if(!confirm('Р РµР·РµСЂРІРЅР°СЏ РєРѕРїРёСЏ СЃРєР°С‡Р°РЅР°?\nР•СЃР»Рё РЅРµС‚ вЂ” РЅР°Р¶РјРёС‚Рµ В«РћС‚РјРµРЅР°В», СЃРєР°С‡Р°Р№С‚Рµ Рё РІРѕР·РІСЂР°С‰Р°Р№С‚РµСЃСЊ.')) return;
-    try{ makeBackup(); }catch(e){} // РёРјСЏ С„СѓРЅРєС†РёРё СЂРµР·РµСЂРІРЅРѕР№ РєРѕРїРёРё РёР· РЅР°СЃС‚СЂРѕРµРє вЂ” РµСЃР»Рё РѕРЅР° РЅР°Р·С‹РІР°РµС‚СЃСЏ РёРЅР°С‡Рµ, РїРѕРґСЃС‚Р°РІСЊС‚Рµ РµС‘
-  localStorage.clear();               // С‡РёСЃС‚РёРј С…СЂР°РЅРёР»РёС‰Рµ РїРѕРґС‡РёСЃС‚СѓСЋ
+  if(!confirm('Стереть ВСЕ данные?\nСчета, операции, категории, копилки и планы будут удалены безвозвратно.')) return;
+  if(!confirm('Резервная копия скачана?\nЕсли нет — нажмите «Отмена», скачайте и возвращайтесь.')) return;
+    try{ makeBackup(); }catch(e){} // имя функции резервной копии из настроек — если она называется иначе, подставьте её
+  localStorage.clear();               // чистим хранилище подчистую
   accs = []; ops = [];
   cats = {in: [], out: []};
-  save();                             // СЃРѕС…СЂР°РЅСЏРµРј РїСѓСЃС‚РѕРµ СЃРѕСЃС‚РѕСЏРЅРёРµ, С‡С‚РѕР±С‹ РїСЂРё Р·Р°РіСЂСѓР·РєРµ РЅРµ РїРѕРґРЅСЏР»РёСЃСЊ РґРµРјРѕ-РґР°РЅРЅС‹Рµ
+  save();                             // сохраняем пустое состояние, чтобы при загрузке не поднялись демо-данные
   location.reload();
 }
 function restoreBackup(input) {
@@ -3224,7 +3224,7 @@ function restoreBackup(input) {
       const isFull = data.app === 'budget' && Array.isArray(data.ops) && Array.isArray(data.accs);
       const isSnap = !isFull && typeof data === 'object' && !Array.isArray(data) && Object.keys(data).length > 0;
       if (!isFull && !isSnap) throw new Error('bad');
-      if (!confirm('Р—Р°РјРµРЅРёС‚СЊ РІСЃРµ С‚РµРєСѓС‰РёРµ РґР°РЅРЅС‹Рµ ' + (isFull ? 'РєРѕРїРёРµР№ РѕС‚ ' + data.date : 'Р°РІС‚РѕРјР°С‚РёС‡РµСЃРєРѕР№ РєРѕРїРёРµР№') + '?\nРўРµРєСѓС‰РёРµ Р·Р°РїРёСЃРё Р±СѓРґСѓС‚ СѓРґР°Р»РµРЅС‹.')) return;
+      if (!confirm('Заменить все текущие данные ' + (isFull ? 'копией от ' + data.date : 'автоматической копией') + '?\nТекущие записи будут удалены.')) return;
       if (isFull) {
         ops = data.ops;
         accs = data.accs;
@@ -3235,7 +3235,7 @@ function restoreBackup(input) {
         if (data.meters) meters = data.meters;
         save();
         render();
-        alert('Р“РѕС‚РѕРІРѕ: РґР°РЅРЅС‹Рµ РІРѕСЃСЃС‚Р°РЅРѕРІР»РµРЅС‹ РёР· РєРѕРїРёРё.');
+        alert('Готово: данные восстановлены из копии.');
       } else {
         const toRemove = [];
         for (let j = 0; j < localStorage.length; j++) {
@@ -3247,14 +3247,14 @@ function restoreBackup(input) {
         location.reload();
       }
     } catch (e) {
-      alert('РќРµ СѓРґР°Р»РѕСЃСЊ РїСЂРѕС‡РёС‚Р°С‚СЊ С„Р°Р№Р» вЂ” СЌС‚Рѕ РЅРµ РєРѕРїРёСЏ СЌС‚РѕРіРѕ РїСЂРёР»РѕР¶РµРЅРёСЏ.');
+      alert('Не удалось прочитать файл — это не копия этого приложения.');
     }
     input.value = '';
   };
   reader.readAsText(file);
 }
 
- /* РђРІС‚РѕРјР°С‚РёС‡РµСЃРєР°СЏ СЂРµР·РµСЂРІРЅР°СЏ РєРѕРїРёСЏ: СЃРЅРёРјРѕРє РІСЃРµРіРѕ С…СЂР°РЅРёР»РёС‰Р° */
+ /* Автоматическая резервная копия: снимок всего хранилища */
 const BK_SKIP = ['bkLog', 'bkCfg', 'bkLast'];
 const BK_DAYS = {off:0, day:1, week:7, month:30};
 let bkCfg = {period:'off'};
@@ -3281,12 +3281,12 @@ function renderSnapList(){
     return `<div class="catrow">
       <div>${d.toLocaleDateString('ru-RU', {day:'numeric', month:'short', year:'2-digit'})}, ${d.toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'})}</div>
       <div style="white-space:nowrap">
-        <button style="font-size:15px;padding:3px 8px" onclick="restoreSnapshot(${i})">в†©пёЋ</button>
-        <button style="font-size:15px;padding:3px 8px" onclick="downloadSnapshot(${i})">в¤“</button>
-        <button class="x" style="font-size:15px;padding:3px 8px" onclick="delSnapshot(${i})">вњ•</button>
+        <button style="font-size:15px;padding:3px 8px" onclick="restoreSnapshot(${i})">↩︎</button>
+        <button style="font-size:15px;padding:3px 8px" onclick="downloadSnapshot(${i})">⤓</button>
+        <button class="x" style="font-size:15px;padding:3px 8px" onclick="delSnapshot(${i})">✕</button>
       </div>
     </div>`;
-  }).join('') : '<div class="hint">РљРѕРїРёР№ РїРѕРєР° РЅРµС‚ вЂ” СЃРґРµР»Р°Р№С‚Рµ РІСЂСѓС‡РЅСѓСЋ РёР»Рё РІРєР»СЋС‡РёС‚Рµ Р°РІС‚РѕРєРѕРїРёСЋ</div>';
+  }).join('') : '<div class="hint">Копий пока нет — сделайте вручную или включите автокопию</div>';
 }
 function snapshotStore(){
   const o = {};
@@ -3307,7 +3307,7 @@ function makeSnapshot(){
     localStorage.setItem('bkLast', String(Date.now()));
     return true;
   }catch(e){
-    alert('РќРµ С…РІР°С‚РёР»Рѕ РјРµСЃС‚Р° РІ С…СЂР°РЅРёР»РёС‰Рµ, РєРѕРїРёСЏ РЅРµ СЃРѕС…СЂР°РЅРёР»Р°СЃСЊ. РЎРєР°С‡Р°Р№С‚Рµ РїРѕСЃР»РµРґРЅРёРµ РєРѕРїРёРё С„Р°Р№Р»РѕРј (в¤“) Рё СѓРґР°Р»РёС‚Рµ СЃС‚Р°СЂС‹Рµ.');
+    alert('Не хватило места в хранилище, копия не сохранилась. Скачайте последние копии файлом (⤓) и удалите старые.');
     return false;
   }
 }
@@ -3323,7 +3323,7 @@ function restoreSnapshot(i){
   try{ log = JSON.parse(localStorage.getItem('bkLog') || '[]'); }catch(e){}
   const b = log[i];
   if(!b) return;
-  if(!confirm('Р’РѕСЃСЃС‚Р°РЅРѕРІРёС‚СЊ РґР°РЅРЅС‹Рµ РЅР° РјРѕРјРµРЅС‚ РєРѕРїРёРё? Р’СЃС‘, С‡С‚Рѕ СЃР»СѓС‡РёР»РѕСЃСЊ РїРѕСЃР»Рµ РЅРµС‘, Р±СѓРґРµС‚ Р·Р°РјРµРЅРµРЅРѕ.')) return;
+  if(!confirm('Восстановить данные на момент копии? Всё, что случилось после неё, будет заменено.')) return;
   const toRemove = [];
   for(let j = 0; j < localStorage.length; j++){
     const k = localStorage.key(j);
@@ -3334,7 +3334,7 @@ function restoreSnapshot(i){
   location.reload();
 }
 function delSnapshot(i){
-  if(!confirm('РЈРґР°Р»РёС‚СЊ СЌС‚Сѓ РєРѕРїРёСЋ?')) return;
+  if(!confirm('Удалить эту копию?')) return;
   let log = [];
   try{ log = JSON.parse(localStorage.getItem('bkLog') || '[]'); }catch(e){}
   log.splice(i, 1);
@@ -3360,7 +3360,7 @@ function downloadSnapshot(i){
 document.addEventListener('touchstart', () => {}, {passive: true});
 bindHoldDelete('kpBackBtn', kpBack);
 bindHoldDelete('pigBackBtn', pkBack);
-/* РљРѕРЅС‚РµР№РЅРµСЂ РїСЂРѕРєСЂСѓС‚РєРё: С€Р°РїРєР° Рё СЃС‚СЂР°РЅРёС†С‹ РІРЅСѓС‚СЂСЊ, РЅР°РІРёРіР°С†РёСЏ РѕСЃС‚Р°С‘С‚СЃСЏ РІРЅРёР·Сѓ */
+/* Контейнер прокрутки: шапка и страницы внутрь, навигация остаётся внизу */
 (function(){
   const wrap = document.createElement('div');
   wrap.id = 'appWrap';
@@ -3375,7 +3375,7 @@ ensureCarCat();
   .forEach(i => { i.setAttribute('autocomplete', 'off'); i.setAttribute('autocorrect', 'off'); });
 render();
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
-// РџР»Р°РІР°СЋС‰Р°СЏ РїРѕРґСЃРєР°Р·РєР°: СЌР»РµРјРµРЅС‚ РґРѕР»Р¶РµРЅ РёРјРµС‚СЊ Р°С‚СЂРёР±СѓС‚ data-tip="С‚РµРєСЃС‚"
+// Плавающая подсказка: элемент должен иметь атрибут data-tip="текст"
 (function(){
   var tip=document.createElement('div'); tip.id='tip'; document.body.appendChild(tip);
   var hideT=null;
