@@ -1181,10 +1181,19 @@ function openCarForm(){
   setType('out');
   setCat(CAR_CAT);
 }
+function setCarServ(v){
+  localStorage.setItem('carServMode', v ? '1' : '0');
+  renderCar();
+}
 function renderCar(){
   const all = carOps();
   const m = TODAY().slice(0, 7);
-  const monthSum = all.filter(o => o.date.startsWith(m)).reduce((s, o) => s + o.amt, 0);
+  const useJournal = localStorage.getItem('carServMode') === '1';
+  /* записи журнала без связанной операции: суммы хранятся в самой записи,
+     в операциях их нет — добавляем отдельно, двойного учёта не будет */
+  const svExtra = servLog.filter(s => servTotal(s) > 0 && (!s.opId || !ops.some(o => o.id === s.opId)));
+  let monthSum = all.filter(o => o.date.startsWith(m)).reduce((s, o) => s + o.amt, 0);
+  if(useJournal) svExtra.forEach(s => { if(s.date.startsWith(m)) monthSum += servTotal(s); });
  const creditAccs = accs.filter(a => a.isDebt && (a.name || '').toLowerCase().includes('кредит'));
 let creditMonth = 0, creditAvg = 0;
 if(creditAccs.length){
@@ -1198,6 +1207,7 @@ if(creditAccs.length){
 }
   const byMonth = {};
   all.forEach(o => { const k = o.date.slice(0, 7); byMonth[k] = (byMonth[k] || 0) + o.amt; });
+  if(useJournal) svExtra.forEach(s => { const k = s.date.slice(0, 7); byMonth[k] = (byMonth[k] || 0) + servTotal(s); });
   const mk = Object.keys(byMonth).sort();
   const last6 = mk.slice(-6);
   const avg = mk.length ? Math.round(mk.reduce((s, k) => s + byMonth[k], 0) / mk.length) : 0;
@@ -1206,6 +1216,7 @@ if(creditAccs.length){
     const k = o.cat === 'Автокредит' ? 'Автокредит' : ((o.cat || CAR_CAT).split(' / ')[1] || 'Прочее');
     byCat[k] = (byCat[k] || 0) + o.amt;
   });
+  if(useJournal) svExtra.forEach(s => { if(s.date.startsWith(m)) byCat['Обслуживание'] = (byCat['Обслуживание'] || 0) + servTotal(s); });
   const rows = Object.entries(byCat)
     .map(([label, val]) => ({label, val, color: catColor(CAR_CAT + ' / ' + label)}))
     .sort((a, b) => b.val - a.val);
@@ -1228,8 +1239,9 @@ if(creditAccs.length){
     `<div class="card">
       <h3>Расходы на машину</h3>
       <div class="fcnum" data-anim="car-month" data-val="${monthSum}">${fmt(monthSum)}</div>
-      <div class="fcsub">${mk.length ? 'среднее ' + fmt(avg) + ' в месяц · всего ' + fmt(all.reduce((s, o) => s + o.amt, 0)) : 'трат пока не было'}${fs.odo ? ' · пробег ' + Math.round(fs.odo).toLocaleString('ru-RU') + ' км' : ''}</div>
+      <div class="fcsub">${mk.length ? 'среднее ' + fmt(avg) + ' в месяц · всего ' + fmt(all.reduce((s, o) => s + o.amt, 0) + (useJournal ? svExtra.reduce((s, x) => s + servTotal(x), 0) : 0)) : 'трат пока не было'}${fs.odo ? ' · пробег ' + Math.round(fs.odo).toLocaleString('ru-RU') + ' км' : ''}</div>
       ${creditAccs.length ? `<div class="fcsub">с учётом кредита: ${fmt(monthSum + creditMonth)} в этом месяце · в среднем ${fmt(avg + creditAvg)} в месяц</div>` : ''}
+      ${svExtra.length ? `<div class="seg" style="margin-top:10px"><button class="${useJournal ? '' : 'on'}" onclick="setCarServ(0)">По операциям</button><button class="${useJournal ? 'on' : ''}" onclick="setCarServ(1)">С учётом журнала</button></div>` : ''}
     </div>` +
     `<div style="display:flex;gap:8px;margin-bottom:12px">
       <button class="btn" style="margin:0;flex:1;justify-content:center" onclick="openCarForm()">＋ Трата</button>
