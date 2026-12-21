@@ -1836,12 +1836,10 @@ function renderReports(){
 function eligiblePigs(incomeAcc){
   return accs.filter(a => a.isPig && !a.isDebt && a.id !== incomeAcc);
 }
-let pendingIn = null, pigPctExpr = '', pigSel = {};
+let pendingIn = null, pigPctExpr = '';
 function openPig(inc){
   pendingIn = inc;
   pigPctExpr = localStorage.getItem('pigPct') || '';
-  pigSel = {};
-  eligiblePigs(inc).forEach(a => pigSel[a.id] = true);
   pigRender();
   document.getElementById('bdPig').classList.add('show');
 }
@@ -1871,60 +1869,18 @@ function distShares(total, pigs){
   }
   return shares;
 }
-/* Распределение с галочками: доля счёта без галочки уходит поровну отмеченным */
-function pigShares(amt, pigs){
-  const base = distShares(amt, pigs);
-  const onIdx = pigs.map((a, i) => i).filter(i => pigSel[pigs[i].id]);
-  if(onIdx.length === pigs.length) return base;
-  if(!onIdx.length) return base.map(() => 0);
-  const res = base.slice();
-  let pool = 0;
-  pigs.forEach((a, i) => {
-    if(!pigSel[a.id]){ pool = Math.round((pool + res[i]) * 100) / 100; res[i] = 0; }
-  });
-  const part = Math.floor(pool / onIdx.length * 100) / 100;
-  onIdx.forEach(i => res[i] = Math.round((res[i] + part) * 100) / 100);
-  let rest = Math.round((pool - part * onIdx.length) * 100) / 100;
-  for(const i of onIdx){
-    if(rest <= 0) break;
-    res[i] = Math.round((res[i] + 0.01) * 100) / 100;
-    rest = Math.round((rest - 0.01) * 100) / 100;
-  }
-  return res;
-}
-function pigToggle(id){
-  pigSel[id] = !pigSel[id];
-  pigRender();
-}
 function pigRender(){
   const pct = parseFloat(pigPctExpr.replace(',', '.')) || 0;
   const amt = pendingIn ? Math.round(pendingIn.amt * pct) / 100 : 0;
   document.getElementById('pigPctDisp').textContent = pigPctExpr ? pigPctExpr + '%' : '0%';
+  animNum('pigAmt', document.getElementById('pigAmtDisp'), amt, fmt, 200);
   const pigs = pendingIn ? eligiblePigs(pendingIn.acc) : [];
   const box = document.getElementById('pigBreak');
-  if(!pigs.length){
-    box.innerHTML = '<div class="empty">Счетов копилки нет</div>';
-    animNum('pigAmt', document.getElementById('pigAmtDisp'), 0, fmt, 200);
-    return;
-  }
-  const shares = pigShares(amt, pigs);
-  const total = Math.round(shares.reduce((s, v) => s + v, 0) * 100) / 100;
-  const none = pigs.every(a => !pigSel[a.id]);
-  animNum('pigAmt', document.getElementById('pigAmtDisp'), total, fmt, 200);
-  box.innerHTML = pigs.map((a, i) => {
-    const on = !!pigSel[a.id];
-    return `<div class="catline"${on ? '' : ' style="opacity:.5"'}>
-      <label class="chk" style="margin:0;flex:1;min-width:0"><input type="checkbox" ${on ? 'checked' : ''} onchange="pigToggle('${a.id}')"><span class="dot" style="background:${catColor(a.name)}"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(a.name)}</span></label>
-      <div><b data-anim="pigsh-${a.id}" data-val="${shares[i]}">${fmt(shares[i])}</b></div>
-    </div>`;
-  }).join('') +
-  (none
-    ? '<div class="hint">Отметьте хотя бы один счёт — иначе перевод не будет сделан</div>'
-    : pigs.some(a => !pigSel[a.id])
-      ? '<div class="hint">Доля снятых счётов поровну уходит отмеченным</div>'
-      : '');
-  pigs.forEach((a, i) =>
-    animNum('pigsh-' + a.id, document.getElementById('pigsh-' + a.id), shares[i], fmt, 250));
+  if(!pigs.length){ box.innerHTML = '<div class="empty">Счетов копилки нет</div>'; return; }
+  const shares = distShares(amt, pigs);
+  box.innerHTML = pigs.map((a, i) =>
+    `<div class="catline"><div><span class="dot" style="background:${catColor(a.name)}"></span>${esc(a.name)}</div>
+     <div><b>${fmt(shares[i])}</b></div></div>`).join('');
 }
 function savePig(){
   if(!pendingIn) return;
@@ -1932,7 +1888,7 @@ function savePig(){
   const amt = Math.round(pendingIn.amt * pct) / 100;
   const pigs = eligiblePigs(pendingIn.acc);
   if(amt > 0 && pigs.length){
-    const shares = pigShares(amt, pigs);
+    const shares = distShares(amt, pigs);
     pigs.forEach((a, i) => {
       if(shares[i] > 0) ops.push({id: Date.now() + i, type: 'tr', amt: shares[i], acc: pendingIn.acc, accTo: a.id, date: pendingIn.date, note: 'В копилку'});
     });
@@ -2027,12 +1983,13 @@ function prepareCsvImport(text){
   if(iAcc < 0 || iAmt < 0 || iDate < 0) throw new Error('в файле нет ожидаемых колонок Qalta');
   const nameOf = id => { const a = accs.find(x => x.id === id); return a ? a.name.trim().toLowerCase() : ''; };
   const have = new Set(ops.map(o => o.qid).filter(Boolean));
-  /* уже учтённые ручные операции — пропускаем совпадения, чтобы не задвоить */
-  const countedSig = new Set(ops.filter(o => !o.qid && cntOk(o)).map(o => {
-    const n = nameOf(o.acc);
-    return o.type === 'tr' ? o.date + '|' + n + '|' + nameOf(o.accTo) + '|' + csvNorm(o.amt)
-                           : o.date + '|' + n + '|' + o.type + '|' + csvNorm(o.amt);
-  }));
+  /* уже учтённые ручные операции — пропускаем совпадения, чтобы не задвоить.
+     Суммы сверяем с допуском AMT_TOL: Полушка хранит копейки (доли при переводе
+     в копилку), а в выгрузке Калты те же переводы округлены до рублей —
+     точное сравнение до копейки задваивало такие переводы */
+  const AMT_TOL = 1;
+  const counted = ops.filter(o => !o.qid && cntOk(o));
+  const usedCnt = new Set();
   /* запланированные (будущая дата, позже — и черновики) — кандидат на проведение данными файла */
   const pend = ops.filter(o => !o.qid && !cntOk(o));
   csvRows = []; csvSkip = []; csvPlans = []; csvNewCats = [];
@@ -2050,11 +2007,18 @@ function prepareCsvImport(text){
     const ds = CSV_UTC_DATES ? iso.slice(0, 10) : ymd(d);
     const trAcc = iTr >= 0 ? (r[iTr] || '').trim() : '';
     const type = trAcc ? 'tr' : (amt < 0 ? 'out' : 'in');
-    const key = type === 'tr'
-      ? ds + '|' + acc.toLowerCase() + '|' + trAcc.toLowerCase() + '|' + csvNorm(Math.abs(amt))
-      : ds + '|' + acc.toLowerCase() + '|' + type + '|' + csvNorm(Math.abs(amt));
-    if(countedSig.has(key)){
-      csvSkip.push(((iNote >= 0 && r[iNote]) || acc) + ' ' + fmt(Math.abs(amt)));
+    const nAccL = acc.toLowerCase(), nTrL = trAcc.toLowerCase(), aAbs = Math.abs(amt);
+    const dupIdx = counted.findIndex((o, idx) => {
+      if(usedCnt.has(idx) || o.type !== type || o.date !== ds) return false;
+      const onA = nameOf(o.acc), onT = nameOf(o.accTo);
+      if(type === 'tr'){
+        if(!((onA === nAccL && onT === nTrL) || (onA === nTrL && onT === nAccL))) return false;
+      } else if(onA !== nAccL) return false;
+      return Math.abs(o.amt - aAbs) < AMT_TOL;
+    });
+    if(dupIdx >= 0){
+      usedCnt.add(dupIdx);
+      csvSkip.push(((iNote >= 0 && r[iNote]) || acc) + ' ' + fmt(aAbs));
       continue;
     }
     const row = {
@@ -2070,7 +2034,7 @@ function prepareCsvImport(text){
     let best = null, bestDiff = 99;
     for(const p of pend){
       if(p.type !== type) continue;
-      if(csvNorm(Math.abs(amt)) !== csvNorm(p.amt)) continue;
+      if(Math.abs(Math.abs(amt) - p.amt) >= AMT_TOL) continue;
       const pnA = nameOf(p.acc);
       let ok;
       if(type === 'tr'){
