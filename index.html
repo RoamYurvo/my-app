@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#3c4048">
+<meta name="apple-mobile-web-app-title" content="Полушка">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<title>Полушка</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+    <div class="hrow">
+      <h1>Полушка</h1>
+      <button class="gear" id="gearBtn" onclick="show('set')">⚙</button>
+    </div>
+  </header>
+
+  <div id="scr-ops" class="screen active"></div>
+  <div id="scr-rep" class="screen">
+    <div class="seg" style="margin-bottom:10px">
+      <button id="rt-out" class="on" onclick="setRepType('out')">Расходы</button>
+      <button id="rt-in" onclick="setRepType('in')">Доходы</button>
+    </div>
+    <div class="pseg" id="pseg">
+      <button data-p="week" onclick="setPeriod('week')">Неделя</button>
+      <button data-p="month" class="on" onclick="setPeriod('month')">Месяц</button>
+      <button data-p="year" onclick="setPeriod('year')">Год</button>
+      <button data-p="all" onclick="setPeriod('all')">Всё</button>
+      <button data-p="custom" onclick="setPeriod('custom')">Свой</button>
+    </div>
+    <div class="custom" id="customBox">
+      <input type="date" id="cFrom" onchange="setCustom()">
+      <input type="date" id="cTo" onchange="setCustom()">
+    </div>
+    <div class="rep">
+      <div><span>Доходы</span><b class="plus" id="rIn">0 ₽</b></div>
+      <div><span>Расходы</span><b class="minus" id="rOut">0 ₽</b></div>
+      <div><span>Разница</span><b id="rDiff">0 ₽</b></div>
+    </div>
+    <div class="card"><h3 id="donutTitle">Структура расходов</h3><div id="donutBox"></div><div id="catList"></div></div>
+    <div class="card"><h3>Баланс по дням</h3><div id="barsBox"></div></div>
+  </div>
+  <div id="scr-an" class="screen"></div>
+  <div id="scr-car" class="screen"></div>
+  <div id="scr-acc" class="screen"></div>
+  <div id="scr-set" class="screen"></div>
+
+  <nav>
+    <button id="tab-ops" class="active" onclick="show('ops')"><span class="ic">≡</span>Операции</button>
+    <button id="tab-rep" onclick="show('rep')"><span class="ic">◔</span>Отчёты</button>
+    <button id="tab-an" onclick="show('an')"><span class="ic">◷</span>Аналитика</button>
+    <button id="tab-car" onclick="show('car')"><span class="ic">🚗</span>Машина</button>
+    <button id="tab-acc" onclick="show('acc')"><span class="ic">▤</span>Счета</button>
+  </nav>
+
+
+<button class="fsearch" id="fsearch" onclick="openSearch()" aria-label="Поиск">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="16.8" y1="16.8" x2="21" y2="21"/></svg>
+</button>
+    <button class="fab" id="fab" onclick="openForm()">＋ Операция</button>
+
+  <div class="backdrop" id="bd" onclick="if(event.target===this)closeForm()">
+    <div class="sheet">
+      <h2 id="fTitle">Новая операция</h2>
+      <div class="seg">
+        <button id="seg-out" class="on" onclick="setType('out')">Расход</button>
+        <button id="seg-in" onclick="setType('in')">Доход</button>
+        <button id="seg-tr" onclick="setType('tr')">Перевод</button>
+      </div>
+      <div class="amtdisp"><span class="exprline" id="fAmtExpr"></span><b id="fAmtDisp">0</b></div>
+      <div id="amtHints"></div>
+      <div style="display:flex;gap:8px">
+        <div style="flex:1;min-width:0">
+          <label id="fAccLabel">Счёт</label>
+          <select id="fAcc" onchange="updatePigChk()"></select>
+        </div>
+        <div style="flex:1;min-width:0">
+          <label>Дата</label>
+          <input id="fDate" type="date">
+        </div>
+      </div>
+      <div id="toRow" style="display:none">
+        <label>На счёт</label>
+        <select id="fAccTo"></select>
+      </div>
+      <div id="catRow">
+        <label>Категория</label>
+        <div style="display:flex;gap:8px">
+          <div style="flex:1;position:relative">
+            <input id="fCatSearch" type="text" placeholder="поиск категории" autocomplete="off"
+              onfocus="renderCatDrop('')"
+              oninput="renderCatDrop(this.value)"
+              onblur="setTimeout(closeCatDrop, 180)">
+            <div id="catDrop" style="display:none;position:absolute;left:0;right:0;top:100%;z-index:20;background:var(--card);border-radius:12px;box-shadow:0 8px 20px rgba(0,0,0,.35);max-height:42vh;overflow:auto;margin-top:4px"></div>
+          </div>
+          <button style="width:48px;border-radius:12px;border:none;background:#2a2a3d;color:#fff;font-size:20px" onclick="quickAddCat()">＋</button>
+        </div>
+      </div>
+
+      <label>Заметка</label>
+      <input id="fNote" type="text" placeholder="необязательно">
+      <label class="chk" id="pigChkRow" style="display:none"><input type="checkbox" id="fPig"> Перевести часть в копилку</label>
+      <div class="keypad">
+        <button onclick="kpKey('1')">1</button><button onclick="kpKey('2')">2</button><button onclick="kpKey('3')">3</button><button onclick="kpOp('+')">+</button>
+        <button onclick="kpKey('4')">4</button><button onclick="kpKey('5')">5</button><button onclick="kpKey('6')">6</button><button onclick="kpOp('−')">−</button>
+        <button onclick="kpKey('7')">7</button><button onclick="kpKey('8')">8</button><button onclick="kpKey('9')">9</button><button onclick="kpOp('×')">×</button>
+        <button onclick="kpKey(',')">,</button><button onclick="kpKey('0')">0</button><button id="kpBackBtn">⌫</button><button onclick="kpOp('÷')">÷</button>
+      </div>
+      <button class="save" onclick="saveOp()">Сохранить</button>
+      <button class="close" onclick="closeForm()">Закрыть</button>
+      <button class="del" id="fDel" onclick="delOp()" style="display:none">Удалить операцию</button>
+    </div>
+  </div>
+
+   <div class="backdrop" id="bdSearch" onclick="if(event.target===this)closeSearch()">
+    <div class="sheet">
+      <h2>Поиск операций</h2>
+      <input id="searchInp" type="text" placeholder="категория, заметка, счёт, сумма" oninput="renderSearch()">
+      <div id="searchRes" style="margin-top:10px"></div>
+      <button class="close" onclick="closeSearch()">Закрыть</button>
+    </div>
+  </div>
+  <div class="backdrop" id="bdCats" onclick="if(event.target===this)closeCats()">
+    <div class="sheet">
+      <div class="hrow">
+        <h2 style="margin:0">Категории</h2>
+        <button class="gear" style="width:32px;height:32px;border-radius:16px;font-size:15px" onclick="closeCats()">✕</button>
+      </div>
+      <input id="catSearch" type="text" placeholder="поиск категории" style="margin-top:10px" oninput="renderCats()">
+      <div class="seg" style="margin-top:10px">
+        <button id="ct-out" class="on" onclick="catTab('out')">Расходы</button>
+        <button id="ct-in" onclick="catTab('in')">Доходы</button>
+      </div>
+      <div id="catListMng"></div>
+      <div style="display:flex;gap:8px;margin-top:6px">
+        <input id="newCat" placeholder="Название новой категории">
+        <button class="save" style="width:auto;margin-top:0;padding:12px 18px" onclick="addCatMng()">Добавить</button>
+      </div>
+      <button class="close" id="btnReorderCats" onclick="toggleReorder()">⇅ Изменить порядок</button>
+      <button class="close" onclick="closeCats()">Готово</button>
+    </div>
+  </div>
+  <div class="backdrop" id="bdCatEdit" onclick="if(event.target===this)closeCatEdit()">
+    <div class="sheet">
+      <h2>Категория</h2>
+      <label>Название</label>
+      <input id="ceName" type="text">
+      <label>Цвет</label>
+      <div class="palette" id="cePalette"></div>
+      <label>Родительская категория</label>
+      <select id="ceParent" ></select>
+      <div class="hint" id="ceParentHint"></div>
+      <button class="btn" onclick="addSubToCat()">＋ Добавить подкатегорию</button>
+      <button class="save" onclick="saveCatEdit()">Сохранить</button>
+      <button class="close" onclick="closeCatEdit()">Отмена</button>
+    </div>
+  </div>
+  <div class="backdrop" id="bdAcc" onclick="if(event.target===this)closeAccSheet()">
+    <div class="sheet">
+      <h2 id="aTitle">Счёт</h2>
+      <label>Название</label>
+      <input id="aName" type="text">
+      <label>Фактический остаток</label>
+      <input id="aBal" type="text" inputmode="decimal">
+      <div class="hint" id="aHint"></div>
+      <label class="chk" style="margin-top:14px"><input type="checkbox" id="aPig" onchange="document.getElementById('aPigGoalRow').style.display = this.checked ? 'block' : 'none'; if(this.checked)document.getElementById('aDebt').checked=false"> Это счёт копилки</label>
+      <div id="aPigGoalRow" style="display:none">
+        <label>Цель накопления</label>
+        <input id="aGoal" type="text" inputmode="decimal" placeholder="например, 100000">
+        <label>Дата цели</label>
+        <input id="aDeadline" type="date">
+      </div>
+      <label class="chk" style="margin-top:14px"><input type="checkbox" id="aDebt" onchange="if(this.checked)document.getElementById('aPig').checked=false"> Это долг</label>
+      <button class="save" onclick="saveAccSheet()">Сохранить</button>
+      <button class="close" onclick="closeAccSheet()">Закрыть</button>
+      <button class="del" onclick="delAcc()">Удалить счёт</button>
+    </div>
+  </div>
+
+  <div class="backdrop" id="bdPig" onclick="if(event.target===this)closePig()">
+    <div class="sheet">
+      <h2>В копилку</h2>
+      <div class="amtdisp"><span class="exprline" id="pigPctDisp">0%</span><b id="pigAmtDisp">0 ₽</b></div>
+      <div id="pigBreak"></div>
+      <div class="keypad keypad3">
+        <button onclick="pkKey('1')">1</button><button onclick="pkKey('2')">2</button><button onclick="pkKey('3')">3</button>
+        <button onclick="pkKey('4')">4</button><button onclick="pkKey('5')">5</button><button onclick="pkKey('6')">6</button>
+        <button onclick="pkKey('7')">7</button><button onclick="pkKey('8')">8</button><button onclick="pkKey('9')">9</button>
+        <button onclick="pkKey(',')">,</button><button onclick="pkKey('0')">0</button><button id="pigBackBtn">⌫</button>
+      </div>
+      <button class="save" onclick="savePig()">Перевести</button>
+      <button class="close" onclick="closePig()">Пропустить</button>
+    </div>
+  </div>
+   <div class="backdrop" id="bdMet" onclick="if(event.target===this)closeMet()">
+    <div class="sheet">
+      <h2 id="mTitle">Счётчик</h2>
+      <label>Название</label>
+      <input id="mName" type="text" placeholder="Газ, Электричество, Вода">
+      <label>Единица</label>
+      <select id="mUnit">
+        <option>м³</option><option>кВт·ч</option><option>л</option><option>кг</option><option>шт</option>
+      </select>
+      <label>Тариф, ₽ за единицу</label>
+      <input id="mTariff" type="text" inputmode="decimal" placeholder="например, 7,54">
+      <div id="mWxBox" style="margin-top:12px"></div>
+      <button class="btn" onclick="openMetR()">＋ Показание</button>
+      <button class="save" onclick="saveMet()">Сохранить</button>
+      <button class="close" onclick="closeMet()">Закрыть</button>
+      <button class="del" id="mDel" onclick="delMet()" style="display:none">Удалить счётчик</button>
+      <div id="mLogBox" style="margin-top:12px;max-height:40vh;overflow-y:auto;-webkit-overflow-scrolling:touch;border-top:1px solid var(--card2);padding-top:8px"></div>
+      </div>
+  </div>
+  <div class="backdrop" id="bdMetR" onclick="if(event.target===this)closeMetR()">
+    <div class="sheet">
+      <h2 id="mrTitle">Показание</h2>
+      <label>Дата</label>
+      <input id="mrDate" type="date">
+      <label id="mrValLabel">Показание</label>
+      <input id="mrVal" type="text" inputmode="decimal" placeholder="например, 12345,6">
+      <label>Температура на улице, °C (необязательно)</label>
+      <input id="mrTemp" type="text" inputmode="decimal" placeholder="подтянется из Open-Meteo">
+      <label>Давление, мм рт. ст. (необязательно)</label>
+      <input id="mrPress" type="text" inputmode="decimal" placeholder="подтянется из Open-Meteo">
+      <label>Тариф на эту дату, ₽ за единицу</label>
+      <input id="mrTariff" type="text" inputmode="decimal" placeholder="подставится текущий тариф">
+      <div class="hint" id="mrHint"></div>
+      <button class="save" onclick="saveMetR()">Сохранить</button>
+      <button class="close" onclick="closeMetR()">Закрыть</button>
+      <button class="del" id="mrDel" onclick="delMetR()" style="display:none">Удалить показание</button>
+    </div>
+  </div>
+   <div class="backdrop" id="bdCsv" onclick="if(event.target===this)closeCsvImport()">
+    <div class="sheet">
+      <h2>Импорт из Qalta</h2>
+      <input type="file" id="csvFile" accept=".csv,text/csv" style="display:none" onchange="csvFilePicked(this)">
+      <button class="btn" onclick="document.getElementById('csvFile').click()">Выбрать файл .csv</button>
+      <div id="csvPreview" style="margin-top:6px"></div>
+      <button class="save" id="csvGo" onclick="doCsvImport()" style="display:none">Импортировать</button>
+      <button class="close" onclick="closeCsvImport()">Отмена</button>
+    </div>
+  </div>
+
+  <div class="backdrop" id="bdFuel" onclick="if(event.target===this)closeFuel()">
+    <div class="sheet">
+      <h2>Заправка</h2>
+      <label>Со счёта</label>
+      <select id="fuAcc"></select>
+      <label>Дата</label>
+      <input id="fuDate" type="date">
+      <label>Литры</label>
+      <input id="fuLiters" type="text" inputmode="decimal" placeholder="например, 42,5">
+      <label>Сумма</label>
+      <input id="fuAmt" type="text" inputmode="decimal" placeholder="например, 2450">
+      <label>Одометр, км (необязательно)</label>
+      <input id="fuOdo" type="text" inputmode="decimal" placeholder="например, 128400">
+      <label class="chk"><input type="checkbox" id="fuFull" checked> Заправлен полный бак</label>
+      <button class="save" onclick="saveFuel()">Сохранить</button>
+      <button class="close" onclick="closeFuel()">Закрыть</button>
+      <button class="del" id="fuDel" onclick="delFuel()" style="display:none">Удалить заправку</button>
+    </div>
+  </div>
+
+  <div class="backdrop" id="bdRem" onclick="if(event.target===this)closeRem()">
+    <div class="sheet">
+      <h2>Напоминание</h2>
+      <label>Что</label>
+      <input id="reName" type="text" placeholder="ТО, страховка, шины…">
+      <label>Дата следующего</label>
+      <input id="reDate" type="date">
+      <label>Повтор каждые, месяцев (0 — одноразовое)</label>
+      <input id="reEvery" type="text" inputmode="numeric" placeholder="например, 12">
+      <button class="save" onclick="saveRem()">Сохранить</button>
+      <button class="close" onclick="closeRem()">Закрыть</button>
+      <button class="del" id="reDel" onclick="delRem()" style="display:none">Удалить напоминание</button>
+    </div>
+  </div>
+
+  <div class="backdrop" id="bdServ" onclick="if(event.target===this)closeServ()">
+    <div class="sheet">
+      <h2>Обслуживание</h2>
+      <label>Дата</label>
+      <input id="svDate" type="date">
+      <label>Пробег, км (необязательно)</label>
+      <input id="svOdo" type="text" inputmode="decimal" placeholder="подставлю из последней заправки">
+      <label>Выполненные работы</label>
+      <input id="svWorks" type="text" placeholder="например, замена масла и фильтра">
+      <label>Стоимость работ</label>
+      <input id="svWCost" type="text" inputmode="decimal" placeholder="например, 1500">
+      <label>Запчасти (детали)</label>
+      <input id="svParts" type="text" placeholder="например, масло 5W-30, фильтр">
+      <label>Стоимость запчастей</label>
+      <input id="svPCost" type="text" inputmode="decimal" placeholder="например, 3200">
+      <label class="chk"><input type="checkbox" id="svMakeOp" onchange="document.getElementById('svAccRow').style.display = this.checked ? 'block' : 'none'"> Создать операцию списания</label>
+      <div id="svAccRow" style="display:none">
+        <label>Счёт списания</label>
+        <select id="svAcc"></select>
+      </div>
+      <button class="save" onclick="saveServ()">Сохранить</button>
+      <button class="close" onclick="closeServ()">Закрыть</button>
+      <button class="del" id="svDel" onclick="delServ()" style="display:none">Удалить запись</button>
+    </div>
+  </div>
+
+<script src="polushka.js"></script>
+</body>
+</html>
