@@ -134,12 +134,18 @@ body { margin:0; font-family:'Onest',-apple-system,sans-serif; background:var(--
 .accgrid .row .amt{ text-align:left; font-size:18px; margin-top:6px; }
 .accgrid .reorder{ margin-left:0; margin-top:8px; justify-content:space-between; }
 .backdrop.show { animation: fadeIn .35s ease; }
-.backdrop.show .sheet { animation: slideUp .45s cubic-bezier(.2,.8,.3,1); }
+.backdrop.show .sheet { animation: slideUp .45s cubic-bezier(.2,1.12,.3,1); }
 @keyframes fadeIn { from{opacity:0} to{opacity:1} }
 @keyframes slideUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
  .backdrop.closing { animation: fadeIn .25s ease reverse forwards; }
 .backdrop.closing .sheet { animation: slideDown .3s ease-in forwards; }
 @keyframes slideDown { from{transform:translateY(0)} to{transform:translateY(100%)} }
+@keyframes riseIn { from { opacity:0; transform: translateY(10px) } to { opacity:1; transform:none } }
+@keyframes popIn  { from { opacity:0; transform: scale(.85) } to { opacity:1; transform:none } }
+@keyframes donutIn { from { opacity:0; transform: scale(.55) rotate(-100deg) } to { opacity:1; transform: none } }
+@keyframes barsReveal { from { clip-path: inset(100% 0 0 0) } to { clip-path: inset(0 0 0 0) } }
+@keyframes navBounce { 0%{transform:translateY(0) scale(1)} 35%{transform:translateY(-5px) scale(1.18)} 100%{transform:translateY(0) scale(1)} }
+@keyframes fabIn { from { opacity:0; transform: translateY(22px) scale(.8) } to { opacity:1; transform:none } }
 .planhead{ display:flex; justify-content:space-between; align-items:center; background:var(--card); border-radius:14px; padding:12px 14px; margin-bottom:10px; opacity:.55; transition:opacity .2s ease; }
 .planhead.open{ opacity:1; }
 .planhead .psum{ color:var(--muted); font-size:13px; }
@@ -344,3 +350,75 @@ html.vt-l::view-transition-old(root){animation-name:vt-out-l}
 @keyframes vt-in-l{from{opacity:0;transform:translateX(-48px)}to{opacity:1;transform:none}}
 @keyframes vt-out-l{from{opacity:1;transform:none}to{opacity:0;transform:translateX(48px)}}
 
+
+
+/* ================== Анимационный пакет ================== */
+
+/* Нажатие: лёгкое сжатие у всех кнопок и пунктов */
+.btn, .save, .close, .del, .gear, .seg button, .pseg button, .keypad button,
+.catrow button, .reorder, nav button, .catopt {
+  transition: transform .12s ease, background-color .2s ease, color .2s ease, box-shadow .2s ease;
+}
+.btn:active, .save:active, .close:active, .del:active, .gear:active,
+.seg button:active, .pseg button:active, .keypad button:active, nav button:active { transform: scale(.96); }
+.catopt:active, .catrow button:active, .reorder:active { transform: scale(.97); }
+
+/* Строки операций: мягкое нажатие */
+.row { transition: transform .15s ease; }
+.row:active { transform: scale(.985); }
+
+/* Появление блоков при входе на экран, с каскадной задержкой */
+.screen.active .row, .screen.active .card, .screen.active .dayhead,
+.screen.active .btn, .screen.active .planhead, .screen.active .pigtop,
+.screen.active .rep div, .screen.active .totals div, .screen.active .hintchip {
+  animation: riseIn .38s cubic-bezier(.2,.8,.3,1) backwards;
+}
+.screen.active .dayhead:nth-of-type(1), .screen.active .card:nth-of-type(1) { animation-delay: .03s; }
+.screen.active .card:nth-of-type(2) { animation-delay: .08s; }
+.screen.active .card:nth-of-type(3) { animation-delay: .13s; }
+.screen.active .card:nth-of-type(4) { animation-delay: .18s; }
+.screen.active .row:nth-child(2)  { animation-delay: .02s; }
+.screen.active .row:nth-child(3)  { animation-delay: .045s; }
+.screen.active .row:nth-child(4)  { animation-delay: .07s; }
+.screen.active .row:nth-child(5)  { animation-delay: .095s; }
+.screen.active .row:nth-child(6)  { animation-delay: .12s; }
+.screen.active .row:nth-child(7)  { animation-delay: .145s; }
+.screen.active .row:nth-child(8)  { animation-delay: .17s; }
+.screen.active .row:nth-child(9)  { animation-delay: .195s; }
+.screen.active .row:nth-child(10) { animation-delay: .22s; }
+.screen.active .row:nth-child(n+11) { animation-delay: .24s; }
+
+/* Пончик в отчётах: выкатывается с разворотом */
+.donut { transform-origin: center; animation: donutIn .55s cubic-bezier(.2,.85,.3,1.12) backwards; }
+
+/* Графики: заливаются снизу вверх */
+#barsBox svg, #anAxisBox svg { animation: barsReveal .7s cubic-bezier(.3,.7,.3,1) backwards; }
+
+/* Полосы прогресса копилок: плавный рост */
+.pfill { transition: width .6s cubic-bezier(.2,.8,.2,1); }
+
+/* Иконка вкладки прыгает при выборе */
+nav button .ic { transition: color .2s ease; }
+nav button.active .ic { animation: navBounce .38s cubic-bezier(.3,.9,.3,1); }
+
+/* Кнопка «Операция» и поиск въезжают снизу */
+#fab, #fsearch { animation: fabIn .35s cubic-bezier(.2,.9,.3,1.15) backwards; }
+
+/* Подсказки в форме: поочерёдный pop */
+.hintchip { animation: popIn .25s cubic-bezier(.2,.9,.3,1.15) backwards; }
+#amtHints .hintchip:nth-child(2) { animation-delay: .07s; }
+
+/* Галочки: упругое нажатие */
+.chk input { transition: transform .15s ease; }
+.chk input:active { transform: scale(.82); }
+
+/* Если в системе включено «уменьшить движение» — всё гасим */
+@media (prefers-reduced-motion: reduce) {
+  .backdrop.show, .backdrop.show .sheet, .backdrop.closing, .backdrop.closing .sheet,
+  .screen.active .row, .screen.active .card, .screen.active .dayhead, .screen.active .btn,
+  .screen.active .planhead, .screen.active .pigtop, .screen.active .rep div,
+  .screen.active .totals div, .screen.active .hintchip, .donut, #barsBox svg, #anAxisBox svg,
+  nav button.active .ic, #fab, #fsearch {
+    animation: none !important;
+  }
+}
