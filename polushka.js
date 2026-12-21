@@ -1,3 +1,4 @@
+
 const CATS_DEF = {
   out: ['Продукты','Кафе и рестораны','Транспорт','Жильё','Здоровье','Одежда','Развлечения','Связь','Другое'],
   in:  ['Зарплата','Фриланс','Подарки','Проценты','Продажа','Другое']
@@ -1253,24 +1254,7 @@ fills.slice(0, fuelAllOpen ? fills.length : 3).map(f =>
     </div>`
   : '') +
     `</div>` +
-    `<div class="card"><h3>Напоминания</h3>` +
-    (carRem.length
-      ? carRem.map(r => {
-          const dd = Math.ceil((new Date(r.date + 'T12:00:00') - new Date()) / 86400000);
-          const col = dd < 0 ? 'var(--red)' : (dd <= 14 ? 'var(--yellow)' : 'var(--muted)');
-          const when = dd < 0
-            ? `просрочено на ${-dd} ${plural(-dd, ['день', 'дня', 'дней'])}`
-            : (dd === 0 ? 'сегодня' : `через ${dd} ${plural(dd, ['день', 'дня', 'дней'])}`);
-          return `<div class="pigrow" onclick="openRem('${r.id}')">
-            <div class="pigtop"><div>${esc(r.name)}</div><div class="amt" style="font-size:13px;color:${col}">${when}</div></div>
-            <div class="pigsub">${r.date}${r.every > 0 ? ' · каждые ' + r.every + ' мес.' : ''}</div>
-            <div style="display:flex;gap:8px;margin-top:8px">
-              <button class="btn" style="margin:0;flex:1;justify-content:center;padding:10px;font-size:14px" onclick="event.stopPropagation();remDone('${r.id}')">✓ Выполнено</button>
-            </div>
-          </div>`;
-        }).join('')
-      : '<div class="hint" style="margin:0">ТО, страховка, шины — всё, что важно не проспать</div>') +
-    `<button class="btn" style="margin:10px 0 0" onclick="openRem()">＋ Напоминание</button></div>` +
+
     `<div class="card"><h3>История обслуживания</h3>` +
     (servs.length
       ? servs.slice(0, servAllOpen ? servs.length : 3).map(s =>
@@ -1397,54 +1381,6 @@ function delFuel(){
   fuelLog = fuelLog.filter(x => x.id !== editFuId);
   save(); closeFuel(); render(); renderCar();
 }
-/* Напоминания по машине */
-function shiftMonths(iso, n){
-  const d = new Date(iso + 'T12:00:00');
-  const day = d.getDate();
-  d.setMonth(d.getMonth() + n);
-  if(d.getDate() < day) d.setDate(0);
-  return ymd(d);
-}
-let editRemId = null;
-function openRem(id){
-  editRemId = (id === undefined) ? null : id;
-  const r = editRemId !== null ? carRem.find(x => x.id === editRemId) : null;
-  document.getElementById('reName').value = r ? r.name : '';
-  document.getElementById('reDate').value = r ? r.date : '';
-  document.getElementById('reEvery').value = r && r.every ? String(r.every) : '';
-  document.getElementById('reDel').style.display = r ? 'block' : 'none';
-  document.getElementById('bdRem').classList.add('show');
-}
-function closeRem(){ closeSheet('bdRem'); editRemId = null; }
-function saveRem(){
-  const name = document.getElementById('reName').value.trim();
-  const date = document.getElementById('reDate').value;
-  const every = parseInt(document.getElementById('reEvery').value, 10) || 0;
-  if(!name){ alert('Введите название'); return; }
-  if(!date){ alert('Укажите дату'); return; }
-  const data = {name, date, every};
-  if(editRemId !== null){
-    const i = carRem.findIndex(x => x.id === editRemId);
-    carRem[i] = {id: editRemId, ...data};
-  } else carRem.push({id: Date.now(), ...data});
-  save(); closeRem(); renderCar();
-}
-function delRem(){
-  carRem = carRem.filter(x => x.id !== editRemId);
-  save(); closeRem(); renderCar();
-}
-function remDone(id){
-  const r = carRem.find(x => x.id === id);
-  if(!r) return;
-  if(r.every > 0){
-    r.date = shiftMonths(r.date, r.every);
-    save(); renderCar();
-  } else if(confirm('Напоминание одноразовое. Удалить его?')){
-    carRem = carRem.filter(x => x.id !== id);
-    save(); renderCar();
-  }
-}
-
 /* История обслуживания */
 let editSvId = null;
 let servAllOpen = false;
