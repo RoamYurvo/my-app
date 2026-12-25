@@ -440,8 +440,10 @@ function renderPayday(){
   if(planOk){
     num = fmt(bPlan);
     sub = 'строго по плану к зарплате останется ~' + fmt(bPlan);
-    if(!withOk) hint = 'План сходится, но обычный темп трат его ломает: с тратами ' + withTxt +
-      '. Либо темп ~' + fmt(Math.max(0, (avail + pNet) / days)) + '/день, либо покупки — на дату после зарплаты';
+if(!withOk) hint = 'План сходится, но обычный темп трат его ломает: с тратами ' + withTxt +
+  (days > 0
+    ? '. Либо темп ~' + fmt(Math.max(0, (avail + pNet) / days)) + '/день, либо покупки — на дату после зарплаты'
+    : '. Зарплата сегодня — перенесите покупки на завтра');
   } else {
     num = '−' + fmt(-minB);
     sub = 'строго по плану не хватает ~' + fmt(-minB) + ' · разрыв ' + dayLabel(firstNeg);
@@ -916,8 +918,12 @@ function openForm(id){
   setType(o ? o.type : 'out');
   calcExpr = o ? String(o.amt).replace('.', ',') : '';
   kpRender();
-  const pool = opType === 'tr' ? accs : realAccs();
-  document.getElementById('fAcc').innerHTML = accOptions(o ? o.acc : (pool[0] || accs[0]).id);
+const pool = opType === 'tr' ? accs : realAccs();
+if(opType !== 'tr' && !pool.length){
+  alert('Нет обычных счетов — создайте счёт на вкладке «Счета»');
+  return;
+}
+document.getElementById('fAcc').innerHTML = accOptions(o ? o.acc : pool[0].id);
   document.getElementById('fAccTo').innerHTML = accOptions(o && o.accTo ? o.accTo : (accs[1] ? accs[1].id : accs[0].id));
   setCat(o && o.cat ? o.cat : '');
   document.getElementById('fDate').value = o ? o.date : TODAY();
@@ -942,12 +948,18 @@ function saveOp(){
   if(editId !== null){
     const i = ops.findIndex(x => x.id === editId);
     ops[i] = {id: editId, ...data};
-    const fl = fuelLog.find(x => x.opId === editId);
-    if(fl){
-      fl.amt = amt; fl.date = data.date;
-      if(data.cat !== FUEL_CAT && confirm('Категория больше не топливная. Удалить связанную запись заправки?'))
-        fuelLog = fuelLog.filter(x => x.id !== fl.id);
-    }
+   const fl = fuelLog.find(x => x.opId === editId);
+if(fl){
+  fl.amt = amt; fl.date = data.date;
+  /* литры в операции не хранятся — тянем из заметки «Заправка 42,5 л», если она есть */
+  const m = /Заправка\s+([\d.,]+)\s*л/.exec(data.note || '');
+  if(m){
+    const lit = parseFloat(m[1].replace(',', '.'));
+    if(!isNaN(lit) && lit > 0) fl.liters = lit;
+  }
+  if(data.cat !== FUEL_CAT && confirm('Категория больше не топливная. Удалить связанную запись заправки?'))
+    fuelLog = fuelLog.filter(x => x.id !== fl.id);
+}
   } else {
     fuelLinked = Date.now();
     ops.push({id: fuelLinked, ...data});
@@ -964,9 +976,14 @@ function saveOp(){
   else if(opType === 'out' && data.cat === FUEL_CAT && editId === null) openFuel(null, fuelLinked);
 }
 function delOp(){
-  const fl = fuelLog.find(x => x.opId === editId);
-  if(fl && confirm('Удалить также запись заправки из журнала топлива?'))
+const fl = fuelLog.find(x => x.opId === editId);
+if(fl){
+  if(confirm('Удалить также запись заправки из журнала топлива?')){
     fuelLog = fuelLog.filter(x => x.id !== fl.id);
+  } else {
+    fl.opId = null;   // запись остаётся, но отвязана от удалённой операции
+  }
+}
   const sv = servLog.find(x => x.opId === editId);
   if(sv){
     if(confirm('Удалить также запись об обслуживании из истории?\nОК — удалить запись, Отмена — оставить запись с суммами')){
@@ -2540,6 +2557,7 @@ document.addEventListener('touchend', () => {
     setTimeout(() => {
       editId = +id;
       delOp();
+      editId = null;
     }, 160);
   } else {
     el.style.transition = 'transform .2s ease, background .2s ease';
@@ -2643,8 +2661,7 @@ function makeBackup() {
 function wipeAll(){
   if(!confirm('Стереть ВСЕ данные?\nСчета, операции, категории, копилки и планы будут удалены безвозвратно.')) return;
   if(!confirm('Резервная копия скачана?\nЕсли нет — нажмите «Отмена», скачайте и возвращайтесь.')) return;
-    try{ makeBackup(); }catch(e){} // имя функции резервной копии из настроек — если она называется иначе, подставьте её
-  localStorage.clear();               // чистим хранилище подчистую
+  localStorage.clear();            // чистим хранилище подчистую
   accs = []; ops = [];
   cats = {in: [], out: []};
   save();                             // сохраняем пустое состояние, чтобы при загрузке не поднялись демо-данные
@@ -2657,8 +2674,13 @@ function restoreBackup(input) {
   reader.onload = () => {
     try {
       const data = JSON.parse(reader.result);
-      const isFull = data.app === 'budget' && Array.isArray(data.ops) && Array.isArray(data.accs);
-      const isSnap = !isFull && typeof data === 'object' && !Array.isArray(data) && Object.keys(data).length > 0;
+const isFull = data.app === 'budget' && Array.isArray(data.ops) && Array.isArray(data.accs);
+/* снимок — это объект, где значениями лежат строки (содержимое localStorage),
+   и среди ключей есть хотя бы один из наших: ops, accs, cats, meters и т.п. */
+const KNOWN_KEYS = ['ops','accs','cats','catColors','fuelLog','carRem','servLog','meters','wxLast','bkCfg'];
+const isSnap = !isFull && data && typeof data === 'object' && !Array.isArray(data) &&
+  KNOWN_KEYS.some(k => k in data) &&
+  Object.values(data).every(v => typeof v === 'string');
       if (!isFull && !isSnap) throw new Error('bad');
       if (!confirm('Заменить все текущие данные ' + (isFull ? 'копией от ' + data.date : 'автоматической копией') + '?\nТекущие записи будут удалены.')) return;
       if (isFull) {
