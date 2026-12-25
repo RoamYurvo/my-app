@@ -1367,6 +1367,20 @@ function fuelStats(){
     odo: fl.length ? fl[fl.length - 1].odo : null
   };
 }
+/* Миграция: связать старые записи заправок с операциями по дате и сумме */
+function migrateFuelLinks(){
+  let fixed = 0;
+  fuelLog.forEach(f => {
+    if(f.opId) return;                       // уже связана
+    const op = ops.find(o =>
+      o.type === 'out' && o.cat === FUEL_CAT &&
+      Math.abs(o.amt - f.amt) < 0.01 &&
+      o.date === f.date
+    );
+    if(op){ f.opId = op.id; fixed++; }
+  });
+  if(fixed) save();
+}
 let editFuId = null;
  let fuelAllOpen = false;
 function toggleFuelList(){
@@ -2831,6 +2845,7 @@ bindHoldDelete('pigBackBtn', pkBack);
 ensureCarCat();
  document.querySelectorAll('input[type="text"], input[inputmode]')
   .forEach(i => { i.setAttribute('autocomplete', 'off'); i.setAttribute('autocorrect', 'off'); });
+migrateFuelLinks();
 render();
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 // Плавающая подсказка: элемент должен иметь атрибут data-tip="текст"
