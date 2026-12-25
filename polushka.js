@@ -1422,7 +1422,7 @@ function shiftMonths(iso, n){
 }
 let editRemId = null;
 function openRem(id){
-  editRemId = (id === undefined) ? null : id;
+  editRemId = (id === undefined || id === null) ? null : Number(id);
   const r = editRemId !== null ? carRem.find(x => x.id === editRemId) : null;
   document.getElementById('reName').value = r ? r.name : '';
   document.getElementById('reDate').value = r ? r.date : '';
