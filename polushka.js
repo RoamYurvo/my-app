@@ -1449,13 +1449,13 @@ function delRem(){
   save(); closeRem(); renderCar();
 }
 function remDone(id){
-  const r = carRem.find(x => x.id === id);
+  const r = carRem.find(x => x.id === Number(id));
   if(!r) return;
   if(r.every > 0){
     r.date = shiftMonths(r.date, r.every);
     save(); renderCar();
   } else if(confirm('Напоминание одноразовое. Удалить его?')){
-    carRem = carRem.filter(x => x.id !== id);
+    carRem = carRem.filter(x => x.id !== Number(id));
     save(); renderCar();
   }
 }
