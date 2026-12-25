@@ -117,14 +117,17 @@
     </div>
   </div>
 
-   <div class="backdrop" id="bdSearch" onclick="if(event.target===this)closeSearch()">
-    <div class="sheet">
-      <h2>Поиск операций</h2>
-      <input id="searchInp" type="text" placeholder="категория, заметка, счёт, сумма" oninput="renderSearch()">
-      <div id="searchRes" style="margin-top:10px"></div>
-      <button class="close" onclick="closeSearch()">Закрыть</button>
+<div class="backdrop" id="bdSearch" onclick="if(event.target===this)closeSearch()">
+  <div class="sheet" style="max-height:92dvh;display:flex;flex-direction:column">
+    <div class="hrow" style="flex-shrink:0">
+      <h2 style="margin:0">Поиск операций</h2>
+      <button class="gear" style="width:32px;height:32px;border-radius:16px;font-size:15px" onclick="closeSearch()">✕</button>
     </div>
+    <input id="searchInp" type="text" placeholder="категория, заметка, счёт, сумма" oninput="renderSearch()" style="flex-shrink:0;margin-top:10px">
+    <div id="searchRes" style="margin-top:10px;overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;min-height:0"></div>
+    <button class="close" onclick="closeSearch()" style="flex-shrink:0">Закрыть</button>
   </div>
+</div>
   <div class="backdrop" id="bdCats" onclick="if(event.target===this)closeCats()">
     <div class="sheet">
       <div class="hrow">
