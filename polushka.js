@@ -685,8 +685,11 @@ function render(){
         title = esc(accName(o.acc)) + ' → ' + esc(accName(o.accTo));
         sub = o.note ? esc(o.note) : 'Перевод';
         amtCls = 'trans'; sign = '⇄ '; dot = 'var(--muted)';
-      } else {
-        title = esc(o.cat || (o.type === 'in' ? 'Доход' : 'Расход'));
+} else {
+  const isFuel = o.type === 'out' && o.cat === FUEL_CAT &&
+    fuelLog.some(f => f.opId === o.id);
+  title = esc(o.cat || (o.type === 'in' ? 'Доход' : 'Расход')) +
+    (isFuel ? ' <span style="opacity:.6">⛽</span>' : '');
         sub = esc(o.note ? o.note + ' · ' : '') + esc(accName(o.acc));
         amtCls = o.type === 'in' ? 'plus' : 'minus';
         sign = o.type === 'in' ? '+' : '−';
