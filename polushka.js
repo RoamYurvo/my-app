@@ -1409,12 +1409,12 @@ function saveFuel(){
   if(isNaN(amt) || amt <= 0){ alert('Введите сумму'); return; }
   const data = {date, liters, amt, odo: isNaN(odoV) ? null : odoV, full: document.getElementById('fuFull').checked};
   if(editFuId !== null){
-    const i = fuelLog.findIndex(x => x.id === editFuId);
-    fuelLog[i] = {id: editFuId, opId: fuelLog[i].opId, ...data};
-    const linked = ops.find(o => o.id === fuelLog[i].opId);
-    if(linked){ linked.amt = amt; linked.date = date; }
-    else fuelLog[i].opId = createFuelOp(data, document.getElementById('fuAcc').value);
-  } else if(pendingFuelOpId){
+  const i = fuelLog.findIndex(x => x.id === editFuId);
+  const linked = ops.find(o => o.id === fuelLog[i].opId);
+  fuelLog[i] = {id: editFuId, opId: fuelLog[i].opId, ...data};
+  if(linked){ linked.amt = amt; linked.date = date; }
+  /* операции нет — при редактировании не создаём её; запись остаётся без операции */
+} else if(pendingFuelOpId){
     fuelLog.push({id: Date.now(), opId: pendingFuelOpId, ...data});
   } else {
     fuelLog.push({id: Date.now(), opId: createFuelOp(data, document.getElementById('fuAcc').value), ...data});
