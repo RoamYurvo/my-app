@@ -7,7 +7,8 @@ const CATS_DEF = {
 let ops  = JSON.parse(localStorage.getItem('ops')  || '[]');
 let accs = JSON.parse(localStorage.getItem('accs') || '[]');
 let cats = JSON.parse(localStorage.getItem('cats') || 'null') || JSON.parse(JSON.stringify(CATS_DEF));
- let catColors = JSON.parse(localStorage.getItem('catColors') || '{}');
+let catColors = JSON.parse(localStorage.getItem('catColors') || '{}');
+let catIcons = JSON.parse(localStorage.getItem('catIcons') || '{}');
 let fuelLog = JSON.parse(localStorage.getItem('fuelLog') || '[]');
 let carRem = JSON.parse(localStorage.getItem('carRem') || '[]');
 let servLog = JSON.parse(localStorage.getItem('servLog') || '[]');
@@ -150,6 +151,7 @@ function save(){
   localStorage.setItem('carRem', JSON.stringify(carRem));
   localStorage.setItem('servLog', JSON.stringify(servLog));
   localStorage.setItem('meters', JSON.stringify(meters));
+  localStorage.setItem('catIcons', JSON.stringify(catIcons));
 }
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const fmt = n => Math.round(n).toLocaleString('ru-RU') + ' ₽';
@@ -205,7 +207,13 @@ function catColor(name){
   for(let i = 0; i < base.length; i++) h = (h * 31 + base.charCodeAt(i)) >>> 0;
   return COLORS[h % COLORS.length];
 }
-
+function catIconHtml(cat, size){
+  size = size || 16;
+  const id = catIcons[cat] || catIcons[(cat || '').split(' / ')[0]];
+  const col = catColor(cat);
+  if(!id) return `<span class="dot" style="background:${col}"></span>`;
+  return `<span class="caticon" style="width:${size}px;height:${size}px;background:${col};-webkit-mask:url(icons/${id}.svg) center/contain no-repeat;mask:url(icons/${id}.svg) center/contain no-repeat"></span>`;
+}
 let curTab = 'ops';
 const TAB_ORDER = ['ops', 'rep', 'an', 'car', 'acc'];
 function vt(tab, prevTab, fn){
@@ -572,7 +580,7 @@ function renderInflation(){
     const arrow = r.pct > 0 ? '↑' : (r.pct < 0 ? '↓' : '·');
     const freq = r.a.nowN === r.a.oldN ? r.a.oldN + ' покупок' : r.a.oldN + ' → ' + r.a.nowN;
     return `<div class="catline">
-      <div><span class="dot" style="background:${catColor(r.k)}"></span>${esc(r.k)}
+      <div>${catIconHtml(o.cat || (o.type === 'in' ? 'Доход' : 'Расход'))}${esc(r.k)}
         <div style="font-size:11px;color:var(--muted);margin-left:18px">${fmt(r.avgOld)} → ${fmt(r.avgNow)} · ${freq}</div>
       </div>
       <b style="color:${col}">${arrow} ${Math.abs(r.pct)}%</b>
@@ -695,7 +703,7 @@ function render(){
       }
       return `<div class="row${isPast(o.date) ? '' : ' planrow'}" onclick="openForm(${o.id})">
         <div class="row-main">
-          <div class="row-top"><span class="dot" style="background:${dot}"></span><div>${title}${isPast(o.date) ? '' : '<span class="plan">план</span>'}</div></div>
+          <div class="row-top">${catIconHtml(o.cat || (o.type === 'in' ? 'Доход' : 'Расход'))}<div>${title}${isPast(o.date) ? '' : '<span class="plan">план</span>'}</div></div>
           ${sub ? `<div class="cat">${sub}</div>` : ''}
         </div>
         <div class="amt ${amtCls}">${sign}${fmt(o.amt)}</div>
@@ -1047,7 +1055,7 @@ function renderSearch(){
     const dot = o.type === 'tr' ? 'var(--muted)' : catColor(o.cat || (o.type === 'in' ? 'Доход' : 'Расход'));
     return `<div class="row" onclick="closeSearch();openForm(${o.id})">
       <div class="row-main">
-        <div class="row-top"><span class="dot" style="background:${dot}"></span><div>${title}</div></div>
+        <div class="row-top">${catIconHtml(o.cat || (o.type === 'in' ? 'Доход' : 'Расход'))}<div>${title}</div></div>
         <div class="cat">${dayLabel(o.date)}${sub ? ' · ' + sub : ''}</div>
       </div>
       <div class="amt ${cls}">${sign}${fmt(o.amt)}</div>
@@ -1625,7 +1633,7 @@ function renderCats(){
         const isSub = !q && name.includes(' / ');
         return `<div class="catrow"${isSub ? ' style="margin-left:18px"' : ''}>
           <div style="display:flex;align-items:center">
-            <span class="dot" style="background:${catColor(name)};width:16px;height:16px;margin-right:8px"></span>${esc(name)}
+            ${catIconHtml(name, 16)}${esc(name)}
           </div><div>
           ${reorderMode
             ? `<button onclick="moveCat(${i},-1)">▲</button><button onclick="moveCat(${i},1)">▼</button>`
@@ -1664,7 +1672,18 @@ function renderPalette(){
   document.getElementById('cePalette').innerHTML = COLORS.map(c =>
     `<span style="background:${c};${c === ceColor ? 'box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--accent);' : ''}" onclick="pickColor('${c}')"></span>`).join('');
 }
-function pickColor(c){ ceColor = c; renderPalette(); }
+let ceIcon = null;
+const ICON_LIST = ['beer','bottle-wine','car','coffee','droplet','flame-kindling','flame','gift','house','percent','popcorn','shopping-basket','shower-head','trash','wine','zap'];
+function renderIconPalette(){
+  const box = document.getElementById('ceIcons');
+  if(!box) return;
+  box.innerHTML = ICON_LIST.map(id =>
+    `<span class="icopt${id === ceIcon ? ' sel' : ''}" onclick="pickIcon('${id}')">
+      <span class="caticon" style="width:22px;height:22px;background:${ceColor || '#888'};-webkit-mask:url(icons/${id}.svg) center/contain no-repeat;mask:url(icons/${id}.svg) center/contain no-repeat"></span>
+    </span>`).join('');
+}
+function pickIcon(id){ ceIcon = id; renderIconPalette(); }
+function pickColor(c){ ceColor = c; renderPalette(); renderIconPalette(); }
 
 function addSubToCat(){
   const old = cats[catType][ceIdx];
@@ -1699,6 +1718,8 @@ function saveCatEdit(){
     });
   }
   catColors[nn] = ceColor;
+  if(ceIcon) catIcons[nn] = ceIcon;
+  if(old !== nn) delete catIcons[old];
   if(old !== nn) delete catColors[old];
 
   save(); closeCatEdit(); renderCats(); render();
@@ -1866,7 +1887,7 @@ function renderReports(){
   const total = arr.reduce((s, d) => s + d.val, 0);
   document.getElementById('donutBox').innerHTML = donutSVG(arr, total);
   document.getElementById('catList').innerHTML = total
-    ? arr.map(d => `<div class="catline"><div><span class="dot" style="background:${d.color}"></span>${esc(d.label)}</div>
+    ? arr.map(d => `<div class="catline"><div>${catIconHtml(o.cat || (o.type === 'in' ? 'Доход' : 'Расход'))}${esc(d.label)}</div>
         <div><b>${fmt(d.val)}</b><span class="pct">${Math.round(d.val / total * 100)}%</span></div></div>`).join('')
     : '';
   balChart(balChartMonth());

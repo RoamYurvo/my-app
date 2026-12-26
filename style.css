@@ -109,6 +109,12 @@ body { margin:0; font-family:'Onest',-apple-system,sans-serif; background:var(--
 .keypad button:active{ background:var(--accent); color:#fff; }
 .fcnum{ font-size:32px; font-weight:700; text-align:center; margin-top:8px; }
 .fcsub{ text-align:center; font-size:13px; color:var(--muted); margin-top:4px; }
+.icopt {
+  width: 40px; height: 40px; border-radius: 10px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--card2); cursor: pointer;
+}
+.icopt.sel { box-shadow: 0 0 0 2px var(--accent); }
  #fcDate {
   -webkit-appearance: none;
   appearance: none;
@@ -125,6 +131,12 @@ body { margin:0; font-family:'Onest',-apple-system,sans-serif; background:var(--
   box-sizing: border-box;
   -webkit-appearance: none;
   appearance: none;
+}
+.caticon {
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 8px;
+  flex-shrink: 0;
 }
 .reorder{ display:flex; gap:6px; margin-left:8px; }
 .reorder button{ background:none; border:none; color:var(--accent); font-size:26px; padding:4px 6px; }
