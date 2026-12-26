@@ -1782,7 +1782,7 @@ function donutSVG(data, total){
   let off = 0, svg = `<svg viewBox="0 0 200 200" class="donut"><circle cx="100" cy="100" r="${R}" fill="none" style="stroke:var(--card2)" stroke-width="26"/>`;
   data.forEach(d => {
     const len = d.val / total * C;
-    svg += `<circle cx="100" cy="100" r="${R}" fill="none" stroke="${d.color}" stroke-width="26" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}" transform="rotate(-90 100 100)"/>`;
+    svg += `<circle cx="100" cy="100" r="${R}" fill="none" style="stroke:${d.color}" stroke-width="26" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${off}" transform="rotate(-90 100 100)"/>`;
     off += len;
   });
   svg += `<text x="100" y="93" text-anchor="middle" style="fill:var(--muted)" font-size="11">${repType === 'out' ? 'Расходы' : 'Доходы'}</text>` +
