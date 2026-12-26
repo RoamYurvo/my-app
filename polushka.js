@@ -1779,9 +1779,12 @@ function periodRange(){
 function donutSVG(data, total){
   if(!total) return '<div class="empty">Нет данных за период</div>';
   const R = 70, C = 2 * Math.PI * R;
-  let off = 0, svg = `<svg viewBox="0 0 200 200" class="donut"><circle cx="100" cy="100" r="${R}" fill="none" style="stroke:var(--card2)" stroke-width="26"/>`;
-  data.forEach(d => {
-    const len = d.val / total * C;
+  let off = 0;
+  let svg = `<svg viewBox="0 0 200 200" class="donut">`;
+  data.forEach((d, i) => {
+    let len = d.val / total * C;
+    if(i === data.length - 1) len = C - off;        // последний сегмент закрывает окружность
+    if(len <= 0) return;
     svg += `<circle cx="100" cy="100" r="${R}" fill="none" style="stroke:${d.color}" stroke-width="26" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${off}" transform="rotate(-90 100 100)"/>`;
     off += len;
   });
@@ -2848,8 +2851,11 @@ bindHoldDelete('pigBackBtn', pkBack);
 })();
 
 ensureCarCat();
- document.querySelectorAll('input[type="text"], input[inputmode]')
-  .forEach(i => { i.setAttribute('autocomplete', 'off'); i.setAttribute('autocorrect', 'off'); });
+ document.querySelectorAll('input, select, textarea').forEach(i => {
+  i.setAttribute('autocomplete', 'off');
+  i.setAttribute('autocorrect', 'off');
+  i.setAttribute('autocapitalize', 'off');
+});
 migrateFuelLinks();
 render();
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
