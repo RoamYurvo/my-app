@@ -124,7 +124,7 @@ function renderAmtHints(){
     const nm = document.createElement('span'); nm.className = 'hname';
     nm.textContent = x.cat + ' · ' + accName(x.acc);
     const st = document.createElement('span'); st.className = 'hstat';
-    st.textContent = fmt(amt) + ' ₽ · ' + plural(x.n, ['раз', 'раза', 'раз']);
+    st.textContent = fmt(amt) + ' · ' + x.n + ' ' + plural(x.n, ['раз', 'раза', 'раз']);
     const xx = document.createElement('span'); xx.className = 'hx'; xx.textContent = '✕';
     xx.onclick = ev => { ev.stopPropagation(); hintMuteNow(k); el.remove();
       if(!box.children.length) box.classList.remove('show'); };
