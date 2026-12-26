@@ -90,8 +90,12 @@ function hintIgnore(key){
   localStorage.setItem('hintMute', JSON.stringify(m));
 }
 function renderAmtHints(){
-  const box = document.getElementById('amtHints');
-  if(!box) return;
+  let box = document.getElementById('hintLayer');
+  if(!box){
+    box = document.createElement('div');
+    box.id = 'hintLayer';
+    document.body.appendChild(box);
+  }
   box.innerHTML = '';
   hintShown = null;
   if(editId !== null || opType === 'tr' || hintUsed || curCat || accTouched) return;
@@ -100,38 +104,30 @@ function renderAmtHints(){
   if(!amt) return;
   const from = ymd(new Date(Date.now() - HINT_WIN * 86400000));
   const ids = realAccs().map(a => a.id);
-  const exact = {}, fuzzy = {};
+  const exact = {};
   ops.forEach(o => {
     if(o.type !== opType || o.cat === 'Adjustment' || o.date < from || !ids.includes(o.acc)) return;
+    if(o.amt !== amt) return;                 // только точное совпадение
     const k = o.cat + '|' + o.acc;
-    if(o.amt === amt){ (exact[k] = exact[k] || {cat: o.cat, acc: o.acc, n: 0, typ: amt}); exact[k].n++; }
-    if(Math.abs(o.amt - amt) <= amt * 0.25){
-      const f = (fuzzy[k] = fuzzy[k] || {cat: o.cat, acc: o.acc, n: 0, amts: []});
-      f.n++; f.amts.push(o.amt);
-    }
+    (exact[k] = exact[k] || {cat: o.cat, acc: o.acc, n: 0}).n++;
   });
-  let picked = Object.values(exact).filter(x => x.n >= HINT_MIN && !hintMuted(x.cat + '|' + x.acc))
+  const picked = Object.values(exact)
+    .filter(x => x.n >= HINT_MIN && !hintMuted(x.cat + '|' + x.acc))
     .sort((a, b) => b.n - a.n).slice(0, 2);
-  const isFuzzy = picked.length === 0;
-  if(isFuzzy){
-    const cand = Object.values(fuzzy).filter(x => x.n >= HINT_MIN_FUZZ && !hintMuted(x.cat + '|' + x.acc))
-      .sort((a, b) => b.n - a.n).slice(0, 2);
-    cand.forEach(x => { x.amts.sort((p, q) => p - q); x.typ = x.amts[Math.floor(x.amts.length / 2)]; });
-    picked = cand;
-  }
   if(picked.length) hintShown = picked[0].cat + '|' + picked[0].acc;
   picked.forEach(x => {
     const k = x.cat + '|' + x.acc;
     const col = catColor(x.cat);
     const el = document.createElement('div');
-    el.className = 'hintchip' + (isFuzzy ? ' fuzzy' : '');
+    el.className = 'hintchip';
     const dot = document.createElement('span'); dot.className = 'hdot'; dot.style.background = col;
     const nm = document.createElement('span'); nm.className = 'hname';
     nm.textContent = x.cat + ' · ' + accName(x.acc);
     const st = document.createElement('span'); st.className = 'hstat';
-    st.textContent = (isFuzzy ? 'обычно ~' + fmt(x.typ) : fmt(amt) + ' ₽') + ' · ' + plural(x.n, ['раз', 'раза', 'раз']);
+    st.textContent = fmt(amt) + ' ₽ · ' + plural(x.n, ['раз', 'раза', 'раз']);
     const xx = document.createElement('span'); xx.className = 'hx'; xx.textContent = '✕';
-    xx.onclick = ev => { ev.stopPropagation(); hintMuteNow(k); el.remove(); };
+    xx.onclick = ev => { ev.stopPropagation(); hintMuteNow(k); el.remove();
+      if(!box.children.length) box.classList.remove('show'); };
     el.onclick = () => {
       hintUsed = true;
       setCat(x.cat);
@@ -143,6 +139,7 @@ function renderAmtHints(){
     el.appendChild(dot); el.appendChild(nm); el.appendChild(st); el.appendChild(xx);
     box.appendChild(el);
   });
+  box.classList.toggle('show', picked.length > 0);
 }
 function save(){
   localStorage.setItem('ops', JSON.stringify(ops));
@@ -937,7 +934,11 @@ document.getElementById('fAcc').innerHTML = accOptions(o ? o.acc : pool[0].id);
   document.getElementById('bd').classList.add('show');
   updatePigChk();
 }
-function closeForm(){ closeSheet('bd'); }
+function closeForm(){
+  const hl = document.getElementById('hintLayer');
+  if(hl) hl.classList.remove('show');
+  closeSheet('bd');
+}
 function saveOp(){
   const amt = amtValue();
   if(!amt || amt <= 0){ alert('Введите сумму'); return; }

@@ -312,6 +312,26 @@ label { color:#6d7278; text-transform:uppercase; font-size:11px; letter-spacing:
   box-shadow:0 1px 0 rgba(255,255,255,.8) inset;
   font-size:14px; color:#1c3d6e; cursor:pointer; margin:2px 0 8px;
 }
+/* Слой подсказок по сумме — поверх шита, раскладку не двигает */
+#hintLayer {
+  position: fixed;
+  left: 0; right: 0;
+  bottom: calc(env(safe-area-inset-bottom) + 12px);
+  z-index: 200;
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 16px;
+  pointer-events: none;
+  animation: an-pop .28s ease backwards;
+}
+#hintLayer.show { display: flex; }
+#hintLayer .hintchip {
+  pointer-events: auto;
+  margin: 0;
+  box-shadow: 0 6px 18px rgba(0,0,0,.35);
+}
+#hintLayer .hintchip:nth-child(2) { animation-delay: .07s; }
 .hintchip:active { background-image:linear-gradient(180deg,#c6dcf5,#b0cef2); }
 .hintchip.fuzzy { border-style:dashed; }
 .hintchip .hdot { width:10px; height:10px; border-radius:5px; flex-shrink:0; }
