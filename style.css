@@ -394,16 +394,9 @@ nav button:active, .seg button:active, .pseg button:active, .btn:active,
 .screen.active > *:nth-child(n+9){animation-delay:.32s}
 .card svg.bars { animation: an-fade .6s ease backwards; }
 
-/* --- Пончик: крутятся только сегменты кольца,
-       цифры и подпись в центре остаются неподвижными --- */
+/* --- Пончик: появляется целиком, без вращения сегментов --- */
 @keyframes an-donutPop { from { opacity: 0; transform: scale(.88) } to { opacity: 1; transform: none } }
-@keyframes an-donutSpin { from { transform: rotate(-90deg) } to { transform: rotate(270deg) } }
 .donut { animation: an-donutPop .5s cubic-bezier(.2,.8,.3,1) backwards; }
-.donut circle {
-  animation: an-donutSpin .9s cubic-bezier(.25,.6,.3,1) backwards;
-  transform-origin: 50% 50%;
-  transform-box: view-box;
-}
 
 /* --- Полосы копилок и статистики растут от нуля до своего значения --- */
 @keyframes an-fill { from { width: 0 } }
