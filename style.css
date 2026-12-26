@@ -114,6 +114,30 @@ body { margin:0; font-family:'Onest',-apple-system,sans-serif; background:var(--
   display: inline-flex; align-items: center; justify-content: center;
   background: var(--card2); cursor: pointer;
 }
+#ceIcons {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 6px;
+  margin-top: 6px;
+}
+#ceIcons .icopt {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--card2);
+  cursor: pointer;
+  box-sizing: border-box;
+}
+#ceIcons .icopt.sel {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+#ceIcons .caticon {
+  margin-right: 0;
+  display: block;
+}
 .icopt.sel { box-shadow: 0 0 0 2px var(--accent); }
  #fcDate {
   -webkit-appearance: none;
