@@ -224,4 +224,16 @@ function doCsvImport(){
     if(!p) return;
     p.draft = false; p.todo = false;
     p.date = m.date;
-   
+    if(m.note) p.note = m.note;
+    p.qid = m.qid;
+    posted++;
+  });
+  const skipped = csvSkip.length;
+  save();
+  closeCsvImport();
+  csvRows = null; csvPlans = []; csvSkip = []; csvNewCats = [];
+  render();
+  alert('Импортировано: ' + added + ' операций' +
+    (posted ? ', запланированных проведено: ' + posted : '') +
+    (skipped ? ', пропущено дублей: ' + skipped : ''));
+}
