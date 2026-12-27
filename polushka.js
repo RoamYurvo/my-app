@@ -59,6 +59,7 @@ function kpRender(){
     animNum('fAmt', disp, r, fmt, 200);
   } else { exprLine.textContent = ''; disp.textContent = pretty(calcExpr); }
   renderAmtHints();
+  updateAccHint();
 }
 
 
@@ -278,6 +279,39 @@ function accBal(a){
     if(o.type === 'tr'){ if(o.acc === a.id) s -= o.amt; if(o.accTo === a.id) s += o.amt; }
   });
   return s;
+}
+/* Баланс счёта с учётом текущей операции (но без самой операции, если редактируем) */
+function accBalWithOp(accId, opType, amt, accTo){
+  const a = accs.find(x => x.id === accId);
+  if(!a) return null;
+  let s = a.start;
+  ops.forEach(o => {
+    if(!isPast(o.date)) return;
+    if(editId !== null && o.id === editId) return;   // исключаем редактируемую операцию
+    if(o.type === 'in'  && o.acc === a.id) s += o.amt;
+    if(o.type === 'out' && o.acc === a.id) s -= o.amt;
+    if(o.type === 'tr'){ if(o.acc === a.id) s -= o.amt; if(o.accTo === a.id) s += o.amt; }
+  });
+  // применяем текущую операцию
+  if(opType === 'in')  s += amt;
+  if(opType === 'out') s -= amt;
+  if(opType === 'tr'){
+    if(accId === a.id) s -= amt;
+    if(accTo === a.id) s += amt;
+  }
+  return s;
+}
+function updateAccHint(){
+  const el = document.getElementById('fAccHint');
+  if(!el) return;
+  const accId = document.getElementById('fAcc').value;
+  const amt = amtValue();
+  const accTo = document.getElementById('fAccTo').value;
+  if(!accId){ el.textContent = ''; return; }
+  const bal = accBalWithOp(accId, opType, amt || 0, accTo);
+  if(bal === null){ el.textContent = ''; return; }
+  const col = bal < 0 ? 'var(--red)' : 'var(--text)';
+  el.innerHTML = 'На счете останется: <b style="color:' + col + '">' + fmt(bal) + '</b>';
 }
 /* Прогноз баланса */
 function accBalToDate(a, d){
@@ -861,6 +895,37 @@ const plannedDate = plannedRet
 
 /* Форма операции */
 let editId = null, opType = 'out';
+function accBalWithOp(accId, opType, amt, accTo){
+  const a = accs.find(x => x.id === accId);
+  if(!a) return null;
+  let s = a.start;
+  ops.forEach(o => {
+    if(!isPast(o.date)) return;
+    if(editId !== null && o.id === editId) return;
+    if(o.type === 'in'  && o.acc === a.id) s += o.amt;
+    if(o.type === 'out' && o.acc === a.id) s -= o.amt;
+    if(o.type === 'tr'){ if(o.acc === a.id) s -= o.amt; if(o.accTo === a.id) s += o.amt; }
+  });
+  if(opType === 'in')  s += amt;
+  if(opType === 'out') s -= amt;
+  if(opType === 'tr'){
+    if(accId === a.id) s -= amt;
+    if(accTo === a.id) s += amt;
+  }
+  return s;
+}
+function updateAccHint(){
+  const el = document.getElementById('fAccHint');
+  if(!el) return;
+  const accId = document.getElementById('fAcc').value;
+  const amt = amtValue();
+  const accTo = document.getElementById('fAccTo').value;
+  if(!accId){ el.textContent = ''; return; }
+  const bal = accBalWithOp(accId, opType, amt || 0, accTo);
+  if(bal === null){ el.textContent = ''; return; }
+  const col = bal < 0 ? 'var(--red)' : 'var(--text)';
+  el.innerHTML = 'На счете останется: <b style="color:' + col + '">' + fmt(bal) + '</b>';
+}
 function updatePigChk(){
   const row = document.getElementById('pigChkRow');
   if(!row) return;
@@ -877,6 +942,7 @@ function setType(t){
   document.getElementById('fAccLabel').textContent = t === 'tr' ? 'Со счёта' : 'Счёт';
   updatePigChk();
   fillCats();
+  updateAccHint();
 }
 let curCat = '';
 function setCat(c){
@@ -921,7 +987,7 @@ function openForm(id){
   const o = editId !== null ? ops.find(x => x.id === editId) : null;
   hintShown = null; hintUsed = false; accTouched = false;
   const fAccEl = document.getElementById('fAcc');
-  if(fAccEl) fAccEl.onchange = function(){ accTouched = true; updatePigChk(); };
+  if(fAccEl) fAccEl.onchange = function(){ accTouched = true; updatePigChk(); updateAccHint(); };
   document.getElementById('fTitle').textContent = o ? 'Редактировать' : 'Новая операция';
   document.getElementById('fDel').style.display = o ? 'block' : 'none';
   setType(o ? o.type : 'out');
@@ -941,6 +1007,7 @@ document.getElementById('fAcc').innerHTML = accOptions(o ? o.acc : pool[0].id);
   if(fp) fp.checked = false;
   document.getElementById('bd').classList.add('show');
   updatePigChk();
+  updateAccHint();
 }
 function closeForm(){
   const hl = document.getElementById('hintLayer');

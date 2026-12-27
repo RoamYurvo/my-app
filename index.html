@@ -77,15 +77,17 @@
         <div style="flex:1;min-width:0">
           <label id="fAccLabel">Счёт</label>
           <select id="fAcc" onchange="updatePigChk()"></select>
+          <div id="fAccHint" class="hint" style="margin:2px 0 0 2px"></div>
         </div>
         <div style="flex:1;min-width:0">
           <label>Дата</label>
           <input id="fDate" type="date">
         </div>
       </div>
+      <div id="fAccHint" class="hint" style="margin:2px 0 0 2px"></div>
       <div id="toRow" style="display:none">
         <label>На счёт</label>
-        <select id="fAccTo"></select>
+        <select id="fAccTo" onchange="updateAccHint()"></select>
       </div>
       <div id="catRow">
         <label>Категория</label>
