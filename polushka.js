@@ -280,28 +280,7 @@ function accBal(a){
   });
   return s;
 }
-/* Баланс счёта с учётом текущей операции (но без самой операции, если редактируем) */
-function accBalWithOp(accId, opType, amt, accTo){
-  const a = accs.find(x => x.id === accId);
-  if(!a) return null;
-  const dateEl = document.getElementById('fDate');
-  const opDate = (dateEl && dateEl.value) || TODAY();
-  let s = a.start;
-  ops.forEach(o => {
-    if(o.date > opDate) return;                     // только операции до даты включительно
-    if(editId !== null && o.id === editId) return;  // исключаем редактируемую
-    if(o.type === 'in'  && o.acc === a.id) s += o.amt;
-    if(o.type === 'out' && o.acc === a.id) s -= o.amt;
-    if(o.type === 'tr'){ if(o.acc === a.id) s -= o.amt; if(o.accTo === a.id) s += o.amt; }
-  });
-  if(opType === 'in')  s += amt;
-  if(opType === 'out') s -= amt;
-  if(opType === 'tr'){
-    if(accId === a.id) s -= amt;
-    if(accTo === a.id) s += amt;
-  }
-  return s;
-}
+
 function updateAccHint(){
   const el = document.getElementById('fAccHint');
   if(!el) return;
@@ -899,9 +878,11 @@ let editId = null, opType = 'out';
 function accBalWithOp(accId, opType, amt, accTo){
   const a = accs.find(x => x.id === accId);
   if(!a) return null;
+  const dateEl = document.getElementById('fDate');
+  const opDate = (dateEl && dateEl.value) || TODAY();
   let s = a.start;
   ops.forEach(o => {
-    if(!isPast(o.date)) return;
+    if(o.date > opDate) return;
     if(editId !== null && o.id === editId) return;
     if(o.type === 'in'  && o.acc === a.id) s += o.amt;
     if(o.type === 'out' && o.acc === a.id) s -= o.amt;
