@@ -880,10 +880,13 @@ function accBalWithOp(accId, opType, amt, accTo){
   if(!a) return null;
   const dateEl = document.getElementById('fDate');
   const opDate = (dateEl && dateEl.value) || TODAY();
+  /* если редактируем — берём id редактируемой, иначе текущая операция новая (id будет больше всех) */
+  const curId = editId !== null ? editId : Infinity;
   let s = a.start;
   ops.forEach(o => {
     if(o.date > opDate) return;
-    if(editId !== null && o.id === editId) return;
+    if(o.date === opDate && o.id > curId) return;   // операции того же дня, но «после» текущей
+    if(editId !== null && o.id === editId) return;  // исключаем саму редактируемую
     if(o.type === 'in'  && o.acc === a.id) s += o.amt;
     if(o.type === 'out' && o.acc === a.id) s -= o.amt;
     if(o.type === 'tr'){ if(o.acc === a.id) s -= o.amt; if(o.accTo === a.id) s += o.amt; }
