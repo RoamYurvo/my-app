@@ -407,6 +407,10 @@ function render(){
   if(rb) rb.textContent = reorderMode ? '✓ Готово' : '⇅ Изменить порядок';
   document.getElementById('scr-set').innerHTML =
     `<button class="btn" onclick="openCats()">☰ Категории</button>` +
+    `<div class="seg" style="margin-bottom:10px">
+  <button id="theme-modern" onclick="setTheme('modern')">Современная</button>
+  <button id="theme-ios6" onclick="setTheme('ios6')">iOS 6</button>
+</div>` +
     `<button class="btn" onclick="openCsvImport()">📥 Импорт из Qalta (csv)</button>` +
     `<button class="btn" onclick="makeBackup()">💾 Создать резервную копию</button>` +
     `<button class="btn" onclick="document.getElementById('bkFile').click()">📥 Восстановить из копии</button>` +

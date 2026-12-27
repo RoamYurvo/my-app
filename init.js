@@ -16,6 +16,7 @@ document.querySelectorAll('input, select, textarea').forEach(i => {
   i.setAttribute('autocapitalize', 'off');
 });
 migrateFuelLinks();
+applyTheme();
 render();
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 (function(){
@@ -40,4 +41,5 @@ if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
     var el=e.target.closest('[data-tip]');
     if(el){ show(el); } else { hide(); }
   }, {passive:true});
+  
 })();

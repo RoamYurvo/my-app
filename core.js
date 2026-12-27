@@ -86,3 +86,16 @@ const plural = (n, forms) => {
   const a = Math.abs(n) % 100, b = a % 10;
   return a > 10 && a < 20 ? forms[2] : (b === 1 ? forms[0] : (b >= 2 && b <= 4 ? forms[1] : forms[2]));
 };
+let theme = localStorage.getItem('theme') || 'modern';
+function applyTheme(){
+  document.body.classList.toggle('theme-ios6', theme === 'ios6');
+  const m = document.getElementById('theme-modern');
+  const i = document.getElementById('theme-ios6');
+  if(m) m.classList.toggle('on', theme === 'modern');
+  if(i) i.classList.toggle('on', theme === 'ios6');
+}
+function setTheme(t){
+  theme = t;
+  localStorage.setItem('theme', t);
+  applyTheme();
+}
