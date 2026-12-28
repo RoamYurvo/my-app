@@ -581,3 +581,18 @@ body.theme-ios6 .hintchip {
   border:1px solid #9db9dd; box-shadow:0 1px 0 rgba(255,255,255,.8) inset;
   font-size:14px; color:#1c3d6e;
 }
+.caritem {
+  display:flex; justify-content:space-between; align-items:center;
+  background:var(--card);
+  border:1px solid var(--sep);
+  border-radius:var(--radius);
+  padding:13px 14px;
+  margin-bottom:8px;
+  box-shadow:0 1px 2px rgba(0,0,0,.06);
+}
+.caritem .cat { color:var(--muted); font-size:12px; margin-top:2px; }
+.caritem .amt { font-weight:600; text-align:right; }
+.caritem .row-main { flex:1; min-width:0; }
+.caritem .row-top { display:flex; align-items:center; }
+.caritem .row-top > div { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.caritem .row-main .cat { padding-left:0; }

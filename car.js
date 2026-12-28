@@ -98,7 +98,7 @@ function renderCar(){
          <div class="fcsub">л/100 км · цена километра ${fmt(fs.perKm)}</div>`
       : '<div class="hint" style="margin:0">Добавьте две заправки с одометром — посчитаю расход и цену километра. «＋ Трата» записывает деньги, «⛽ Заправка» — литры и пробег</div>') +
     fills.slice(0, fuelAllOpen ? fills.length : 3).map(f =>
-      `<div class="row" onclick="openFuel(${f.id})">
+      `<div class="caritem" onclick="openFuel(${f.id})">
         <div class="row-main">
           <div class="row-top"><div>${dayLabel(f.date)}${f.odo ? ' · ' + Math.round(f.odo).toLocaleString('ru-RU') + ' км' : ''}</div></div>
           <div class="cat">${String(f.liters).replace('.', ',')} л · ${fmt(f.amt / f.liters)}/л${f.full === false ? ' · долив' : ''}</div>
@@ -132,7 +132,7 @@ function renderCar(){
     `<div class="card"><h3>История обслуживания</h3>` +
     (servs.length
       ? servs.slice(0, servAllOpen ? servs.length : 3).map(s =>
-          `<div class="row" onclick="openServ(${s.id})">
+          `<div class="caritem" onclick="openServ(${s.id})">
             <div class="row-main">
               <div class="row-top"><div>${dayLabel(s.date)}${s.odo ? ' · ' + Math.round(s.odo).toLocaleString('ru-RU') + ' км' : ''}</div></div>
               <div class="cat">${[s.works ? esc(s.works) : '', s.parts ? 'запчасти: ' + esc(s.parts) : ''].filter(Boolean).join(' · ') || 'обслуживание'}</div>
