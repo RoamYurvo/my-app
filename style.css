@@ -89,6 +89,18 @@ nav button {
 nav button.active { color:var(--accent); }
 nav button .ic { font-size:20px; display:block; }
 
+/* Иконки навигации: серые, активная — тёмная/светлая по теме */
+nav button { color: var(--muted); }
+nav button.active { color: var(--text); }
+
+/* Шестерёнка: серая, активная — белая на синем */
+.gear { color: var(--muted); }
+.gear.on { color: #fff; }
+
+/* Размер иконок в навигации */
+nav button svg { width: 22px; height: 22px; display: block; margin: 0 auto 2px; }
+.gear svg { width: 20px; height: 20px; }
+
 /* прокрутка */
 #appWrap { flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding-bottom:90px; }
 .screen { display:none; padding:12px 16px; }
