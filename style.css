@@ -615,3 +615,17 @@ body.theme-ios6 .hintchip {
 .caritem .row-top { display:flex; align-items:center; }
 .caritem .row-top > div { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .caritem .row-main .cat { padding-left:0; }
+/* Активная вкладка внизу: рамка + лёгкая заливка */
+nav button {
+  margin: 4px 4px 6px;
+  padding: 8px 0 6px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  transition: background-color .2s ease, border-color .2s ease, color .2s ease;
+}
+nav button.active {
+  background: var(--card2);
+  border-color: var(--sep);
+  color: var(--text);
+}
+nav button.active .ic { color: var(--text); }
