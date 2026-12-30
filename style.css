@@ -52,10 +52,17 @@ body {
 header { padding:calc(env(safe-area-inset-top) + 14px) 16px 8px; background:var(--bg); }
 header h1 { font-size:22px; margin:0; font-weight:700; letter-spacing:-.01em; }
 .gear {
-  flex-shrink:0; width:40px; height:40px; border-radius:12px; border:none;
-  background:var(--card2); color:var(--text); font-size:18px;
+  flex-shrink:0;
+  width:46px; height:46px;
+  border-radius:14px;
+  border:none;
+  background:var(--card2);
+  color:var(--muted);
+  display:flex; align-items:center; justify-content:center;
+  padding:0;
 }
 .gear.on { background:var(--accent); color:#fff; }
+.gear svg { width:24px; height:24px; display:block; }
 .hrow { display:flex; justify-content:space-between; align-items:center; }
 
 /* итоги */
