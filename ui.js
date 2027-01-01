@@ -1,4 +1,10 @@
 let curTab = 'ops';
+let accFilter = localStorage.getItem('accFilter') || '';
+function setAccFilter(id){
+  accFilter = id;
+  localStorage.setItem('accFilter', id);
+  render();
+}
 const TAB_ORDER = ['ops', 'rep', 'an', 'car', 'acc'];
 function vt(tab, prevTab, fn){
   if(!document.startViewTransition){ fn(); return; }
@@ -248,11 +254,14 @@ function axisChart(){
 }
 function render(){
   const m = TODAY().slice(0, 7);
-  const mOps = ops.filter(o => isPast(o.date) && o.date.startsWith(m) && (o.type === 'in' || o.type === 'out'));
+  const filtered = accFilter
+    ? ops.filter(o => o.acc === accFilter || o.accTo === accFilter)
+    : ops;
+  const mOps = filtered.filter(o => isPast(o.date) && o.date.startsWith(m) && (o.type === 'in' || o.type === 'out'));
   const inSum  = mOps.filter(o => o.type === 'in').reduce((s, o) => s + o.amt, 0);
   const outSum = mOps.filter(o => o.type === 'out').reduce((s, o) => s + o.amt, 0);
   const balSum = accs.filter(a => !a.isDebt && !a.isPig).reduce((s, a) => s + accBal(a), 0);
-  const sorted = [...ops].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+  const sorted = [...filtered].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
   const groupOf = items => {
     const gs = [];
     items.forEach(o => {
@@ -268,11 +277,11 @@ function render(){
       (din  ? `<b class="sumIn">+${fmt(din)}</b>`  : '') +
       (dout ? `<b class="sumOut">−${fmt(dout)}</b>` : '') + `</div></div>`;
     const rows = g.items.map(o => {
-      let title, sub, amtCls, sign, dot;
+      let title, sub, amtCls, sign;
       if(o.type === 'tr'){
         title = esc(accName(o.acc)) + ' → ' + esc(accName(o.accTo));
         sub = o.note ? esc(o.note) : 'Перевод';
-        amtCls = 'trans'; sign = '⇄ '; dot = 'var(--muted)';
+        amtCls = 'trans'; sign = '⇄ ';
       } else {
         const isFuel = o.type === 'out' && o.cat === FUEL_CAT &&
           fuelLog.some(f => f.opId === o.id);
@@ -281,7 +290,6 @@ function render(){
         sub = esc(o.note ? o.note + ' · ' : '') + esc(accName(o.acc));
         amtCls = o.type === 'in' ? 'plus' : 'minus';
         sign = o.type === 'in' ? '+' : '−';
-        dot = catColor(o.cat || (o.type === 'in' ? 'Доход' : 'Расход'));
       }
       return `<div class="row${isPast(o.date) ? '' : ' planrow'}" onclick="openForm(${o.id})">
         <div class="row-main">
@@ -297,7 +305,14 @@ function render(){
   const planOps = sorted.filter(o => !isPast(o.date));
   const pin  = planOps.filter(o => o.type === 'in').reduce((s, o) => s + o.amt, 0);
   const pout = planOps.filter(o => o.type === 'out').reduce((s, o) => s + o.amt, 0);
+  const accChips = `<div class="accchips">
+    <button class="${!accFilter ? 'on' : ''}" onclick="setAccFilter('')">Все</button>` +
+    accs.filter(a => !a.isDebt).map(a =>
+      `<button class="${accFilter === a.id ? 'on' : ''}" onclick="setAccFilter('${a.id}')">${esc(a.name)}</button>`
+    ).join('') +
+  `</div>`;
   document.getElementById('scr-ops').innerHTML =
+    accChips +
     `<div class="totals" style="margin-bottom:12px">
       <div class="in"><span>Доходы, месяц</span><b data-anim="tot-in" data-val="${inSum}">${fmt(inSum)}</b></div>
       <div class="out"><span>Расходы, месяц</span><b data-anim="tot-out" data-val="${outSum}">${fmt(outSum)}</b></div>

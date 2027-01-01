@@ -629,3 +629,15 @@ nav button.active {
   color: var(--text);
 }
 nav button.active .ic { color: var(--text); }
+.accchips {
+  display:flex; gap:8px; overflow-x:auto; padding:4px 0 8px;
+  margin:0 -16px; padding-left:16px; padding-right:16px;
+  -webkit-overflow-scrolling:touch;
+}
+.accchips::-webkit-scrollbar { display:none; }
+.accchips button {
+  flex:0 0 auto; padding:8px 14px; border-radius:20px;
+  border:1px solid var(--sep); background:var(--card2);
+  color:var(--muted); font-size:13px; white-space:nowrap;
+}
+.accchips button.on { background:var(--accent); color:#fff; border-color:transparent; }
