@@ -327,19 +327,13 @@ function render(){
       activeDebts.map(a => {
         const bal = accBal(a);
         const owe = Math.max(0, -bal);
-        const taken = ops.filter(o => o.type === 'tr' && o.acc === a.id && isPast(o.date)).reduce((s, o) => s + o.amt, 0);
-        const ret = ops.filter(o => o.type === 'tr' && o.accTo === a.id && isPast(o.date)).reduce((s, o) => s + o.amt, 0);
         const plannedRet = ops.filter(o => o.type === 'tr' && o.accTo === a.id && !isPast(o.date)).reduce((s, o) => s + o.amt, 0);
         const plannedDate = plannedRet
           ? ops.filter(o => o.type === 'tr' && o.accTo === a.id && !isPast(o.date)).map(o => o.date).sort()[0]
           : null;
-        const prog = taken > 0 ? (ret / taken * 100).toFixed(1) : 0;
         return `<div class="pigrow" onclick="openAcc('${a.id}')">
           <div class="pigtop"><div>${esc(a.name)}</div><div class="amt">${fmt(owe)}</div></div>
-          ${taken > 0
-            ? `<div class="pbar"><div class="pfill" style="width:${prog}%"></div></div>
-               <div class="pigsub">вернули ${fmt(ret)} из ${fmt(taken)}${plannedRet > 0 ? ` · ещё ${fmt(plannedRet)} запланировано на ${dayLabel(plannedDate)}` : ''}</div>`
-            : `<div class="pigsub">деньги ещё не получены</div>`}
+          ${plannedRet > 0 ? `<div class="pigsub">ещё ${fmt(plannedRet)} запланировано на ${dayLabel(plannedDate)}</div>` : ''}
           <div style="display:flex;gap:8px;margin-top:8px">
             <button class="btn" style="margin:0;flex:1;justify-content:center;padding:10px;font-size:14px" onclick="event.stopPropagation();openDebtTransfer('${a.id}',true)">＋ Взять</button>
             <button class="btn" style="margin:0;flex:1;justify-content:center;padding:10px;font-size:14px" onclick="event.stopPropagation();openDebtTransfer('${a.id}',false)">↩︎ Вернуть</button>
