@@ -1,11 +1,18 @@
 @font-face {
   font-family: 'Onest';
-  src: url('onest.ttf') format('truetype');
+  src: url('fonts/onest.woff2') format('woff2');
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
 }
 * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+@font-face {
+  font-family: 'Inter';
+  src: url('fonts/Inter-Thin.woff2') format('woff2');
+  font-weight: 100;
+  font-style: normal;
+  font-display: swap;
+}
 
 /* ================= Тёмная тема (по умолчанию) ================= */
 :root {
@@ -37,7 +44,7 @@
 html { background:var(--bg); }
 body {
   margin:0;
-  font-family:'Onest',-apple-system,BlinkMacSystemFont,sans-serif;
+  font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
   background:var(--bg);
   color:var(--text);
   height:100dvh;
@@ -669,4 +676,16 @@ nav button.active .ic { color: var(--text); }
   position:sticky; top:calc(env(safe-area-inset-top) + 6px);
   background:var(--bg); z-index:4;
   padding:4px 0;
+}
+/* Inter Thin 100 — для заголовков, крупных сумм, баланса */
+header h1,
+.totals b,
+.fcnum,
+.amtdisp b,
+.dayhead,
+.caritem .amt,
+.pigtop .amt,
+.catline b {
+  font-weight: 100;
+  letter-spacing: -0.01em;
 }
