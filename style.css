@@ -85,9 +85,6 @@ header h1 { font-size:22px; margin:0; font-weight:700; letter-spacing:-.01em; }
 .in b { color:var(--green); }
 .out b { color:var(--text); }
 .totals .out b { color:var(--red); }
-.totals div:nth-child(3) { background:var(--accent-grad); }
-.totals div:nth-child(3) span { color:rgba(255,255,255,.85); }
-.totals div:nth-child(3) b { font-size:20px; color:#fff; }
 
 /* навигация */
 nav {
@@ -695,3 +692,8 @@ body, button, input, select, textarea, .btn, .save, .close, .del, .seg button, .
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   font-weight: 200;
 }
+.totals div.bal { background:var(--card); }
+.totals div.bal span { color:var(--muted); font-size:12px; }
+.totals div.bal b { font-size:24px; }
+.totals div.bal.pos b { color:var(--green); }
+.totals div.bal.neg b { color:var(--red); }
