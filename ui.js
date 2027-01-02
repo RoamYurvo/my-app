@@ -291,7 +291,7 @@ function render(){
         amtCls = o.type === 'in' ? 'plus' : 'minus';
         sign = o.type === 'in' ? '+' : '−';
       }
-      return `<div class="row${isPast(o.date) ? '' : ' planrow'}" onclick="openForm(${o.id})">
+      return `<div class="oprow${isPast(o.date) ? '' : ' planrow'}" onclick="openForm(${o.id})">
         <div class="row-main">
           <div class="row-top">${catIconHtml(o.cat || (o.type === 'in' ? 'Доход' : 'Расход'))}<div>${title}${isPast(o.date) ? '' : '<span class="plan">план</span>'}</div></div>
           ${sub ? `<div class="cat">${sub}</div>` : ''}
@@ -316,7 +316,7 @@ function render(){
     `<div class="totals" style="margin-bottom:12px">
       <div class="in"><span>Доходы, месяц</span><b data-anim="tot-in" data-val="${inSum}">${fmt(inSum)}</b></div>
       <div class="out"><span>Расходы, месяц</span><b data-anim="tot-out" data-val="${outSum}">${fmt(outSum)}</b></div>
-      <div><span>Баланс</span><b data-anim="tot-bal" data-val="${balSum}">${fmt(balSum)}</b></div>
+      <div class="bal ${balSum >= 0 ? 'pos' : 'neg'}"><span>Баланс</span><b data-anim="tot-bal" data-val="${balSum}">${fmt(balSum)}</b></div>
     </div>` +
     (planOps.length
       ? `<div class="planhead${plansOpen ? ' open' : ''}" onclick="togglePlans()">

@@ -641,3 +641,30 @@ nav button.active .ic { color: var(--text); }
   color:var(--muted); font-size:13px; white-space:nowrap;
 }
 .accchips button.on { background:var(--accent); color:#fff; border-color:transparent; }
+/* Плотный список операций */
+.oprow {
+  display:flex; justify-content:space-between; align-items:center;
+  background:transparent;
+  border-bottom:1px solid var(--sep);
+  border-radius:0;
+  padding:10px 0;
+  margin:0;
+}
+.oprow:last-child { border-bottom:none; }
+.oprow .row-main { flex:1; min-width:0; }
+.oprow .row-top { display:flex; align-items:center; gap:8px; }
+.oprow .row-top > div { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:15px; }
+.oprow .row-main .cat { padding-left:0; font-size:12px; color:var(--muted); margin-top:1px; }
+.oprow .amt { font-weight:600; text-align:right; font-size:15px; }
+.oprow .plan { margin-left:6px; }
+.oprow.planrow { opacity:.45; }
+/* Акцент на балансе */
+.totals div.bal { background:var(--card); }
+.totals div.bal b { font-size:24px; }
+.totals div.bal.pos b { color:var(--green); }
+.totals div.bal.neg b { color:var(--red); }
+.dayhead {
+  position:sticky; top:calc(env(safe-area-inset-top) + 6px);
+  background:var(--bg); z-index:4;
+  padding:4px 0;
+}
