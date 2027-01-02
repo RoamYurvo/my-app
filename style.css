@@ -690,7 +690,7 @@ header h1,
 /* Всё — Inter ExtraLight 200 */
 body, button, input, select, textarea, .btn, .save, .close, .del, .seg button, .pseg button, nav button {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-weight: 200;
+  font-weight: 300;
 }
 .totals div.bal { background:var(--card); }
 .totals div.bal span { color:var(--muted); font-size:12px; }
