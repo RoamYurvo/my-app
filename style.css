@@ -8,7 +8,7 @@
 * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
 @font-face {
   font-family: 'Inter';
-  src: url('fonts/Inter-ExtraLight.woff2') format('woff2');
+  src: url('fonts/Inter-Light.woff2') format('woff2');
   font-weight: 100;
   font-style: normal;
   font-display: swap;
@@ -45,6 +45,7 @@ html { background:var(--bg); }
 body {
   margin:0;
   font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+  font-weight: 200;
   background:var(--bg);
   color:var(--text);
   height:100dvh;
@@ -686,6 +687,11 @@ header h1,
 .caritem .amt,
 .pigtop .amt,
 .catline b {
-  font-weight: 200;
+  font-weight: 300;
   letter-spacing: -0.01em;
+}
+/* Всё — Inter ExtraLight 200 */
+body, button, input, select, textarea, .btn, .save, .close, .del, .seg button, .pseg button, nav button {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 200;
 }
