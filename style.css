@@ -692,3 +692,5 @@ nav {
   padding-bottom: calc(env(safe-area-inset-bottom) + 8px);
   background: var(--navbg);
 }
+body { padding-bottom: 0 !important; }
+nav { padding-bottom: 40px !important; background: #ff0000 !important; }
