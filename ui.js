@@ -291,7 +291,7 @@ function render(){
         amtCls = o.type === 'in' ? 'plus' : 'minus';
         sign = o.type === 'in' ? '+' : '−';
       }
-      return `<div class="oprow${isPast(o.date) ? '' : ' planrow'}" onclick="openForm(${o.id})">
+      return `<div class="row${isPast(o.date) ? '' : ' planrow'}" onclick="openForm(${o.id})">
         <div class="row-main">
           <div class="row-top">${catIconHtml(o.cat || (o.type === 'in' ? 'Доход' : 'Расход'))}<div>${title}${isPast(o.date) ? '' : '<span class="plan">план</span>'}</div></div>
           ${sub ? `<div class="cat">${sub}</div>` : ''}
