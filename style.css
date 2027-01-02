@@ -687,3 +687,8 @@ body, button, input, select, textarea, .btn, .save, .close, .del, .seg button, .
   font-weight: 300;
   line-height: 1.3;
 }
+nav {
+  margin-top: auto;
+  padding-bottom: calc(env(safe-area-inset-bottom) + 8px);
+  background: var(--navbg);
+}
