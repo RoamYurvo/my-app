@@ -116,9 +116,11 @@ nav button svg { width: 22px; height: 22px; display: block; margin: 0 auto 2px; 
 /* заголовок дня */
 .dayhead {
   display:flex; justify-content:space-between; align-items:baseline;
-  margin:14px 2px 6px; font-size:13px; color:var(--muted);
+  margin:18px 0 6px; padding-bottom:4px;
+  font-size:14px; font-weight:700; color:var(--text);
+  border-bottom:1px solid var(--sep);
 }
-.dayhead .sums b { margin-left:8px; font-size:13px; opacity:.65; font-weight:500; }
+.dayhead .sums b { margin-left:8px; font-size:13px; font-weight:500; opacity:.75; }
 .sumIn { color:var(--green); }
 .sumOut { color:var(--text); }
 
