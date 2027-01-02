@@ -680,3 +680,10 @@ body, button, input, select, textarea, .btn, .save, .close, .del, .seg button, .
 .totals div.bal b { font-size:24px; }
 .totals div.bal.pos b { color:var(--green); }
 .totals div.bal.neg b { color:var(--red); }
+/* Операции: название и сумма — одинаковый вес и размер */
+.row .row-top > div,
+.row .amt {
+  font-size: 15px;
+  font-weight: 300;
+  line-height: 1.3;
+}
